@@ -1,0 +1,63 @@
+buildscript {
+	repositories {
+		mavenCentral()
+		maven {
+			name = "forge"
+			url = "http://files.minecraftforge.net/maven"
+		}
+		maven {
+			name = "sonatype"
+			url = "https://oss.sonatype.org/content/repositories/snapshots/"
+		}
+	}
+	dependencies {
+		classpath 'net.minecraftforge.gradle:ForgeGradle:1.2-SNAPSHOT'
+	}
+}
+
+repositories {
+	flatDir {
+		dirs 'lib'
+	}
+}
+
+apply plugin: 'forge'
+
+[compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
+
+sourceCompatibility = targetCompatibility = JavaVersion.VERSION_1_8
+compileJava {
+	sourceCompatibility = targetCompatibility = JavaVersion.VERSION_1_8
+}
+
+version = "1.7.10-0.4.2-hotfix1"
+group= "matteroverdrive"
+archivesBaseName = "MatterOverdrive"
+
+minecraft {
+	version = "1.7.10-10.13.4.1614-1.7.10"
+	runDir = "eclipse"
+}
+
+dependencies {
+	compile name: 'EventHelper-1.7.10-1.11'
+	compile name: 'CodeChickenLib-1.7.10-1.1.3.140-dev'
+	compile name: 'CodeChickenCore-1.7.10-1.0.4.29-dev'
+	compile name: 'NotEnoughItems-1.7.10-1.0.3.74-dev'
+	compile name: 'ForgeMultipart-1.7.10-1.2.0.347-dev'
+	compile name: 'CoFHCore-[1.7.10]3.1.4-329-dev'
+	compile name: 'ThermalFoundation-[1.7.10]1.2.6-118-dev'
+	compile name: 'ThermalExpansion-[1.7.10]4.1.5-248-dev'
+	compile name: 'ThermalDynamics-[1.7.10]1.2.1-172-dev'
+	compile name: 'EnderCore-1.7.10-0.2.0.36_beta-dev'
+	compile name: 'EnderIO-1.7.10-2.3.0.429_beta-dev'
+	compile name: 'extrautilities-1.2.12-dev'
+	compile name: 'appliedenergistics2-rv3-beta-6-dev'
+	compile name: 'OpenComputers-MC1.7.10-1.5.14.30-dev'
+	compile name: archivesBaseName + '-' + version + '-dev'
+}
+
+jar {
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+	from zipTree('lib/' + archivesBaseName + '-' + version + '.jar')
+}
