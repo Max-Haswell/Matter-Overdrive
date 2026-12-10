@@ -10,16 +10,37 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Java 8
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '8'
 
       - name: Build and verify client/server releases
-        run: ./gradlew buildReleases --no-daemon
+        shell: bash
+        run: |
+          set +e
+          ./gradlew buildReleases --no-daemon --stacktrace --info 2>&1 | tee gradle-release-build.log
+          build_status=${PIPESTATUS[0]}
+          set -e
+          if [[ "$build_status" -ne 0 ]]; then
+            diagnostics="$(grep -E 'FAILURE:|What went wrong:|Could not |error:|Exception|Caused by:|Execution failed' gradle-release-build.log | tail -n 8)"
+            if [[ -z "$diagnostics" ]]; then
+              diagnostics="$(tail -n 12 gradle-release-build.log)"
+            fi
+            while IFS= read -r line; do
+              [[ -n "$line" ]] && echo "::error title=Gradle build failed::$line"
+            done <<< "$diagnostics"
+            {
+              echo '## Gradle build failed'
+              echo '```text'
+              tail -n 60 gradle-release-build.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit "$build_status"
+          fi
 
       - name: Upload release jars
         uses: actions/upload-artifact@v4
@@ -37,7 +58,7 @@ jobs:
       contents: write
     steps:
       - name: Check out tagged source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Validate tag and classify release
         id: release-tag
