@@ -100,12 +100,12 @@ task serverReleaseJar(type: Jar) {
 // ForgeGradle 1.2 uses one reobf task for all runnable archives. Register the server
 // archive as well as the client jar so both outputs contain runtime-mapped classes.
 afterEvaluate {
-	// ForgeGradle 1.2 hard-codes HTTP Minecraft download URLs. Use HTTPS for the
-	// legacy 1.7.10 S3 artifacts so current hosted runners can fetch them reliably.
+	// ForgeGradle 1.2 points to legacy S3 paths that no longer serve Minecraft 1.7.10.
+	// Use the immutable artifact URLs from the official 1.7.10 version metadata instead.
 	tasks.getByName('downloadClient').setUrl(new net.minecraftforge.gradle.delayed.DelayedString(
-			project, 'https://s3.amazonaws.com/Minecraft.Download/versions/1.7.10/1.7.10.jar'))
+			project, 'https://launcher.mojang.com/v1/objects/e80d9b3bf5085002218d4be59e668bac718abbc6/client.jar'))
 	tasks.getByName('downloadServer').setUrl(new net.minecraftforge.gradle.delayed.DelayedString(
-			project, 'https://s3.amazonaws.com/Minecraft.Download/versions/1.7.10/minecraft_server.1.7.10.jar'))
+			project, 'https://launcher.mojang.com/v1/objects/952438ac4e01b4d115c5fc38f891710c4941df29/server.jar'))
 
 	tasks.getByName('reobf').reobf(tasks.getByName('serverReleaseJar')) { spec ->
 		spec.setClasspath(sourceSets.server.compileClasspath)
