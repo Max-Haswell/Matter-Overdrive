@@ -6,8 +6,8 @@
 
 Сборка создаёт оба файла в `build/releases/`:
 
-- `MatterOverdrive-1.7.10-0.4.2-hotfix1-client.jar` — клиентский вариант. Он не содержит EventHelper-адаптер и не имеет жёстких ссылок на классы EventHelper.
-- `MatterOverdrive-1.7.10-0.4.2-hotfix1-server.jar` — серверный вариант. В него включён server-only мод `mo_eventhelper_compat`, который требует EventHelper и Matter Overdrive. Forge отклонит серверный вариант, если обязательный EventHelper не установлен.
+- `Matter.Overdrive.Megadrive-v1.3-client.jar` — клиентский вариант. Он не содержит EventHelper-адаптер и не имеет жёстких ссылок на классы EventHelper.
+- `Matter.Overdrive.Megadrive-v1.3-server.jar` — серверный вариант. В него включён server-only мод `mo_eventhelper_compat`, который требует EventHelper и Matter Overdrive. Forge отклонит серверный вариант, если обязательный EventHelper не установлен.
 
 Оба JAR по-прежнему используют остальные зависимости Matter Overdrive; варианты отличаются только интеграцией EventHelper.
 
@@ -51,3 +51,11 @@ git push origin "$TAG"
 ```
 
 Workflow сначала собирает и проверяет оба JAR, затем создаёт GitHub Release с автоматически сформированными release notes и прикладывает клиентский и серверный архивы. Для `-test<N>` релиз помечается как prerelease. Несовпадающий тег или ошибка сборки публикацию блокируют.
+
+Чтобы пересобрать вложения уже существующего релиза, например после изменения имён файлов, запустите workflow с тегом релиза:
+
+```sh
+gh workflow run build-releases.yml --ref "$(git branch --show-current)" --field release_tag=v1.7.10-0.4.2-hotfix1
+```
+
+Режим обновления добавляет новые JAR и удаляет вложения старого шаблона `MatterOverdrive-*.jar`; сам тег, описание и тип релиза остаются без изменений.

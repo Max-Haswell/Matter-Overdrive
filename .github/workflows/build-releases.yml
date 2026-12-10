@@ -4,6 +4,12 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing release tag whose JAR assets should be replaced
+        required: false
+        type: string
+        default: ''
 
 jobs:
   build-releases:
@@ -52,7 +58,7 @@ jobs:
   publish-release:
     name: Publish GitHub release
     needs: build-releases
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: ${{ (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -63,16 +69,19 @@ jobs:
       - name: Validate tag and classify release
         id: release-tag
         shell: bash
+        env:
+          RELEASE_TAG_INPUT: ${{ inputs.release_tag }}
         run: |
           version="$(sed -n 's/^version = "\([^"]*\)"/\1/p' build.gradle | head -n 1)"
           stable_tag="v${version}"
+          release_tag="${RELEASE_TAG_INPUT:-$GITHUB_REF_NAME}"
           if [[ -z "$version" ]]; then
             echo "Could not read the project version from build.gradle." >&2
             exit 1
-          elif [[ "$GITHUB_REF_NAME" == "$stable_tag" ]]; then
+          elif [[ "$release_tag" == "$stable_tag" ]]; then
             prerelease=false
-          elif [[ "$GITHUB_REF_NAME" == "${stable_tag}-test"* ]]; then
-            test_number="${GITHUB_REF_NAME#${stable_tag}-test}"
+          elif [[ "$release_tag" == "${stable_tag}-test"* ]]; then
+            test_number="${release_tag#${stable_tag}-test}"
             if [[ ! "$test_number" =~ ^[0-9]+$ ]]; then
               echo "Test release tags must end in a number, e.g. ${stable_tag}-test1." >&2
               exit 1
@@ -82,6 +91,7 @@ jobs:
             echo "Tag must be ${stable_tag} or ${stable_tag}-test<N>." >&2
             exit 1
           fi
+          echo "release_tag=$release_tag" >> "$GITHUB_OUTPUT"
           echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
 
       - name: Download release jars
@@ -94,12 +104,26 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           IS_PRERELEASE: ${{ steps.release-tag.outputs.prerelease }}
+          RELEASE_TAG: ${{ steps.release-tag.outputs.release_tag }}
         run: |
-          release_args=("$GITHUB_REF_NAME" dist/*.jar \
-            --title "Matter Overdrive $GITHUB_REF_NAME" \
-            --generate-notes \
-            --verify-tag)
-          if [[ "$IS_PRERELEASE" == "true" ]]; then
-            release_args+=(--prerelease)
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            # Refresh an existing release without losing its current assets if upload fails.
+            gh release view "$RELEASE_TAG" >/dev/null
+            gh release upload "$RELEASE_TAG" dist/*.jar --clobber
+            old_assets="$(gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name')"
+            while IFS= read -r asset_name; do
+              [[ -n "$asset_name" ]] || continue
+              if [[ "$asset_name" == MatterOverdrive-*.jar ]]; then
+                gh release delete-asset "$RELEASE_TAG" "$asset_name" --yes
+              fi
+            done <<< "$old_assets"
+          else
+            release_args=("$RELEASE_TAG" dist/*.jar \
+              --title "Matter Overdrive $RELEASE_TAG" \
+              --generate-notes \
+              --verify-tag)
+            if [[ "$IS_PRERELEASE" == "true" ]]; then
+              release_args+=(--prerelease)
+            fi
+            gh release create "${release_args[@]}"
           fi
-          gh release create "${release_args[@]}"

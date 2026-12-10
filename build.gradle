@@ -72,7 +72,7 @@ def baseModJar = file('lib/' + archivesBaseName + '-' + version + '.jar')
 def releaseDirectory = file("$buildDir/releases")
 
 def configureReleaseJar = { Jar archive, String flavor ->
-	archive.archiveName = "${archivesBaseName}-${version}-${flavor}.jar"
+	archive.archiveName = "Matter.Overdrive.Megadrive-v1.3-${flavor}.jar"
 	archive.destinationDir = releaseDirectory
 	archive.duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
