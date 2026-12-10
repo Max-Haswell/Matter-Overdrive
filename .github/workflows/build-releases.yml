@@ -112,6 +112,10 @@ jobs:
           RELEASE_TAG: ${{ steps.release-tag.outputs.release_tag }}
           RELEASE_TITLE: ${{ steps.release-tag.outputs.release_title }}
         run: |
+          release_notes_file="$RUNNER_TEMP/release-notes.md"
+          asset_base="https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}"
+          sed "s|{{ASSET_BASE}}|${asset_base}|g" .github/release-notes-template.md > "$release_notes_file"
+
           if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
             # Refresh an existing release without losing its current assets if upload fails.
             gh release view "$RELEASE_TAG" >/dev/null
@@ -123,11 +127,11 @@ jobs:
                 gh release delete-asset "$RELEASE_TAG" "$asset_name" --yes
               fi
             done <<< "$old_assets"
-            gh release edit "$RELEASE_TAG" --title "$RELEASE_TITLE"
+            gh release edit "$RELEASE_TAG" --title "$RELEASE_TITLE" --notes-file "$release_notes_file"
           else
             release_args=("$RELEASE_TAG" dist/*.jar \
               --title "$RELEASE_TITLE" \
-              --generate-notes \
+              --notes-file "$release_notes_file" \
               --verify-tag)
             if [[ "$IS_PRERELEASE" == "true" ]]; then
               release_args+=(--prerelease)
