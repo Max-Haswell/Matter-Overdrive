@@ -87,50 +87,49 @@ public class PacketQuestActions extends PacketAbstract
 		@Override
 		public IMessage handleServerMessage(EntityPlayer player, PacketQuestActions message, MessageContext ctx)
 		{
-			/* TODO gamerforEA code replace, old code:
-			Entity entity = player.worldObj.getEntityByID(message.playerID);
-			if (!(entity instanceof EntityPlayer))
-				return null; */
-			if (message.playerID != player.getEntityId())
+			if (player == null || message == null || message.playerID != player.getEntityId())
 				return null;
 
-			//noinspection UnnecessaryLocalVariable
-			EntityPlayer entity = player;
-			// TODO gamerforEA code end
+			MOExtendedProperties extendedProperties = MOExtendedProperties.get(player);
+			if (extendedProperties == null)
+				return null;
 
-			MOExtendedProperties extendedProperties = MOExtendedProperties.get(entity);
-			if (extendedProperties != null)
+			if (message.command == QUEST_ACTION_COMPLETE || message.command == QUEST_ACTION_ABONDON)
 			{
-				if (message.questID < extendedProperties.getQuestData().getActiveQuests().size())
-					if (message.command == QUEST_ACTION_COMPLETE)
-					{
-						QuestStack questStack = extendedProperties.getQuestData()
-																  .getActiveQuests()
-																  .get(message.questID);
-						if (QuestStack.canComplete(entity, questStack))
-							questStack.markComplited(player, true);
-					}
-					else if (message.command == QUEST_ACTION_ABONDON)
-					{
-						QuestStack abandonedQuest = extendedProperties.getQuestData().removeQuest(message.questID);
-						if (abandonedQuest != null)
-							extendedProperties.onQuestAbandoned(abandonedQuest);
+				if (message.questID < 0 || message.questID >= extendedProperties.getQuestData().getActiveQuests().size())
+					return null;
 
-						return new PacketSyncQuests(extendedProperties.getQuestData(), EnumSet.of(PlayerQuestData.DataType.ACTIVE_QUESTS));
-					}
-
-				if (message.command == QUEST_ACTION_ADD)
+				if (message.command == QUEST_ACTION_COMPLETE)
 				{
-					ItemStack contract = extendedProperties.getPlayer().inventory.getStackInSlot(message.questID);
-					if (contract.getItem() instanceof Contract)
-					{
-						extendedProperties.addQuest(((Contract) contract.getItem()).getQuest(contract));
-						extendedProperties.getPlayer().inventory.decrStackSize(message.questID, 1);
-					}
-
+					QuestStack questStack = extendedProperties.getQuestData().getActiveQuests().get(message.questID);
+					if (questStack != null && QuestStack.canComplete(player, questStack))
+						questStack.markComplited(player, true);
+					return null;
 				}
+
+				QuestStack abandonedQuest = extendedProperties.getQuestData().removeQuest(message.questID);
+				if (abandonedQuest != null)
+					extendedProperties.onQuestAbandoned(abandonedQuest);
+				return new PacketSyncQuests(extendedProperties.getQuestData(), EnumSet.of(PlayerQuestData.DataType.ACTIVE_QUESTS));
 			}
 
+			if (message.command == QUEST_ACTION_ADD)
+			{
+				int slot = message.questID;
+				if (slot < 0 || slot >= player.inventory.getSizeInventory())
+					return null;
+
+				ItemStack contract = player.inventory.getStackInSlot(slot);
+				if (contract == null || !(contract.getItem() instanceof Contract))
+					return null;
+
+				QuestStack questStack = ((Contract) contract.getItem()).getQuest(contract);
+				if (questStack == null)
+					return null;
+
+				extendedProperties.addQuest(questStack);
+				player.inventory.decrStackSize(slot, 1);
+			}
 			return null;
 		}
 	}

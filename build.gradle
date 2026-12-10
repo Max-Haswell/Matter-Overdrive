@@ -3,7 +3,7 @@ buildscript {
 		mavenCentral()
 		maven {
 			name = "forge"
-			url = "http://files.minecraftforge.net/maven"
+			url = "https://maven.minecraftforge.net"
 		}
 		maven {
 			name = "sonatype"
@@ -23,15 +23,26 @@ repositories {
 
 apply plugin: 'forge'
 
-[compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
+sourceSets {
+	server {
+		java.srcDir 'src/server/java'
+		compileClasspath += sourceSets.main.output
+		compileClasspath += configurations.compile
+		runtimeClasspath += output + compileClasspath
+	}
+}
 
-sourceCompatibility = targetCompatibility = JavaVersion.VERSION_1_8
-compileJava {
-	sourceCompatibility = targetCompatibility = JavaVersion.VERSION_1_8
+configurations.serverCompile.extendsFrom(configurations.compile)
+
+[compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
+tasks.withType(JavaCompile).all {
+	options.encoding = 'UTF-8'
+	sourceCompatibility = JavaVersion.VERSION_1_8
+	targetCompatibility = JavaVersion.VERSION_1_8
 }
 
 version = "1.7.10-0.4.2-hotfix1"
-group= "matteroverdrive"
+group = "matteroverdrive"
 archivesBaseName = "MatterOverdrive"
 
 minecraft {
@@ -40,7 +51,7 @@ minecraft {
 }
 
 dependencies {
-	compile name: 'EventHelper-1.7.10-1.11'
+	serverCompile name: 'EventHelper-1.7.10-1.11'
 	compile name: 'CodeChickenLib-1.7.10-1.1.3.140-dev'
 	compile name: 'CodeChickenCore-1.7.10-1.0.4.29-dev'
 	compile name: 'NotEnoughItems-1.7.10-1.0.3.74-dev'
@@ -57,7 +68,104 @@ dependencies {
 	compile name: archivesBaseName + '-' + version + '-dev'
 }
 
-jar {
-	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-	from zipTree('lib/' + archivesBaseName + '-' + version + '.jar')
+def baseModJar = file('lib/' + archivesBaseName + '-' + version + '.jar')
+def releaseDirectory = file("$buildDir/releases")
+
+def configureReleaseJar = { Jar archive, String flavor ->
+	archive.archiveName = "${archivesBaseName}-${version}-${flavor}.jar"
+	archive.destinationDir = releaseDirectory
+	archive.duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
+
+// The default jar task is the client build. It intentionally excludes src/server/java.
+jar {
+	configureReleaseJar(delegate, 'client')
+	from zipTree(baseModJar)
+}
+
+compileServerJava {
+	dependsOn compileJava
+	sourceCompatibility = JavaVersion.VERSION_1_8
+	targetCompatibility = JavaVersion.VERSION_1_8
+}
+
+task serverReleaseJar(type: Jar) {
+	dependsOn compileJava, compileServerJava
+	configureReleaseJar(delegate, 'server')
+	from sourceSets.server.output
+	from sourceSets.main.output
+	from zipTree(baseModJar)
+}
+
+// ForgeGradle 1.2 uses one reobf task for all runnable archives. Register the server
+// archive as well as the client jar so both outputs contain runtime-mapped classes.
+afterEvaluate {
+	tasks.getByName('reobf').reobf(tasks.getByName('serverReleaseJar')) { spec ->
+		spec.setClasspath(sourceSets.server.compileClasspath)
+	}
+}
+
+task verifyReleaseVariants {
+	dependsOn tasks.getByName('reobf')
+	doLast {
+		def clientZip = new java.util.zip.ZipFile(tasks.getByName('jar').archivePath)
+		def serverZip = new java.util.zip.ZipFile(tasks.getByName('serverReleaseJar').archivePath)
+		try {
+			def serverOnlyEntries = [
+				'com/gamerforea/matteroverdrive/ModUtils.class',
+				'matteroverdrive/compat/eventhelper/EventHelperCompatMod.class',
+				'matteroverdrive/compat/eventhelper/EventHelperProvider.class'
+			]
+			for (String entry : serverOnlyEntries) {
+				if (clientZip.getEntry(entry) != null)
+					throw new GradleException("Client release unexpectedly contains server-only class: " + entry)
+				if (serverZip.getEntry(entry) == null)
+					throw new GradleException("Server release is missing required EventHelper integration class: " + entry)
+			}
+
+			def compatModStream = serverZip.getInputStream(serverZip.getEntry('matteroverdrive/compat/eventhelper/EventHelperCompatMod.class'))
+			byte[] compatModBytes
+			try {
+				compatModBytes = compatModStream.bytes
+			} finally {
+				compatModStream.close()
+			}
+			if (!new String(compatModBytes, 'ISO-8859-1').contains('required-after:EventHelper'))
+				throw new GradleException('Server release does not declare EventHelper as a required dependency.')
+
+			def entries = clientZip.entries()
+			while (entries.hasMoreElements()) {
+				def entry = entries.nextElement()
+					if (!entry.isDirectory() && (entry.name.startsWith('matteroverdrive/compat/eventhelper/')
+							|| entry.name.startsWith('com/gamerforea/matteroverdrive/')))
+						throw new GradleException("Client release contains a server-only class: " + entry.name)
+
+					if (!entry.isDirectory() && entry.name.endsWith('.class')) {
+						def stream = clientZip.getInputStream(entry)
+					byte[] bytes
+					try {
+						bytes = stream.bytes
+					} finally {
+						stream.close()
+					}
+					String constantPoolText = new String(bytes, 'ISO-8859-1')
+					if (constantPoolText.contains('com/gamerforea/eventhelper/'))
+						throw new GradleException("Client release has a hard EventHelper class reference: " + entry.name)
+				}
+			}
+		} finally {
+			clientZip.close()
+			serverZip.close()
+		}
+	}
+}
+
+task buildReleases {
+	group = 'build'
+	description = 'Builds and verifies the server and EventHelper-free client release jars.'
+	dependsOn verifyReleaseVariants
+}
+
+// Both common Gradle entry points produce the pair of release archives.
+assemble.dependsOn serverReleaseJar
+build.dependsOn buildReleases

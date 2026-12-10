@@ -18,8 +18,7 @@
 
 package matteroverdrive.tile;
 
-import com.gamerforea.eventhelper.fake.FakePlayerContainer;
-import com.gamerforea.matteroverdrive.ModUtils;
+import matteroverdrive.compat.EventHelperBridge;
 import cpw.mods.fml.client.FMLClientHandler;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.relauncher.Side;
@@ -103,9 +102,7 @@ public class TileEntityGravitationalAnomaly extends MOTileEntity
 	private Vec3 dir;
 	private Vec3 intersectDir;
 
-	// TODO gamerforEA code start
-	public final FakePlayerContainer fake = ModUtils.NEXUS_FACTORY.wrapFake(this);
-	// TODO gamerforEA code end
+	public final EventHelperBridge.FakePlayer fake = EventHelperBridge.wrap(this);
 
 	//region Constructors
 	public TileEntityGravitationalAnomaly()
@@ -894,7 +891,7 @@ public class TileEntityGravitationalAnomaly extends MOTileEntity
 			this.mass = nbt.getLong("Mass");
 			this.suppression = nbt.getFloat("Suppression");
 			NBTTagList suppressors = nbt.getTagList("suppressors", Constants.NBT.TAG_COMPOUND);
-			for (int i = 0; i < this.supressors.size(); i++)
+			for (int i = 0; i < suppressors.tagCount(); i++)
 			{
 				NBTTagCompound suppressorTag = suppressors.getCompoundTagAt(i);
 				AnomalySuppressor s = new AnomalySuppressor(suppressorTag);

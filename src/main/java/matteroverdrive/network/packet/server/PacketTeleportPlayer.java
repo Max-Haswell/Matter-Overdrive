@@ -30,6 +30,7 @@ import matteroverdrive.init.MatterOverdriveBioticStats;
 import matteroverdrive.network.packet.PacketAbstract;
 import matteroverdrive.network.packet.client.PacketSpawnParticle;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.Vec3;
 import net.minecraftforge.common.MinecraftForge;
 
@@ -40,19 +41,15 @@ import java.util.EnumSet;
  */
 public class PacketTeleportPlayer extends PacketAbstract
 {
-
 	double x, y, z;
 
 	public PacketTeleportPlayer()
 	{
-
 	}
 
 	public PacketTeleportPlayer(Vec3 vec3)
 	{
-		this.x = vec3.xCoord;
-		this.y = vec3.yCoord;
-		this.z = vec3.zCoord;
+		this(vec3.xCoord, vec3.yCoord, vec3.zCoord);
 	}
 
 	public PacketTeleportPlayer(double x, double y, double z)
@@ -78,44 +75,71 @@ public class PacketTeleportPlayer extends PacketAbstract
 		buf.writeDouble(this.z);
 	}
 
+	private static boolean isFinite(double value)
+	{
+		return !Double.isNaN(value) && !Double.isInfinite(value);
+	}
+
 	public static class ServerHandler extends AbstractServerPacketHandler<PacketTeleportPlayer>
 	{
 		@Override
 		public IMessage handleServerMessage(EntityPlayer player, PacketTeleportPlayer message, MessageContext ctx)
 		{
+			if (player == null || message == null || player.worldObj == null)
+				return null;
+
 			AndroidPlayer androidPlayer = AndroidPlayer.get(player);
-			if (androidPlayer != null && androidPlayer.isAndroid())
+			if (androidPlayer == null || !androidPlayer.isAndroid())
+				return null;
+
+			double x = message.x;
+			double y = message.y;
+			double z = message.z;
+			if (!isFinite(x) || !isFinite(y) || !isFinite(z))
+				return null;
+
+			BioticStatTeleport teleportStat = MatterOverdriveBioticStats.teleport;
+			int level = androidPlayer.getUnlockedLevel(teleportStat);
+			if (level <= 0 || androidPlayer.getActiveStat() != teleportStat || !teleportStat.isEnabled(androidPlayer, level))
+				return null;
+
+			double dx = x - player.posX;
+			double dy = y - (player.posY + player.getEyeHeight());
+			double dz = z - player.posZ;
+			// The requested landing point may sit above the ray-traced block; retain the
+			// small landing-height allowance while rejecting unbounded client coordinates.
+			double maxRange = BioticStatTeleport.MAX_TELEPORT_DISTANCE + 10.0D;
+			if (dx * dx + dy * dy + dz * dz > maxRange * maxRange)
+				return null;
+
+			int blockX = (int) Math.floor(x);
+			int blockY = (int) Math.floor(y);
+			int blockZ = (int) Math.floor(z);
+			if (y < 0.0D || y + player.height >= player.worldObj.getActualHeight()
+					|| !player.worldObj.blockExists(blockX, blockY, blockZ))
+				return null;
+
+			double halfWidth = player.width / 2.0D;
+			AxisAlignedBB destination = AxisAlignedBB.getBoundingBox(x - halfWidth, y, z - halfWidth,
+					x + halfWidth, y + player.height, z + halfWidth);
+			if (!player.worldObj.getCollidingBoundingBoxes(player, destination).isEmpty())
+				return null;
+
+			if (!MinecraftForge.EVENT_BUS.post(new MOEventBionicStat(teleportStat, level, androidPlayer)))
 			{
-				double x = message.x;
-				double y = message.y;
-				double z = message.z;
-
-				// TODO gamerforEA code start
-				double maxRange = BioticStatTeleport.MAX_TELEPORT_DISTANCE + 10;
-				if (player.getDistanceSq(x + 0.5, y + 0.5, z + 0.5) > maxRange * maxRange)
-					return null;
-				if (androidPlayer.getActiveStat() != MatterOverdriveBioticStats.teleport)
-					return null;
-				if (!androidPlayer.hasEnoughEnergyScaled(BioticStatTeleport.ENERGY_PER_TELEPORT))
-					return null;
-				// TODO gamerforEA code end
-
-				if (!MinecraftForge.EVENT_BUS.post(new MOEventBionicStat(MatterOverdriveBioticStats.teleport, androidPlayer
-						.getUnlockedLevel(MatterOverdriveBioticStats.teleport), androidPlayer)))
-				{
-					MatterOverdrive.packetPipeline.sendToAllAround(new PacketSpawnParticle("teleport", player.posX, player.posY + 1, player.posZ, 1, 0), player, 64);
-					player.worldObj.playSoundToNearExcept(player, Reference.MOD_ID + ":" + "android_teleport", 0.2f, 0.8f + 0.4f * player.worldObj.rand
-							.nextFloat());
-					player.setPositionAndUpdate(x, y, z);
-					player.worldObj.playSoundEffect(x, y, z, Reference.MOD_ID + ":" + "android_teleport", 0.2f, 0.8f + 0.4f * player.worldObj.rand
-							.nextFloat());
-					androidPlayer.getEffects()
-								 .setLong("LastTeleport", player.worldObj.getTotalWorldTime() + BioticStatTeleport.TELEPORT_DELAY);
-					androidPlayer.getEffects().setInteger("GlitchTime", 5);
-					androidPlayer.extractEnergyScaled(BioticStatTeleport.ENERGY_PER_TELEPORT);
-					androidPlayer.sync(EnumSet.of(AndroidPlayer.DataType.EFFECTS));
-					androidPlayer.getPlayer().fallDistance = 0;
-				}
+				MatterOverdrive.packetPipeline.sendToAllAround(
+						new PacketSpawnParticle("teleport", player.posX, player.posY + 1, player.posZ, 1, 0), player, 64);
+				player.worldObj.playSoundToNearExcept(player, Reference.MOD_ID + ":android_teleport", 0.2f,
+						0.8f + 0.4f * player.worldObj.rand.nextFloat());
+				player.setPositionAndUpdate(x, y, z);
+				player.worldObj.playSoundEffect(x, y, z, Reference.MOD_ID + ":android_teleport", 0.2f,
+						0.8f + 0.4f * player.worldObj.rand.nextFloat());
+				androidPlayer.getEffects().setLong("LastTeleport",
+						player.worldObj.getTotalWorldTime() + BioticStatTeleport.TELEPORT_DELAY);
+				androidPlayer.getEffects().setInteger("GlitchTime", 5);
+				androidPlayer.extractEnergyScaled(BioticStatTeleport.ENERGY_PER_TELEPORT);
+				androidPlayer.sync(EnumSet.of(AndroidPlayer.DataType.EFFECTS));
+				player.fallDistance = 0;
 			}
 			return null;
 		}

@@ -21,32 +21,32 @@ package matteroverdrive.handler.weapon;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import matteroverdrive.MatterOverdrive;
 import matteroverdrive.api.events.weapon.MOEventEnergyWeapon;
+import matteroverdrive.api.weapon.WeaponShot;
 import matteroverdrive.entity.player.AndroidPlayer;
+import matteroverdrive.items.weapon.EnergyWeapon;
 import matteroverdrive.network.packet.bi.PacketFirePlasmaShot;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.Vec3;
 
 import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * Created by Simeon on 12/7/2015.
+ * Common weapon handling and authoritative validation for client fire requests.
  */
 public class CommonWeaponHandler
 {
-	private static final PacketFirePlasmaShot.BiHandler firePlasmaShotHandler = new PacketFirePlasmaShot.BiHandler();
-	Map<EntityPlayer, Long> weaponTimestamps;
-
-	public CommonWeaponHandler()
-	{
-		// TODO gamerforEA code replace, old code:
-		// this.weaponTimestamps = new HashMap<>();
-		this.weaponTimestamps = new WeakHashMap<>();
-		// TODO gamerforEA code end
-	}
+	private static final int MAX_LATENCY_COMPENSATION_TICKS = 5;
+	private static final int MAX_PROJECTILE_RANGE = 512;
+	private static final int MAX_SHOT_COUNT = 32;
+	private final Map<EntityPlayer, Long> weaponTimestamps = new WeakHashMap<>();
+	private final Map<EntityPlayer, Long> lastServerShotTicks = new WeakHashMap<>();
 
 	public void addTimestamp(EntityPlayer player, long timestamp)
 	{
-		this.weaponTimestamps.put(player, timestamp);
+		if (player != null)
+			this.weaponTimestamps.put(player, timestamp);
 	}
 
 	public boolean hasTimestamp(EntityPlayer player)
@@ -54,16 +54,82 @@ public class CommonWeaponHandler
 		return this.weaponTimestamps.containsKey(player);
 	}
 
-	public long getTimestamp(EntityPlayer entityPlayer)
+	public long getTimestamp(EntityPlayer player)
 	{
-		return this.weaponTimestamps.get(entityPlayer);
+		Long timestamp = this.weaponTimestamps.get(player);
+		return timestamp == null ? 0L : timestamp;
 	}
 
-	public void handlePlasmaShotFire(EntityPlayer entityPlayer, PacketFirePlasmaShot plasmaShot, long timeStamp)
+	/**
+	 * Returns a small, bounded client tick delta for latency compensation.
+	 * A missing, negative, or wrapped timestamp delta is treated as zero.
+	 */
+	public int getShotDelay(EntityPlayer player, long timestamp)
 	{
-		int delay = (int) (timeStamp - this.getTimestamp(entityPlayer));
-		firePlasmaShotHandler.handleServerShot(entityPlayer, plasmaShot, delay);
-		MatterOverdrive.packetPipeline.sendToAllAround(plasmaShot, entityPlayer, plasmaShot.getShot().getRange() + 64);
+		if (!this.hasTimestamp(player))
+			return 0;
+
+		long delta = timestamp - this.getTimestamp(player);
+		if (delta <= 0L)
+			return 0;
+		return (int) Math.min(delta, MAX_LATENCY_COMPENSATION_TICKS);
+	}
+
+	/** Kept for compatibility with existing callers; applies bounded compensation. */
+	public void handlePlasmaShotFire(EntityPlayer player, PacketFirePlasmaShot request, long timestamp)
+	{
+		this.handlePlasmaShotRequest(player, request, this.getShotDelay(player, timestamp));
+	}
+
+	/**
+	 * Validates a fire request using server-owned player, weapon, and world state.
+	 * Client-provided shot statistics, position, and direction are intentionally ignored.
+	 */
+	public boolean handlePlasmaShotRequest(EntityPlayer player, PacketFirePlasmaShot request, int requestedDelay)
+	{
+		if (player == null || request == null || request.getShot() == null || player.worldObj == null || player.worldObj.isRemote
+				|| request.getSender() != player.getEntityId())
+			return false;
+
+		ItemStack heldStack = player.getHeldItem();
+		if (heldStack == null || heldStack.stackSize <= 0 || !(heldStack.getItem() instanceof EnergyWeapon))
+			return false;
+
+		EnergyWeapon weapon = (EnergyWeapon) heldStack.getItem();
+		if (!weapon.canFire(heldStack, player.worldObj, player))
+			return false;
+
+		int cooldown = Math.max(1, weapon.getShootCooldown(heldStack));
+		long now = player.worldObj.getTotalWorldTime();
+		Long lastShot = this.lastServerShotTicks.get(player);
+		if (lastShot != null && now >= lastShot && now - lastShot < cooldown)
+			return false;
+
+		WeaponShot serverShot = weapon.createShot(heldStack, player, false);
+		if (serverShot == null || !isFinite(serverShot.getDamage()) || serverShot.getDamage() < 0.0F
+				|| !isFinite(serverShot.getAccuracy()) || serverShot.getAccuracy() < 0.0F
+				|| serverShot.getRange() <= 0 || serverShot.getCount() <= 0)
+			return false;
+
+		serverShot.setRange(Math.min(serverShot.getRange(), MAX_PROJECTILE_RANGE));
+		serverShot.setCount(Math.min(serverShot.getCount(), MAX_SHOT_COUNT));
+
+		Vec3 serverPosition = Vec3.createVectorHelper(player.posX, player.posY + player.getEyeHeight(), player.posZ);
+		Vec3 serverDirection = player.getLookVec();
+		PacketFirePlasmaShot acceptedShot = new PacketFirePlasmaShot(player.getEntityId(), serverPosition, serverDirection, serverShot);
+		int delay = Math.max(0, Math.min(requestedDelay, MAX_LATENCY_COMPENSATION_TICKS));
+		if (!weapon.onServerFire(heldStack, player, serverShot, serverPosition, serverDirection, delay))
+			return false;
+
+		this.lastServerShotTicks.put(player, now);
+		int broadcastRange = Math.min(MAX_PROJECTILE_RANGE + 64, serverShot.getRange() + 64);
+		MatterOverdrive.packetPipeline.sendToAllAround(acceptedShot, player, broadcastRange);
+		return true;
+	}
+
+	private static boolean isFinite(float value)
+	{
+		return !Float.isNaN(value) && !Float.isInfinite(value);
 	}
 
 	@SubscribeEvent

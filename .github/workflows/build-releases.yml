@@ -1,0 +1,84 @@
+name: Build release jars
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-releases:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Build and verify client/server releases
+        run: ./gradlew buildReleases --no-daemon
+
+      - name: Upload release jars
+        uses: actions/upload-artifact@v4
+        with:
+          name: matter-overdrive-releases
+          path: build/releases/*.jar
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub release
+    needs: build-releases
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out tagged source
+        uses: actions/checkout@v4
+
+      - name: Validate tag and classify release
+        id: release-tag
+        shell: bash
+        run: |
+          version="$(sed -n 's/^version = "\([^"]*\)"/\1/p' build.gradle | head -n 1)"
+          stable_tag="v${version}"
+          if [[ -z "$version" ]]; then
+            echo "Could not read the project version from build.gradle." >&2
+            exit 1
+          elif [[ "$GITHUB_REF_NAME" == "$stable_tag" ]]; then
+            prerelease=false
+          elif [[ "$GITHUB_REF_NAME" == "${stable_tag}-test"* ]]; then
+            test_number="${GITHUB_REF_NAME#${stable_tag}-test}"
+            if [[ ! "$test_number" =~ ^[0-9]+$ ]]; then
+              echo "Test release tags must end in a number, e.g. ${stable_tag}-test1." >&2
+              exit 1
+            fi
+            prerelease=true
+          else
+            echo "Tag must be ${stable_tag} or ${stable_tag}-test<N>." >&2
+            exit 1
+          fi
+          echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
+
+      - name: Download release jars
+        uses: actions/download-artifact@v4
+        with:
+          name: matter-overdrive-releases
+          path: dist
+
+      - name: Publish release with client and server jars
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IS_PRERELEASE: ${{ steps.release-tag.outputs.prerelease }}
+        run: |
+          release_args=("$GITHUB_REF_NAME" dist/*.jar \
+            --title "Matter Overdrive $GITHUB_REF_NAME" \
+            --generate-notes \
+            --verify-tag)
+          if [[ "$IS_PRERELEASE" == "true" ]]; then
+            release_args+=(--prerelease)
+          fi
+          gh release create "${release_args[@]}"

@@ -18,8 +18,7 @@
 
 package matteroverdrive.entity.weapon;
 
-import com.gamerforea.eventhelper.fake.FakePlayerContainer;
-import com.gamerforea.matteroverdrive.ModUtils;
+import matteroverdrive.compat.EventHelperBridge;
 import cpw.mods.fml.common.registry.IEntityAdditionalSpawnData;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -75,9 +74,7 @@ public class PlasmaBolt extends Entity implements IProjectile, IGravityEntity, I
 	private float renderSize = 2;
 	private float knockback;
 
-	// TODO gamerforEA code start
-	public final FakePlayerContainer fake = ModUtils.NEXUS_FACTORY.wrapFake(this);
-	// TODO gamerforEA code end
+	public final EventHelperBridge.FakePlayer fake = EventHelperBridge.wrap(this);
 
 	public PlasmaBolt(World world)
 	{
@@ -139,14 +136,15 @@ public class PlasmaBolt extends Entity implements IProjectile, IGravityEntity, I
 
 	public void simulateDelay(int delay)
 	{
-		if (delay > 0)
+		int boundedDelay = Math.max(0, Math.min(delay, 5));
+		if (boundedDelay > 0)
 		{
 			double lastMotionX = this.motionX;
 			double lastMotionY = this.motionY;
 			double lastMotionZ = this.motionZ;
-			this.motionX *= delay;
-			this.motionY *= delay;
-			this.motionZ *= delay;
+			this.motionX *= boundedDelay;
+			this.motionY *= boundedDelay;
+			this.motionZ *= boundedDelay;
 			this.onUpdate();
 			this.motionX = lastMotionX;
 			this.motionY = lastMotionY;
@@ -491,7 +489,7 @@ public class PlasmaBolt extends Entity implements IProjectile, IGravityEntity, I
 		{
 			this.damage = tagCompound.getFloat("damage");
 		}
-		if (tagCompound.hasKey("ticksInAir", 99))
+		if (tagCompound.hasKey("distanceTraveled", 99))
 		{
 			this.distanceTraveled = tagCompound.getInteger("distanceTraveled");
 		}

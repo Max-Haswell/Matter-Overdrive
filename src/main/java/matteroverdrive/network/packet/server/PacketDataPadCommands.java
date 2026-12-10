@@ -27,6 +27,7 @@ import matteroverdrive.network.packet.PacketAbstract;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraftforge.common.util.Constants;
 
 /**
  * Created by Simeon on 8/28/2015.
@@ -49,9 +50,11 @@ public class PacketDataPadCommands extends PacketAbstract
 
 	public PacketDataPadCommands(ItemStack dataPad, int command)
 	{
+		this.command = command;
 		this.data = new NBTTagCompound();
-		if (dataPad != null && dataPad.hasTagCompound() && command == 0)
-			this.data = dataPad.getTagCompound();
+		if (dataPad != null && dataPad.hasTagCompound() && command == 0
+				&& dataPad.getTagCompound().hasKey("page", Constants.NBT.TAG_INT))
+			this.data.setInteger("page", dataPad.getTagCompound().getInteger("page"));
 	}
 
 	@Override
@@ -73,11 +76,23 @@ public class PacketDataPadCommands extends PacketAbstract
 		@Override
 		public IMessage handleServerMessage(EntityPlayer player, PacketDataPadCommands message, MessageContext ctx)
 		{
+			if (player == null || message == null || message.data == null || message.command != 0
+					|| !message.data.hasKey("page", Constants.NBT.TAG_INT))
+				return null;
+
+			int page = message.data.getInteger("page");
+			if (page < 0 || page > 2)
+				return null;
+
 			ItemStack dataPadStack = player.getHeldItem();
 			if (dataPadStack != null && dataPadStack.getItem() instanceof DataPad)
-				if (message.command == 0)
-					// TODO Fix it
-					dataPadStack.setTagCompound(message.data);
+			{
+				NBTTagCompound serverData = dataPadStack.getTagCompound();
+				if (serverData == null)
+					serverData = new NBTTagCompound();
+				serverData.setInteger("page", page);
+				dataPadStack.setTagCompound(serverData);
+			}
 
 			return null;
 		}

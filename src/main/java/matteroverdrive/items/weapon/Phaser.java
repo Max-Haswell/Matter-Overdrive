@@ -18,8 +18,7 @@
 
 package matteroverdrive.items.weapon;
 
-import com.gamerforea.eventhelper.util.EventUtils;
-import com.gamerforea.eventhelper.util.ExplosionByPlayer;
+import matteroverdrive.compat.EventHelperBridge;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -139,7 +138,7 @@ public class Phaser extends EnergyWeapon implements IWeapon
 					return;
 
 				// TODO gamerforEA code start
-				if (EventUtils.cantDamage(player, hit.entityHit))
+				if (EventHelperBridge.cantDamage(player, hit.entityHit))
 					return;
 				// TODO gamerforEA code end
 
@@ -220,7 +219,7 @@ public class Phaser extends EnergyWeapon implements IWeapon
 							if (player.worldObj.isAirBlock(x, y, z))
 							{
 								// TODO gamerforEA code start
-								if (EventUtils.cantBreak(player, x, y, z))
+								if (EventHelperBridge.cantBreak(player, x, y, z))
 									return;
 								// TODO gamerforEA code end
 
@@ -236,10 +235,9 @@ public class Phaser extends EnergyWeapon implements IWeapon
 			{
 				if (WeaponHelper.hasStat(Reference.WS_EXPLOSION_DAMAGE, item))
 				{
-					// TODO gamerforEA use ExplosionByPlayer
-					ExplosionByPlayer.createExplosion(player, w, player, hitVector.xCoord, hitVector.yCoord, hitVector.zCoord, WeaponHelper
+					EventHelperBridge.createExplosionByPlayer(player, w, player, hitVector.xCoord, hitVector.yCoord, hitVector.zCoord, WeaponHelper
 							.modifyStat(Reference.WS_EXPLOSION_DAMAGE, item, 0) * item.getTagCompound()
-																					  .getByte("power") - MAX_LEVEL / 2, true);
+																						  .getByte("power") - MAX_LEVEL / 2, true);
 				}
 			}
 		}

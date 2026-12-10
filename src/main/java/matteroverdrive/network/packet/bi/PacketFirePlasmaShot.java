@@ -111,21 +111,16 @@ public class PacketFirePlasmaShot extends PacketAbstract
 		@Override
 		public IMessage handleServerMessage(EntityPlayer player, PacketFirePlasmaShot message, MessageContext ctx)
 		{
-			// TODO gamerforEA code start
-			if (player.getEntityId() != message.sender)
-				return null;
-			// TODO gamerforEA code end
-
-			this.handleServerShot(player, message, 0);
-			MatterOverdrive.packetPipeline.sendToAllAround(message, player, message.shot.getRange() + 64);
+			if (player != null && message != null && message.sender == player.getEntityId())
+				MatterOverdrive.proxy.getWeaponHandler().handlePlasmaShotRequest(player, message, 0);
 			return null;
 		}
 
+		/** Legacy entry point retained for integrations, but requests still use authoritative validation. */
 		public void handleServerShot(EntityPlayer player, PacketFirePlasmaShot shot, int delay)
 		{
-			ItemStack heldItem = player.getHeldItem();
-			if (heldItem != null && heldItem.getItem() instanceof EnergyWeapon && ((EnergyWeapon) heldItem.getItem()).canFire(player.getHeldItem(), player.worldObj, player))
-				((EnergyWeapon) heldItem.getItem()).onServerFire(heldItem, player, shot.shot, shot.position, shot.direction, delay);
+			if (player != null && shot != null)
+				MatterOverdrive.proxy.getWeaponHandler().handlePlasmaShotRequest(player, shot, delay);
 		}
 	}
 }

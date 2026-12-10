@@ -76,15 +76,14 @@ public class PacketWeaponTick extends PacketAbstract
 		@Override
 		public IMessage handleServerMessage(EntityPlayer player, PacketWeaponTick message, MessageContext ctx)
 		{
+			if (player == null || message == null)
+				return null;
+
 			if (message.plasmaShot != null)
 			{
-				// TODO gamerforEA code start
 				if (message.plasmaShot.getSender() != player.getEntityId())
 					return null;
-				// TODO gamerforEA code end
-
-				MatterOverdrive.proxy.getWeaponHandler()
-									 .handlePlasmaShotFire(player, message.plasmaShot, message.timestamp);
+				MatterOverdrive.proxy.getWeaponHandler().handlePlasmaShotFire(player, message.plasmaShot, message.timestamp);
 			}
 
 			MatterOverdrive.proxy.getWeaponHandler().addTimestamp(player, message.timestamp);

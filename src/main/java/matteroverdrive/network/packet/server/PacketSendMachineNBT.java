@@ -88,31 +88,34 @@ public class PacketSendMachineNBT extends TileEntityUpdatePacket
 		@Override
 		public IMessage handleServerMessage(EntityPlayer player, PacketSendMachineNBT message, MessageContext ctx)
 		{
+			if (player == null || message == null || message.data == null)
+				return null;
+
 			TileEntity tile = message.getTileEntity(player.worldObj);
-			if (tile instanceof MOTileEntity)
+			if (!(tile instanceof MOTileEntityMachine))
+				return null;
+
+			MOTileEntityMachine machine = (MOTileEntityMachine) tile;
+			if (!machine.isUseableByPlayer(player)
+					|| player.getDistanceSq(tile.xCoord + 0.5D, tile.yCoord + 0.5D, tile.zCoord + 0.5D) > 64.0D
+					|| !player.canPlayerEdit(tile.xCoord, tile.yCoord, tile.zCoord, 1, player.getHeldItem()))
+				return null;
+
+			EnumSet<MachineNBTCategory> categories = MachineNBTCategory.decode(message.cattegories);
+			if (categories.size() != 1)
+				return null;
+
+			if (tile instanceof TileEntityHoloSign)
 			{
-				EnumSet<MachineNBTCategory> categories = MachineNBTCategory.decode(message.cattegories);
-
-				// TODO gamerforEA code star
-				if (categories.size() != 1)
+				if (!categories.contains(MachineNBTCategory.GUI))
 					return null;
-
-				if (tile instanceof TileEntityHoloSign)
-				{
-					if (!categories.contains(MachineNBTCategory.GUI))
-						return null;
-				}
-				else if (!categories.contains(MachineNBTCategory.CONFIGS))
-					return null;
-				// TODO gamerforEA code end
-
-				((MOTileEntity) tile).readCustomNBT(message.data, categories);
-				if (message.forceUpdate)
-					if (tile instanceof MOTileEntityMachine)
-						((MOTileEntityMachine) tile).forceSync();
-					else
-						player.worldObj.markBlockForUpdate(tile.xCoord, tile.yCoord, tile.zCoord);
 			}
+			else if (!categories.contains(MachineNBTCategory.CONFIGS))
+				return null;
+
+			machine.readCustomNBT(message.data, categories);
+			if (message.forceUpdate)
+				machine.forceSync();
 			return null;
 		}
 	}

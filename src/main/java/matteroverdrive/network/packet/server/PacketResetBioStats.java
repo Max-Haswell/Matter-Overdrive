@@ -47,10 +47,12 @@ public class PacketResetBioStats extends PacketAbstract
 		@Override
 		public IMessage handleServerMessage(EntityPlayer player, PacketResetBioStats message, MessageContext ctx)
 		{
-			/* TODO gamerforEA code clear:
+			if (player == null)
+				return null;
+
 			AndroidPlayer androidPlayer = AndroidPlayer.get(player);
 			if (androidPlayer != null && androidPlayer.isAndroid())
-				player.addExperienceLevel(androidPlayer.resetUnlocked()); */
+				player.addExperienceLevel(androidPlayer.resetUnlocked());
 
 			return null;
 		}

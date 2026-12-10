@@ -75,9 +75,17 @@ public class PacketDigBlock extends PacketAbstract
 		@Override
 		public IMessage handleServerMessage(EntityPlayer player, PacketDigBlock message, MessageContext ctx)
 		{
+			if (player == null || message == null || message.side < 0 || message.side > 5
+					|| message.typeOfDig < 0 || message.typeOfDig > 2
+					|| !(player instanceof EntityPlayerMP) || !(player.worldObj instanceof WorldServer))
+				return null;
+
 			int x = message.x;
 			int y = message.y;
 			int z = message.z;
+			WorldServer worldserver = (WorldServer) player.worldObj;
+			if (y < 0 || y >= worldserver.getActualHeight() || !worldserver.blockExists(x, y, z))
+				return null;
 
 			// TODO gamerforEA code start
 			ItemStack heldStack = player.getHeldItem();
@@ -91,22 +99,26 @@ public class PacketDigBlock extends PacketAbstract
 			if (!((OmniTool) heldItem).canDig(heldStack, player.worldObj))
 				return null;
 
+			if (!player.canPlayerEdit(x, y, z, message.side, heldStack))
+				return null;
+
 			int range = ((OmniTool) heldItem).getRange(heldStack);
-			if (player.getDistanceSq(x + 0.5, y + 0.5, z + 0.5) > range * range + 2)
+			if (range < 0 || player.getDistanceSq(x + 0.5, y + 0.5, z + 0.5) > (double) range * range + 2.0D)
 				return null;
 			// TODO gamerforEA code end
 
-			WorldServer worldserver = MinecraftServer.getServer().worldServerForDimension(player.dimension);
 			EntityPlayerMP playerMP = (EntityPlayerMP) player;
+			if (MinecraftServer.getServer().isBlockProtected(worldserver, x, y, z, player))
+			{
+				playerMP.playerNetServerHandler.sendPacket(new S23PacketBlockChange(x, y, z, worldserver));
+				return null;
+			}
 
 			if (message.typeOfDig == 0)
-				if (!MinecraftServer.getServer().isBlockProtected(worldserver, x, y, z, player))
-					playerMP.theItemInWorldManager.onBlockClicked(x, y, z, message.side);
-				else
-					playerMP.playerNetServerHandler.sendPacket(new S23PacketBlockChange(x, y, z, worldserver));
+				playerMP.theItemInWorldManager.onBlockClicked(x, y, z, message.side);
 			else if (message.typeOfDig == 2)
 			{
-				playerMP.theItemInWorldManager.uncheckedTryHarvestBlock(x, y, z);
+				playerMP.theItemInWorldManager.tryHarvestBlock(x, y, z);
 
 				if (worldserver.getBlock(x, y, z).getMaterial() != Material.air)
 					playerMP.playerNetServerHandler.sendPacket(new S23PacketBlockChange(x, y, z, worldserver));
