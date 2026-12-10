@@ -91,7 +91,12 @@ jobs:
             echo "Tag must be ${stable_tag} or ${stable_tag}-test<N>." >&2
             exit 1
           fi
+          release_title="Matter Overdrive Megadrive - v1.3"
+          if [[ "$prerelease" == "true" ]]; then
+            release_title+=" (test ${test_number})"
+          fi
           echo "release_tag=$release_tag" >> "$GITHUB_OUTPUT"
+          echo "release_title=$release_title" >> "$GITHUB_OUTPUT"
           echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
 
       - name: Download release jars
@@ -105,6 +110,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           IS_PRERELEASE: ${{ steps.release-tag.outputs.prerelease }}
           RELEASE_TAG: ${{ steps.release-tag.outputs.release_tag }}
+          RELEASE_TITLE: ${{ steps.release-tag.outputs.release_title }}
         run: |
           if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
             # Refresh an existing release without losing its current assets if upload fails.
@@ -117,9 +123,10 @@ jobs:
                 gh release delete-asset "$RELEASE_TAG" "$asset_name" --yes
               fi
             done <<< "$old_assets"
+            gh release edit "$RELEASE_TAG" --title "$RELEASE_TITLE"
           else
             release_args=("$RELEASE_TAG" dist/*.jar \
-              --title "Matter Overdrive $RELEASE_TAG" \
+              --title "$RELEASE_TITLE" \
               --generate-notes \
               --verify-tag)
             if [[ "$IS_PRERELEASE" == "true" ]]; then
