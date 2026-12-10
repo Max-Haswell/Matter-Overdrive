@@ -277,13 +277,14 @@ public abstract class MOTileEntityMachine extends MOTileEntity implements IMOTil
 
     private void readOwnerFromNBT(NBTTagCompound nbt)
     {
-        owner = null;
+        // Owner is omitted from network sync NBT; absence there must not erase the
+        // locally restored owner. A present but invalid value still clears it.
         if (!nbt.hasKey("Owner"))
             return;
 
+        owner = null;
         if (!nbt.hasKey("Owner", Constants.NBT.TAG_STRING))
         {
-            owner = null;
             FMLLog.log(Level.ERROR, "Invalid Owner ID: Owner tag is not a string");
             return;
         }
