@@ -3,6 +3,7 @@
 
 # Предметы
 item.matter_scanner.name=Сканер материи
+item.artifact.name=Неизвестный артефакт
 item.emergency_ration.name=Аварийный паёк
 item.phaser.name=Фазер
 item.battery.name=Батарея
@@ -87,6 +88,7 @@ item.tritanium_hoe.name=Тритановая мотыга
 item.tritanium_sword.name=Тритановый меч
 item.tritanium_pickaxe.name=Тритановая кирка
 item.tritanium_axe.name=Тритановый топор
+item.tritanium_shovel.name=Тритановая лопата
 item.contract.name=Контракт
 item.ion_sniper.name=Ионная снайперская винтовка
 item.plasma_shotgun.name=Плазменный дробовик
@@ -452,6 +454,18 @@ biotic_stat.flash_cooling.name=Мгновенное охлаждение
 biotic_stat.flash_cooling.details=Даёт %s шанс мгновенно охладить перегревшееся оружие.
 biotic_stat.shockwave.name=Звуковая ударная волна
 biotic_stat.shockwave.details=Высвобождает импульс кинетической энергии,/n/который наносит урон и отбрасывает ближайших врагов на расстояние до %1$s блоков./n/Чтобы применить способность, нажмите клавишу действия, пока она активна,/n/или удерживайте Shift во время падения.
+biotic_stat.auto_shield.name=Аварийный щит
+biotic_stat.auto_shield.details=Автоматически активирует плазменный щит при атаке снарядом или взрывом
+biotic_stat.step_assist.name=Помощь при шаге
+biotic_stat.step_assist.details=Позволяет автоматически подниматься на блок высотой в один блок
+biotic_stat.wireless_charger.name=Беспроводная зарядка
+biotic_stat.wireless_charger.details=Заряжает энергетические предметы на панели быстрого доступа, кроме предмета в руке/n/Скорость зарядки: %s
+biotic_stat.inertial_dampers.name=Инерционные демпферы
+biotic_stat.inertial_dampers.details=Уменьшает урон от падения на %s
+biotic_stat.item_magnet.name=Магнит для предметов
+biotic_stat.item_magnet.details=Притягивает выпавшие предметы и опыт/n/Расходует %s за каждый притянутый объект
+biotic_stat.air_dash.name=Воздушный рывок
+biotic_stat.air_dash.details=Дважды нажмите «Вперёд» в воздухе, чтобы совершить рывок
 
 # Сообщения о смерти
 death.attack.phaser=%1$s был дезинтегрирован %2$s

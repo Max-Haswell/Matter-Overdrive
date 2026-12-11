@@ -2,6 +2,7 @@
 # Items
 
 item.matter_scanner.name=Matter Scanner
+item.artifact.name=Unknown Artifact
 item.emergency_ration.name=Emergency Ration
 item.phaser.name=Phaser
 item.battery.name=Battery
@@ -86,6 +87,7 @@ item.tritanium_hoe.name=Tritanium Hoe
 item.tritanium_sword.name=Tritanium Sword
 item.tritanium_pickaxe.name=Tritanium Pickaxe
 item.tritanium_axe.name=Tritanium Axe
+item.tritanium_shovel.name=Tritanium Shovel
 item.contract.name=Contract
 item.ion_sniper.name=Ion Sniper
 item.plasma_shotgun.name=Plasma Shotgun
@@ -496,6 +498,18 @@ biotic_stat.flash_cooling.name=Flash Cooling
 biotic_stat.flash_cooling.details=Gives a %s chance to instantly cool an overheated weapon.
 biotic_stat.shockwave.name=Sonic Shockwave
 biotic_stat.shockwave.details=Releases a burst of kinetic energy/n/that damages and knocks nearby enemies up to %1$s blocks/n/To release press the action key while active/n/or hold shift while falling
+biotic_stat.auto_shield.name=Emergency Shields
+biotic_stat.auto_shield.details=Automatically activates the plasma shield when attacked by a projectile or explosion
+biotic_stat.step_assist.name=Step Assist
+biotic_stat.step_assist.details=Automatically steps up blocks one block high
+biotic_stat.wireless_charger.name=Wireless Charger
+biotic_stat.wireless_charger.details=Charges energy items in your hotbar except the held item/n/Charge speed: %s
+biotic_stat.inertial_dampers.name=Inertial Dampers
+biotic_stat.inertial_dampers.details=Reduces fall damage by %s
+biotic_stat.item_magnet.name=Item Magnet
+biotic_stat.item_magnet.details=Attracts dropped items and experience/n/Drains %s per item pulled
+biotic_stat.air_dash.name=Air Dash
+biotic_stat.air_dash.details=Double-tap forward while airborne to dash ahead
 
 ##########################################################################################################
 # Deaths
