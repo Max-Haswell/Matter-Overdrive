@@ -80,7 +80,7 @@ jobs:
           if [[ "$publish_release" == "true" ]]; then
             release_versions="$(python3 scripts/bump-release-version.py --write)"
             IFS=$'\t' read -r project_version mod_release_version <<< "$release_versions"
-            release_tag="v${project_version}"
+            release_tag="v${mod_release_version}"
             if git ls-remote --exit-code --refs origin "refs/tags/${release_tag}" >/dev/null 2>&1; then
               echo "::error::Release tag ${release_tag} already exists; refusing to reuse it."
               exit 1
@@ -104,7 +104,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           {
             echo '## Release build'
-            echo "- Project/tag version: ${project_version}"
+            echo "- Internal project version: ${project_version}"
             if [[ "$publish_release" == "true" ]]; then
               echo "- Mod version / JAR version: v${mod_release_version}"
               echo "- Release tag: ${release_tag}"
@@ -203,7 +203,7 @@ jobs:
             echo '::error::The release version was not written to build.gradle.'
             exit 1
           fi
-          git commit -m "chore(release): ${PROJECT_VERSION} [skip ci]"
+          git commit -m "chore(release): project ${PROJECT_VERSION}, mod v${MOD_RELEASE_VERSION} [skip ci]"
           git tag -a "$RELEASE_TAG" -m "Matter Overdrive Megadrive ${RELEASE_TAG}"
           git push --atomic origin "HEAD:${GITHUB_REF}" "refs/tags/${RELEASE_TAG}"
 

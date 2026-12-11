@@ -45,14 +45,14 @@ python3 scripts/watch-releases.py
 
 Workflow `.github/workflows/build-releases.yml` собирает и проверяет клиентский и серверный JAR при push, pull request и ручном запуске. Он загружает результаты в артефакты Actions. Успешный push в default branch также автоматически публикует GitHub Release; pull request и push в остальные ветки служат только для проверки и не выпускают релиз.
 
-Перед публикационной сборкой скрипт `scripts/bump-release-version.py` увеличивает на `1` последние числовые компоненты обеих версий: проектной `version` и публичной `ext.modReleaseVersion`. Например, после проектной `1.7.10-0.4.2-hotfix2` и версии мода `1.4` следующий успешный релиз получит проектную версию `1.7.10-0.4.2-hotfix3` и версию мода `1.5`. Если сборка не проходит, значения не коммитятся, тег и Release не публикуются.
+Перед публикационной сборкой скрипт `scripts/bump-release-version.py` увеличивает на `1` последние числовые компоненты обеих версий: внутренней проектной `version` и публичной `ext.modReleaseVersion`. Например, после проектной `1.7.10-0.4.2-hotfix2` и версии мода `1.4` следующий успешный релиз получит внутреннюю проектную версию `1.7.10-0.4.2-hotfix3` и публичную версию `1.5`. Если сборка не проходит, значения не коммитятся, тег и Release не публикуются.
 
-Проектная версия задаёт тег `v<version>`. Публичная версия мода задаёт заголовок Release (`Matter Overdrive Megadrive - v<mod-version>`) и реальные имена JAR-файлов:
+Публичная версия мода задаёт заголовок Release (`Matter Overdrive Megadrive - v<mod-version>`), тег `v<mod-version>` и реальные имена JAR-файлов:
 
 - `Matter.Overdrive.Megadrive-v<mod-version>-client.jar`
 - `Matter.Overdrive.Megadrive-v<mod-version>-server.jar`
 
-Например, для текущей версии мода `1.4` файлы и ссылки называются `Matter.Overdrive.Megadrive-v1.4-client.jar` и `Matter.Overdrive.Megadrive-v1.4-server.jar`, а тег остаётся `v1.7.10-0.4.2-hotfix2`.
+Например, текущему релизу соответствуют заголовок и тег `v1.4`, а следующий релиз получит заголовок/тег `v1.5` и файлы `Matter.Overdrive.Megadrive-v1.5-client.jar` и `Matter.Overdrive.Megadrive-v1.5-server.jar`.
 
 Ручной запуск публикации доступен только на default branch; вход `publish_release` включён по умолчанию. Например:
 
