@@ -74,7 +74,8 @@ def changelog_table(previous_tag: str, commit: str, repository: str) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", required=True)
+    parser.add_argument("--version", required=True, help="Gradle project version used in the JAR filenames")
+    parser.add_argument("--mod-version", required=True, help="human-facing release number shown in title and link labels")
     parser.add_argument("--tag", required=True)
     parser.add_argument("--repository", required=True, help="GitHub owner/repository")
     parser.add_argument("--commit", required=True, help="source commit included in this release")
@@ -88,6 +89,7 @@ def main() -> None:
     server_jar = f"Matter.Overdrive.Megadrive-v{args.version}-server.jar"
     replacements = {
         "{{VERSION}}": args.version,
+        "{{MOD_VERSION}}": args.mod_version,
         "{{CLIENT_ASSET_URL}}": f"{asset_base}/{client_jar}",
         "{{SERVER_ASSET_URL}}": f"{asset_base}/{server_jar}",
         "{{CHANGELOG_TABLE}}": changelog_table(

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Increment the trailing numeric component of the Gradle project version."""
+"""Increment project and public mod-release versions for the next release."""
 
 from __future__ import annotations
 
@@ -8,38 +8,54 @@ import re
 from pathlib import Path
 
 VERSION_LINE = re.compile(r'(?m)^version = "([^"\r\n]+)"$')
+MOD_VERSION_LINE = re.compile(r'(?m)^ext\.modReleaseVersion = "([^"\r\n]+)"$')
 TRAILING_NUMBER = re.compile(r"^(.*?)(\d+)$")
 
 
-def next_version(build_file: Path) -> tuple[str, str, str]:
+def increment(value: str, label: str) -> str:
+    match = TRAILING_NUMBER.fullmatch(value)
+    if match is None:
+        raise ValueError(f"{label} must end in a number so it can be incremented: {value}")
+    prefix, suffix = match.groups()
+    return f"{prefix}{int(suffix) + 1}"
+
+
+def read_versions(build_file: Path) -> tuple[str, str, str, str, str]:
     text = build_file.read_text(encoding="utf-8")
-    matches = list(VERSION_LINE.finditer(text))
-    if len(matches) != 1:
-        raise ValueError(f"Expected exactly one top-level version declaration in {build_file}")
+    project_matches = list(VERSION_LINE.finditer(text))
+    mod_matches = list(MOD_VERSION_LINE.finditer(text))
+    if len(project_matches) != 1:
+        raise ValueError(f"Expected exactly one top-level project version declaration in {build_file}")
+    if len(mod_matches) != 1:
+        raise ValueError(f"Expected exactly one mod release version declaration in {build_file}")
 
-    current = matches[0].group(1)
-    numeric_suffix = TRAILING_NUMBER.fullmatch(current)
-    if numeric_suffix is None:
-        raise ValueError(f"Version must end in a number so it can be incremented: {current}")
-
-    prefix, suffix = numeric_suffix.groups()
-    following = f"{prefix}{int(suffix) + 1}"
-    return text, current, following
+    project_version = project_matches[0].group(1)
+    mod_version = mod_matches[0].group(1)
+    next_project_version = increment(project_version, "Project version")
+    next_mod_version = increment(mod_version, "Mod release version")
+    return text, project_version, mod_version, next_project_version, next_mod_version
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--file", type=Path, default=Path("build.gradle"))
-    parser.add_argument("--write", action="store_true", help="write the incremented version to the file")
+    parser.add_argument("--write", action="store_true", help="write both incremented versions to the file")
     args = parser.parse_args()
 
-    text, current, following = next_version(args.file)
+    text, _, _, next_project_version, next_mod_version = read_versions(args.file)
     if args.write:
-        updated, replacements = VERSION_LINE.subn(f'version = "{following}"', text, count=1)
-        if replacements != 1:
-            raise ValueError(f"Could not safely update version in {args.file}")
+        updated, project_replacements = VERSION_LINE.subn(
+            f'version = "{next_project_version}"', text, count=1
+        )
+        updated, mod_replacements = MOD_VERSION_LINE.subn(
+            f'ext.modReleaseVersion = "{next_mod_version}"', updated, count=1
+        )
+        if project_replacements != 1 or mod_replacements != 1:
+            raise ValueError(f"Could not safely update both release versions in {args.file}")
         args.file.write_text(updated, encoding="utf-8")
-    print(following)
+
+    # Tab-separated output lets the workflow capture both values without eval.
+    print(f"{next_project_version}\t{next_mod_version}")
 
 
 if __name__ == "__main__":

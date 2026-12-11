@@ -45,10 +45,14 @@ python3 scripts/watch-releases.py
 
 Workflow `.github/workflows/build-releases.yml` собирает и проверяет клиентский и серверный JAR при push, pull request и ручном запуске. Он загружает результаты в артефакты Actions. Успешный push в default branch также автоматически публикует GitHub Release; pull request и push в остальные ветки служат только для проверки и не выпускают релиз.
 
-Перед публикационной сборкой скрипт `scripts/bump-release-version.py` увеличивает на `1` последний числовой компонент версии в `build.gradle` — например, `1.7.10-0.4.2-hotfix1` становится `1.7.10-0.4.2-hotfix2`. Если сборка не проходит, изменения версии, тег и Release не публикуются. После успешной проверки Actions коммитит новую версию, создаёт тег `v<version>` и публикует Release с заголовком `Matter Overdrive Megadrive - v<version>` и обоими JAR:
+Перед публикационной сборкой скрипт `scripts/bump-release-version.py` увеличивает на `1` последние числовые компоненты обеих версий: проектной `version` и публичной `ext.modReleaseVersion`. Например, после проектной `1.7.10-0.4.2-hotfix2` и версии мода `1.4` следующий успешный релиз получит проектную версию `1.7.10-0.4.2-hotfix3` и версию мода `1.5`. Если сборка не проходит, значения не коммитятся, тег и Release не публикуются.
+
+Проектная версия задаёт тег `v<version>` и фактические имена файлов:
 
 - `Matter.Overdrive.Megadrive-v<version>-client.jar`
 - `Matter.Overdrive.Megadrive-v<version>-server.jar`
+
+Версия мода используется в заголовке Release (`Matter Overdrive Megadrive - v<mod-version>`) и в отображаемых подписях ссылок на скачивание (например, `Matter.Overdrive.Megadrive-v1.5-client.jar`). Сами ссылки ведут на JAR с проектной версией в имени.
 
 Ручной запуск публикации доступен только на default branch; вход `publish_release` включён по умолчанию. Например:
 
