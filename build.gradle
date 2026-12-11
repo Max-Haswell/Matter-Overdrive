@@ -50,9 +50,9 @@ minecraft {
 	runDir = "eclipse"
 }
 
-// Pin GTNH development/source artifacts to exact release assets. These are compile-time
-// dependencies only; the produced Matter Overdrive releases do not bundle the libraries.
-def gtnhDependencyArtifacts = [
+// Pin upstream dependency assets to exact releases and checksums. GTNH dev/source jars
+// and EventHelper's dev/runtime jars are stored in lib; none are bundled into MO releases.
+def pinnedDependencyArtifacts = [
 	[repository: 'GTNewHorizons/CodeChickenCore', tag: '1.5.2', filename: 'CodeChickenCore-1.5.2-dev.jar', sha256: 'ed75a03aa1c1dcf75e9c7cccfe7e6088a6dd325264970506c9f2148f53e43254'],
 	[repository: 'GTNewHorizons/CodeChickenCore', tag: '1.5.2', filename: 'CodeChickenCore-1.5.2-sources.jar', sha256: '81644fe0a267bedc281a8c6f278fd1d3132dfe38bd1113d9edf98a47cab577c8'],
 	[repository: 'GTNewHorizons/NotEnoughItems', tag: '2.9.29-GTNH', filename: 'NotEnoughItems-2.9.29-GTNH-dev.jar', sha256: 'aa43573801e6c7e599eea4b211b7b244a87878b28a526acd652652871ba3b7ce'],
@@ -70,7 +70,9 @@ def gtnhDependencyArtifacts = [
 	[repository: 'GTNewHorizons/waila', tag: '1.20.4', filename: 'Waila-1.20.4-dev.jar', sha256: 'deba13d08064cb87f2e2c9186c169d1efe598157b7b918a34063929de9068394'],
 	[repository: 'GTNewHorizons/waila', tag: '1.20.4', filename: 'Waila-1.20.4-sources.jar', sha256: '6bb06f149fe1b01f299c4ca1936d37bb5f7a867a9477c3ad17ebc1fd3d222d46'],
 	[repository: 'GTNewHorizons/TinkersConstruct', tag: '1.15.8-GTNH', filename: 'TConstruct-1.15.8-GTNH-dev.jar', sha256: '34a84085e781f0e86bf892c561f93bfffac21cdd4aea7ed8dea4750656c0c657'],
-	[repository: 'GTNewHorizons/TinkersConstruct', tag: '1.15.8-GTNH', filename: 'TConstruct-1.15.8-GTNH-sources.jar', sha256: '3a9a8684c1003cdbcf9ac15fcea69eb105bad0166b42004f8167c6a6d8a81f73']
+	[repository: 'GTNewHorizons/TinkersConstruct', tag: '1.15.8-GTNH', filename: 'TConstruct-1.15.8-GTNH-sources.jar', sha256: '3a9a8684c1003cdbcf9ac15fcea69eb105bad0166b42004f8167c6a6d8a81f73'],
+	[repository: 'Max-Haswell/EventHelper', tag: '1.7.10-1.13.8', filename: 'EventHelper-v1.13.8-dev.jar', sha256: 'd001f0891577a937b6ef565774d7ff5180c792010fcd0d1af37d4bd63a6a841f'],
+	[repository: 'Max-Haswell/EventHelper', tag: '1.7.10-1.13.8', filename: 'EventHelper-v1.13.8.jar', sha256: '163363c8a0512bb31499818329c73cda90d048333f5628db57dbf3ba5d066e4a']
 ]
 
 def sha256Of = { File artifactFile ->
@@ -85,13 +87,13 @@ def sha256Of = { File artifactFile ->
 	digest.digest().collect { value -> String.format('%02x', value & 0xff) }.join()
 }
 
-task downloadGtnhDependencies {
+task downloadPinnedDependencies {
 	group = 'build setup'
-	description = 'Fetches checksum-pinned GTNH development and source jars used by the compile classpath.'
+	description = 'Fetches checksum-pinned GTNH dev/source and EventHelper dev/runtime jars.'
 	doLast {
-		def downloadDirectory = file("$buildDir/gtnh-dependencies")
+		def downloadDirectory = file("$buildDir/pinned-dependencies")
 		downloadDirectory.mkdirs()
-		gtnhDependencyArtifacts.each { artifact ->
+		pinnedDependencyArtifacts.each { artifact ->
 			def destination = file("lib/${artifact.filename}")
 			if (!destination.isFile() || sha256Of(destination) != artifact.sha256) {
 				def staged = new File(downloadDirectory, artifact.filename)
@@ -109,12 +111,12 @@ task downloadGtnhDependencies {
 	}
 }
 
-// Fetch updated compile dependencies before javac resolves them.
-compileJava.dependsOn downloadGtnhDependencies
-compileServerJava.dependsOn downloadGtnhDependencies
+// Fetch pinned dependency assets before javac resolves the compile classpath.
+compileJava.dependsOn downloadPinnedDependencies
+compileServerJava.dependsOn downloadPinnedDependencies
 
 dependencies {
-	serverCompile name: 'EventHelper-1.7.10-1.11'
+	serverCompile files('lib/EventHelper-v1.13.8-dev.jar')
 	// GTNH CodeChickenCore 1.5.2 bundles CodeChickenLib; do not add CCL separately.
 	compile files('lib/CodeChickenCore-1.5.2-dev.jar')
 	compile files('lib/NotEnoughItems-2.9.29-GTNH-dev.jar')
