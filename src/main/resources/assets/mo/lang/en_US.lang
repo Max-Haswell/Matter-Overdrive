@@ -21,6 +21,8 @@ item.matter_dust.name=Matter Dust
 item.matter_dust.details=Put in a recycler to refine
 item.machine_casing.name=Machine Casing
 item.dilithium_crystal.name=Dilithium Crystal
+item.trilithium_crystal.name=Pure Trilithium Crystal
+item.holo_sights_base.name=Holo Sights Base
 item.tritanium_ingot.name=Tritanium Ingot
 item.tritanium_plate.name=Tritanium Plate
 item.tritanium_dust.name=Tritanium Dust
@@ -510,6 +512,10 @@ biotic_stat.item_magnet.name=Item Magnet
 biotic_stat.item_magnet.details=Attracts dropped items and experience/n/Drains %s per item pulled
 biotic_stat.air_dash.name=Air Dash
 biotic_stat.air_dash.details=Double-tap forward while airborne to dash ahead
+biotic_stat.zero_calories.name=Zero Calories
+biotic_stat.zero_calories.details=Converts stored android energy into food
+biotic_stat.oxygen.name=Respirocytes
+biotic_stat.oxygen.details=Prevents drowning
 
 ##########################################################################################################
 # Deaths

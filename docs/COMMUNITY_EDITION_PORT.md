@@ -40,15 +40,24 @@
 - `PatternStorage`: увеличены ёмкость и предел передачи энергии до `512000`, добавлен drain `1000` RF/tick плюс `100` за каждые две ёмкости хранения паттернов (значения из source candidate CE; релизные заметки подтверждают ускоренную передачу, но exact source пока не подтверждён).
 - `Unknown Artifact`: добавлены регистрация предмета, текстура и EN/RU-имена; артефакт добавлен в сундуки обычных подземелий с весом 10 — адаптация loot-table CE на Forge 1.7.10.
 - Android unlock costs: обновлены стоимости существующих способностей (Nanobots, Nano Armor, Flotation, Night Vision, Speed, High Jump, Shield, Attack, Cloak, Flash Cooling и Shockwave). Исправлено потребление всех требуемых предметов за один unlock — прежний ранний `return` прекращал обработку после первого ингредиента.
-- Портированы ещё шесть CE-способностей: Auto Shield, Step Assist, Wireless Charger, Inertial Dampers, Item Magnet и Air Dash. Для них добавлены регистрация/требования/EN-RU описания и Holo-иконки. Vanilla `Items.slime_ball` заменяет отсутствующий в 1.7.10 `Blocks.slime_block` для Inertial Dampers; передача энергии предметам адаптирована к CoFH `IEnergyContainerItem`.
-- Добавлен Tritanium Shovel: регистрация в Forge 1.7.10, рецепт, текстура и локализации EN/RU.
-- `Zero Calories` и `Oxygen` как отдельные новые биостаты пока не добавлены: целевой AndroidPlayer уже автоматически восстанавливает голод за энергию и предотвращает падение запаса воздуха ниже нуля; добавление дублировало бы базовое поведение.
+- Портированы все восемь новых CE-способностей: Auto Shield, Step Assist, Wireless Charger, Inertial Dampers, Item Magnet, Air Dash, Zero Calories и Oxygen. Для них добавлены регистрация, связи/предметные требования, EN/RU-описания и Holo-иконки. `Zero Calories` расходует энергию на восстановление голода и требует 64 Emergency Rations; `Oxygen` открывается после Zero Calories и требует Artifact. Прежние безусловные обработчики голода и воздуха в `AndroidPlayer` перенесены в соответствующие биостаты, чтобы эффекты включались только после unlock. Vanilla `Items.slime_ball` заменяет отсутствующий в 1.7.10 `Blocks.slime_block` для Inertial Dampers; передача энергии предметам адаптирована к CoFH `IEnergyContainerItem`.
+- Добавлен Tritanium Shovel: регистрация в Forge 1.7.10, рецепт, текстура и локализации EN/RU. Tritanium Axe, Pickaxe, Sword и Hoe уже имеются в базе 1.2 и повторно не добавлялись.
+- Добавлены простые CE-предметы `Holo Sights Base` и `Pure Trilithium Crystal` с регистрацией и EN/RU-текстурами; как и в source candidate, рецепты/механика для них пока не обнаружены.
 
-## Проверка и следующие этапы
+## Матрица покрытия и следующие этапы
 
-- [ ] Подтвердить CE 0.9.0 source snapshot по официальному архиву/релизному JAR или получить официальный архив репозитория; до этого помечать source-derived выводы как provisional.
-- [ ] Составить матрицу возможностей CE → наличие в base `1.2` → overlay/отсутствует → план порта, включая рецепты, локализации, интеграции и client/server поведение.
-- [ ] Портировать по вертикальным группам: Android abilities/items; блоки/машины и их ресурсы; сети/GUI/синхронизация; сущности/диалоги/квесты; баланс/loot/compat.
-- [ ] После каждой группы собирать client и server JAR, проверять регистрацию и отсутствие client-only ссылок на сервере; затем выполнять игровые проверки в 1.7.10.
+| Направление | Наличие в базе 1.2 / overlay | Статус и следующий шаг |
+|---|---|---|
+| Android abilities | База содержала безусловные hunger/air handlers; overlay теперь содержит все восемь CE-биостатов и EN/RU-ресурсы | Перенесено; Zero Calories и Oxygen теперь управляются unlock, а не безусловным поведением андроида |
+| Предметы/экипировка | Artifact, Transport Flash Drive, Tritanium Shovel, Holo Sights Base и Trilithium Crystal добавлены; Axe, Pickaxe, Sword и Hoe уже есть в базе | Частично: Holo Sights weapon module, Quantum Fold Manipulator и Record of Transformation ещё требуют адаптации/ресурсов; у Trilithium Crystal и Holo Sights Base в CE-кандидате не обнаружено рецептов или механики |
+| Блоки/машины | Pattern Storage получил overlay для ёмкости, transfer limit и энергорасхода | Частично: Dimensional Pylon, Spacetime Accelerator, Industrial Glass и новые Tritanium Crates не портированы; состояния/анимации Recycler, Decomposer и Analyzer требуют отдельной проверки |
+| Matter Network / GUI / compat | Transport Flash Drive и часть Pattern Storage поведения обновлены; базовый код уже содержит ComputerCraft- и OpenComputers-интеграции | Остаются Pattern Monitor sync, репликационные задачи/фильтры и аудит конкретных CE-исправлений OC; переносить поведение с учётом различий API |
+| Мир/сущности/прогресс | В текущей группе изменений новых сущностей, диалогов или квестов нет | Drone, dialogs/quests и CE-изменения Android Station, Rogue Android и Replicator ещё требуют аудита |
+| Ресурсы/локализация | Для портированных предметов/способностей добавлены текстуры и EN/RU ключи | Остальные CE-модели, текстуры и звуки не инвентаризированы по отдельности |
 
-Локальный `./gradlew buildReleases --stacktrace` не доходит до Gradle: wrapper не может скачать `gradle-2.0-bin.zip` с `services.gradle.org` из-за SSL handshake failure; Java 11 runtime не включает `javac`. В репозитории настроен GitHub Actions release workflow: он запускается при push в текущую default branch, использует Java 8, повышает версии и публикует GitHub Release только после успешной client/server сборки и верификации. Локальная компиляция и игровая проверка не выполнялись.
+- [x] Сверить текущую базу с source tag `1.2` и начать матрицу покрытия выше.
+- [ ] Подтвердить source snapshot CE 0.9.0 официальным архивом/релизным JAR или получить официальный исходный репозиторий; до подтверждения source-derived детали provisional.
+- [ ] Продолжить вертикальными группами от наиболее независимых изменений: предметы/рецепты и machine visuals; затем Matter Network/GUI; затем сущности/диалоги/квесты и compat.
+- [ ] Для каждой группы проверять регистрации, client/server разделение и ресурсы; запускать GitHub Actions client/server release workflow и по возможности выполнять внутриигровые проверки.
+
+Локальный wrapper не может скачать Gradle 2.0 из `services.gradle.org` из-за SSL handshake failure, поэтому локальная Java-компиляция не выполняется. GitHub Actions release workflow использует Java 8, собирает/проверяет оба JAR и автоматически публикует versioned GitHub Release после успешного push в default branch. Автоматическая CI-сборка проверяет компиляцию и состав JAR, но не заменяет внутриигровые тесты.

@@ -527,12 +527,6 @@ public class AndroidPlayer implements IEnergyStorage, IAndroid
             if (isAndroid())
             {
                 if (getEnergyStored() > 0) {
-                    if (getPlayer().getFoodStats().needFood() && getEnergyStored() > 0) {
-                        int foodNeeded = 20 - getPlayer().getFoodStats().getFoodLevel();
-                        int extractedEnergy = extractEnergyRaw(foodNeeded * ENERGY_FOOD_MULTIPLY, false);
-                        getPlayer().getFoodStats().addStats(extractedEnergy / ENERGY_FOOD_MULTIPLY, 0);
-                    }
-
                     manageHasPower();
                     managePotionEffects();
                 } else if (getEnergyStored() <= 0) {
@@ -559,7 +553,6 @@ public class AndroidPlayer implements IEnergyStorage, IAndroid
         {
             manageGlitch();
             manageSwimming();
-            manageAir();
 
             for (IBionicStat stat : MatterOverdrive.statRegistry.getStats()) {
                 int unlockedLevel = getUnlockedLevel(stat);
@@ -877,14 +870,6 @@ public class AndroidPlayer implements IEnergyStorage, IAndroid
         if (player.isInWater())
         {
             player.motionY = player.motionY - 0.007;
-        }
-    }
-
-    private void manageAir()
-    {
-        if (player.getAir() < 0)
-        {
-            player.setAir(0);
         }
     }
 

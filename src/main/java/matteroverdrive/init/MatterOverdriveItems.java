@@ -95,6 +95,8 @@ public class MatterOverdriveItems {
     public static MOBaseItem plasmaCore;
     public static PortableDecomposer portableDecomposer;
     public static MOBaseItem artifact;
+    public static HoloSightsBase holoSightsBase;
+    public static MOBaseItem trilithium_crystal;
 
     public static Item.ToolMaterial toolMaterialTritanium;
     public static ItemArmor.ArmorMaterial armorMaterialTritanium;
@@ -173,6 +175,8 @@ public class MatterOverdriveItems {
         plasmaCore = new MOBaseItem("plasma_core");
         portableDecomposer = new PortableDecomposer("portable_decomposer", 128000, 256, 512, 0.1f);
         artifact = new MOBaseItem("artifact");
+        holoSightsBase = new HoloSightsBase("holo_sights_base");
+        trilithium_crystal = new MOBaseItem("trilithium_crystal");
     }
 
     public static void register(FMLInitializationEvent event) {
@@ -240,6 +244,8 @@ public class MatterOverdriveItems {
         plasmaCore.register();
         portableDecomposer.register();
         artifact.register();
+        holoSightsBase.register();
+        trilithium_crystal.register();
 
         GameRegistry.addSmelting(new ItemStack(tritanium_dust), new ItemStack(tritanium_ingot), 5);
         GameRegistry.addSmelting(new ItemStack(MatterOverdriveBlocks.tritaniumOre), new ItemStack(tritanium_ingot), 10);

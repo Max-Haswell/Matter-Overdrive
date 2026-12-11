@@ -22,6 +22,8 @@ item.matter_dust.name=Материальная пыль
 item.matter_dust.details=Поместите в утилизатор, чтобы очистить.
 item.machine_casing.name=Корпус машины
 item.dilithium_crystal.name=Дилитиевый кристалл
+item.trilithium_crystal.name=Чистый трилитиевый кристалл
+item.holo_sights_base.name=Основа голографического прицела
 item.tritanium_ingot.name=Тритановый слиток
 item.tritanium_plate.name=Тритановая пластина
 item.tritanium_dust.name=Тритановая пыль
@@ -466,6 +468,10 @@ biotic_stat.item_magnet.name=Магнит для предметов
 biotic_stat.item_magnet.details=Притягивает выпавшие предметы и опыт/n/Расходует %s за каждый притянутый объект
 biotic_stat.air_dash.name=Воздушный рывок
 biotic_stat.air_dash.details=Дважды нажмите «Вперёд» в воздухе, чтобы совершить рывок
+biotic_stat.zero_calories.name=Ноль калорий
+biotic_stat.zero_calories.details=Преобразует запас энергии андроида в пищу
+biotic_stat.oxygen.name=Респироциты
+biotic_stat.oxygen.details=Защищают от утопления
 
 # Сообщения о смерти
 death.attack.phaser=%1$s был дезинтегрирован %2$s

@@ -30,6 +30,8 @@ public class MatterOverdriveBioticStats {
     public static BioticStatInertialDampers inertialDampers;
     public static BioticStatItemMagnet itemMagnet;
     public static BioticStatAirDash airDash;
+    public static BioticStatZeroCalories zeroCalories;
+    public static BioticStatOxygen oxygen;
 
     public static void init(FMLPreInitializationEvent event) {
         teleport = new BioticStatTeleport("teleport", 48);
@@ -54,6 +56,8 @@ public class MatterOverdriveBioticStats {
         inertialDampers = new BioticStatInertialDampers("inertial_dampers", 18);
         itemMagnet = new BioticStatItemMagnet("item_magnet", 24);
         airDash = new BioticStatAirDash("air_dash", 28);
+        zeroCalories = new BioticStatZeroCalories("zero_calories", 18);
+        oxygen = new BioticStatOxygen("oxygen", 12);
     }
 
     public static void register(FMLInitializationEvent event) {
@@ -101,6 +105,9 @@ public class MatterOverdriveBioticStats {
         itemMagnet.addReqiredItm(new ItemStack(MatterOverdriveItems.s_magnet));
         airDash.setRoot(highJump);
         airDash.addReqiredItm(new ItemStack(MatterOverdriveItems.androidParts, 2, 2));
+        zeroCalories.addReqiredItm(new ItemStack(MatterOverdriveItems.emergency_ration, 64));
+        oxygen.setRoot(zeroCalories);
+        oxygen.addReqiredItm(new ItemStack(MatterOverdriveItems.artifact));
     }
 
     public static void registerAll(ConfigurationHandler configurationHandler, IAndroidStatRegistry androidStatRegistry) {
@@ -124,6 +131,8 @@ public class MatterOverdriveBioticStats {
         androidStatRegistry.registerStat(inertialDampers);
         androidStatRegistry.registerStat(itemMagnet);
         androidStatRegistry.registerStat(airDash);
+        androidStatRegistry.registerStat(zeroCalories);
+        androidStatRegistry.registerStat(oxygen);
 
         configurationHandler.subscribe(teleport);
         configurationHandler.subscribe(shield);
