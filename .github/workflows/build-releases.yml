@@ -12,6 +12,11 @@ on:
         required: false
         type: boolean
         default: true
+      refresh_release_tag:
+        description: Existing release tag whose JAR assets should be replaced without bumping versions (set publish_release=false)
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -82,7 +87,7 @@ jobs:
             fi
           else
             project_version="$(sed -n 's/^version = "\([^"]*\)"/\1/p' build.gradle | head -n 1)"
-            mod_release_version=''
+            mod_release_version="$(sed -n 's/^ext\.modReleaseVersion = "\([^"]*\)"/\1/p' build.gradle | head -n 1)"
             release_tag=''
           fi
 
@@ -99,9 +104,9 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           {
             echo '## Release build'
-            echo "- Project version / JAR version: ${project_version}"
+            echo "- Project/tag version: ${project_version}"
             if [[ "$publish_release" == "true" ]]; then
-              echo "- Mod release number: v${mod_release_version}"
+              echo "- Mod version / JAR version: v${mod_release_version}"
               echo "- Release tag: ${release_tag}"
               echo '- A GitHub Release will be published after the verified build.'
             else
@@ -141,6 +146,39 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Replace JAR assets on an existing Release without a version bump
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_release == false && inputs.refresh_release_tag != '' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.refresh_release_tag }}
+          MOD_RELEASE_VERSION: ${{ steps.version.outputs.mod_release_version }}
+        run: |
+          set -euo pipefail
+          client_jar="Matter.Overdrive.Megadrive-v${MOD_RELEASE_VERSION}-client.jar"
+          server_jar="Matter.Overdrive.Megadrive-v${MOD_RELEASE_VERSION}-server.jar"
+          test -f "build/releases/${client_jar}"
+          test -f "build/releases/${server_jar}"
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null
+          gh release upload "$RELEASE_TAG" \
+            "build/releases/${client_jar}" \
+            "build/releases/${server_jar}" \
+            --repo "$GITHUB_REPOSITORY" \
+            --clobber
+
+          old_assets="$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')"
+          while IFS= read -r asset_name; do
+            [[ -n "$asset_name" ]] || continue
+            case "$asset_name" in
+              Matter.Overdrive.Megadrive-v*-client.jar|Matter.Overdrive.Megadrive-v*-server.jar)
+                if [[ "$asset_name" != "$client_jar" && "$asset_name" != "$server_jar" ]]; then
+                  gh release delete-asset "$RELEASE_TAG" "$asset_name" --repo "$GITHUB_REPOSITORY" --yes
+                fi
+                ;;
+            esac
+          done <<< "$old_assets"
+          gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --title "Matter Overdrive Megadrive - v${MOD_RELEASE_VERSION}"
+
       - name: Commit version, tag it, and publish the GitHub Release
         if: ${{ steps.version.outputs.publish_release == 'true' }}
         shell: bash
@@ -151,8 +189,8 @@ jobs:
           RELEASE_TAG: ${{ steps.version.outputs.release_tag }}
         run: |
           set -euo pipefail
-          client_jar="Matter.Overdrive.Megadrive-v${PROJECT_VERSION}-client.jar"
-          server_jar="Matter.Overdrive.Megadrive-v${PROJECT_VERSION}-server.jar"
+          client_jar="Matter.Overdrive.Megadrive-v${MOD_RELEASE_VERSION}-client.jar"
+          server_jar="Matter.Overdrive.Megadrive-v${MOD_RELEASE_VERSION}-server.jar"
           release_title="Matter Overdrive Megadrive - v${MOD_RELEASE_VERSION}"
 
           test -f "build/releases/${client_jar}"

@@ -4,7 +4,7 @@
 
 ## Два варианта JAR
 
-Сборка создаёт оба файла в `build/releases/`. Вместо `<version>` подставляется версия проекта из `build.gradle`:
+Сборка создаёт оба файла в `build/releases/`. Вместо `<version>` подставляется публичная версия мода `ext.modReleaseVersion` из `build.gradle`:
 
 - `Matter.Overdrive.Megadrive-v<version>-client.jar` — клиентский вариант. Он не содержит EventHelper-адаптер и не имеет жёстких ссылок на классы EventHelper.
 - `Matter.Overdrive.Megadrive-v<version>-server.jar` — серверный вариант. В него включён server-only мод `mo_eventhelper_compat`, который требует EventHelper `1.7.10-1.13.8` и Matter Overdrive. Forge отклонит серверный вариант, если обязательный EventHelper не установлен.
@@ -47,12 +47,12 @@ Workflow `.github/workflows/build-releases.yml` собирает и провер
 
 Перед публикационной сборкой скрипт `scripts/bump-release-version.py` увеличивает на `1` последние числовые компоненты обеих версий: проектной `version` и публичной `ext.modReleaseVersion`. Например, после проектной `1.7.10-0.4.2-hotfix2` и версии мода `1.4` следующий успешный релиз получит проектную версию `1.7.10-0.4.2-hotfix3` и версию мода `1.5`. Если сборка не проходит, значения не коммитятся, тег и Release не публикуются.
 
-Проектная версия задаёт тег `v<version>` и фактические имена файлов:
+Проектная версия задаёт тег `v<version>`. Публичная версия мода задаёт заголовок Release (`Matter Overdrive Megadrive - v<mod-version>`) и реальные имена JAR-файлов:
 
-- `Matter.Overdrive.Megadrive-v<version>-client.jar`
-- `Matter.Overdrive.Megadrive-v<version>-server.jar`
+- `Matter.Overdrive.Megadrive-v<mod-version>-client.jar`
+- `Matter.Overdrive.Megadrive-v<mod-version>-server.jar`
 
-Версия мода используется в заголовке Release (`Matter Overdrive Megadrive - v<mod-version>`) и в отображаемых подписях ссылок на скачивание (например, `Matter.Overdrive.Megadrive-v1.5-client.jar`). Сами ссылки ведут на JAR с проектной версией в имени.
+Например, для текущей версии мода `1.4` файлы и ссылки называются `Matter.Overdrive.Megadrive-v1.4-client.jar` и `Matter.Overdrive.Megadrive-v1.4-server.jar`, а тег остаётся `v1.7.10-0.4.2-hotfix2`.
 
 Ручной запуск публикации доступен только на default branch; вход `publish_release` включён по умолчанию. Например:
 
@@ -61,5 +61,7 @@ gh workflow run build-releases.yml \
   --ref "$(gh repo view --json defaultBranchRef --jq .defaultBranchRef.name)" \
   --field publish_release=true
 ```
+
+Чтобы пересобрать и заменить JAR-файлы существующего Release без создания нового релиза и без увеличения счётчиков, запустите workflow с `publish_release=false` и `refresh_release_tag=<тег>`.
 
 Релизные заметки сохраняют формат предыдущего production-релиза: таблица «Внесённые изменения» со ссылками на коммиты, разделитель и раздел «Установка» с актуальными ссылками на JAR. Таблица автоматически строится по коммитам после предыдущего стабильного тега. Шаблон находится в `.github/release-notes-template.md`; новый релиз и его тег создаются только после успешной сборки и проверки обоих JAR.

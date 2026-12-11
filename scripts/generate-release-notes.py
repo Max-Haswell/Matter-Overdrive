@@ -85,8 +85,8 @@ def main() -> None:
     args = parser.parse_args()
 
     asset_base = f"https://github.com/{args.repository}/releases/download/{args.tag}"
-    client_jar = f"Matter.Overdrive.Megadrive-v{args.version}-client.jar"
-    server_jar = f"Matter.Overdrive.Megadrive-v{args.version}-server.jar"
+    client_jar = f"Matter.Overdrive.Megadrive-v{args.mod_version}-client.jar"
+    server_jar = f"Matter.Overdrive.Megadrive-v{args.mod_version}-server.jar"
     replacements = {
         "{{VERSION}}": args.version,
         "{{MOD_VERSION}}": args.mod_version,
