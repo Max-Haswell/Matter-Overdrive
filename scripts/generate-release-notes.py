@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""Render release notes using the project's established release-page layout."""
+
+from __future__ import annotations
+
+import argparse
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+TEMPLATE = ROOT / ".github/release-notes-template.md"
+
+# Keep the summaries of this release series readable in the Russian changelog.
+RUSSIAN_SUMMARIES_BY_SHA = {
+    "7589282": "Добавлены закреплённые runtime- и dev-JAR EventHelper 1.7.10-1.13.8.",
+    "888106c": "Добавлены официальный universal JAR и dev/source JAR OpenComputers 1.8.10+667626d.",
+}
+
+RUSSIAN_SUMMARIES = {
+    "Add files via upload": "Добавлены исходные файлы проекта.",
+    "Update base mod and GTNH compile dependencies": "Обновлены базовая сборка Matter Overdrive и compile-зависимости GTNH.",
+    "Adapt quest packet to Matter Overdrive 1.2 API": "Пакет квестов адаптирован к API Matter Overdrive 1.2.",
+    "Add workflow to vendor pinned GTNH libraries": "Добавлен workflow для скачивания и проверки закреплённых библиотек GTNH.",
+    "Vendor pinned GTNH dependency jars": "Добавлены закреплённые JAR-зависимости GTNH.",
+    "Update EventHelper dependency to 1.13.8": "Обновлена серверная зависимость EventHelper до 1.7.10-1.13.8.",
+    "Vendor pinned dependency jars": "Добавлены и проверены закреплённые JAR-зависимости.",
+    "Use upstream OpenComputers 1.8.10 release": "Подключён официальный OpenComputers 1.8.10+667626d для Minecraft 1.7.10.",
+    "Add Russian localization and versioned release publishing": "Добавлена русская локализация; автоматизированы увеличение версии и публикация GitHub Release.",
+}
+
+
+def git_output(*args: str) -> str:
+    result = subprocess.run(
+        ["git", *args],
+        cwd=ROOT,
+        check=True,
+        stdout=subprocess.PIPE,
+        text=True,
+        encoding="utf-8",
+    )
+    return result.stdout.strip()
+
+
+def changelog_table(previous_tag: str, commit: str, repository: str) -> str:
+    revision_range = f"{previous_tag}..{commit}" if previous_tag else commit
+    log = git_output(
+        "log",
+        "--reverse",
+        "--no-merges",
+        "--format=%H%x09%s",
+        revision_range,
+    )
+    lines = [
+        "| # | Описание изменения | Коммит |",
+        "|---:|---|---|",
+    ]
+
+    entries = [line.split("\t", 1) for line in log.splitlines() if "\t" in line]
+    if not entries:
+        return "\n".join(
+            [*lines, "| 1 | Релиз пересобран без новых коммитов. | — |"]
+        )
+
+    for number, (sha, subject) in enumerate(entries, 1):
+        description = RUSSIAN_SUMMARIES_BY_SHA.get(
+            sha[:7], RUSSIAN_SUMMARIES.get(subject, subject)
+        )
+        description = description.replace("|", "\\|").replace("`", "\\`")
+        short_sha = sha[:7]
+        commit_url = f"https://github.com/{repository}/commit/{sha}"
+        lines.append(f"| {number} | {description} | [`{short_sha}`]({commit_url}) |")
+    return "\n".join(lines)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", required=True)
+    parser.add_argument("--tag", required=True)
+    parser.add_argument("--repository", required=True, help="GitHub owner/repository")
+    parser.add_argument("--commit", required=True, help="source commit included in this release")
+    parser.add_argument("--previous-tag", default="", help="tag of the previous published stable release")
+    parser.add_argument("--template", type=Path, default=TEMPLATE)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+
+    asset_base = f"https://github.com/{args.repository}/releases/download/{args.tag}"
+    client_jar = f"Matter.Overdrive.Megadrive-v{args.version}-client.jar"
+    server_jar = f"Matter.Overdrive.Megadrive-v{args.version}-server.jar"
+    replacements = {
+        "{{VERSION}}": args.version,
+        "{{CLIENT_ASSET_URL}}": f"{asset_base}/{client_jar}",
+        "{{SERVER_ASSET_URL}}": f"{asset_base}/{server_jar}",
+        "{{CHANGELOG_TABLE}}": changelog_table(
+            args.previous_tag, args.commit, args.repository
+        ),
+    }
+
+    notes = args.template.read_text(encoding="utf-8")
+    for placeholder, value in replacements.items():
+        notes = notes.replace(placeholder, value)
+    if "{{" in notes or "}}" in notes:
+        raise ValueError("Release notes still contain an unresolved template placeholder")
+
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(notes, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
