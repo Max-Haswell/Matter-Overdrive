@@ -50,25 +50,90 @@ minecraft {
 	runDir = "eclipse"
 }
 
+// Pin GTNH development/source artifacts to exact release assets. These are compile-time
+// dependencies only; the produced Matter Overdrive releases do not bundle the libraries.
+def gtnhDependencyArtifacts = [
+	[repository: 'GTNewHorizons/CodeChickenCore', tag: '1.5.2', filename: 'CodeChickenCore-1.5.2-dev.jar', sha256: 'ed75a03aa1c1dcf75e9c7cccfe7e6088a6dd325264970506c9f2148f53e43254'],
+	[repository: 'GTNewHorizons/CodeChickenCore', tag: '1.5.2', filename: 'CodeChickenCore-1.5.2-sources.jar', sha256: '81644fe0a267bedc281a8c6f278fd1d3132dfe38bd1113d9edf98a47cab577c8'],
+	[repository: 'GTNewHorizons/NotEnoughItems', tag: '2.9.29-GTNH', filename: 'NotEnoughItems-2.9.29-GTNH-dev.jar', sha256: 'aa43573801e6c7e599eea4b211b7b244a87878b28a526acd652652871ba3b7ce'],
+	[repository: 'GTNewHorizons/NotEnoughItems', tag: '2.9.29-GTNH', filename: 'NotEnoughItems-2.9.29-GTNH-sources.jar', sha256: '981f63fbae399194a112c585a262fa041b676fa187e068da033449cc9dec6f9b'],
+	[repository: 'GTNewHorizons/ForgeMultipart', tag: '2.0.1', filename: 'ForgeMultipart-2.0.1-dev.jar', sha256: '1d3f029ff33445e78437a0519d005835c4c123edd2c6cfd12e135bd16063754f'],
+	[repository: 'GTNewHorizons/ForgeMultipart', tag: '2.0.1', filename: 'ForgeMultipart-2.0.1-sources.jar', sha256: 'f1b7856cd20c21b7b3d1e21cf8fadcec5badb3ad168c94b8e1c57f55472eec1a'],
+	[repository: 'GTNewHorizons/EnderCore', tag: '0.6.1', filename: 'endercore-0.6.1-dev.jar', sha256: '587f249cb13d98759a7ca0cac08c4165e43267923949af72132b9a05399d1d0c'],
+	[repository: 'GTNewHorizons/EnderCore', tag: '0.6.1', filename: 'endercore-0.6.1-sources.jar', sha256: '27f94665de4ae2038ab1189a4afc63e59a73edbcc0a607699d9c0d5133d9dda9'],
+	[repository: 'GTNewHorizons/EnderIO', tag: '2.11.3', filename: 'EnderIO-2.11.3-dev.jar', sha256: 'b1a51dbc49a86f79fe3ccea4fda6ff7d5c49e826187054b1087c7ab3511d2e61'],
+	[repository: 'GTNewHorizons/EnderIO', tag: '2.11.3', filename: 'EnderIO-2.11.3-sources.jar', sha256: 'feb9ba0047196a93c7c5fd32a3617ab9e8538adb4575956165094e07597b08ea'],
+	[repository: 'GTNewHorizons/Applied-Energistics-2-Unofficial', tag: 'rv3-beta-1108-GTNH', filename: 'appliedenergistics2-rv3-beta-1108-GTNH-dev.jar', sha256: '64ae89e2786096bcf15d9ac495d8c83b6e367a147f401240547d0b6795e997ad'],
+	[repository: 'GTNewHorizons/Applied-Energistics-2-Unofficial', tag: 'rv3-beta-1108-GTNH', filename: 'appliedenergistics2-rv3-beta-1108-GTNH-sources.jar', sha256: '3a5e2238ad153aa6fa79c41c4a33a3c5676e5a7761d457e26f2c46325ae89aa8'],
+	[repository: 'GTNewHorizons/OpenComputers', tag: '1.13.3-GTNH', filename: 'OpenComputers-1.13.3-GTNH-dev.jar', sha256: '2a6451dd7a530b063e5a64e882b01bd09f9bfe569d50c9319b15d094bab729ae'],
+	[repository: 'GTNewHorizons/OpenComputers', tag: '1.13.3-GTNH', filename: 'OpenComputers-1.13.3-GTNH-sources.jar', sha256: 'ed26e2e31db68519b1f29522e1cc2b8a60244ac0e0f183986da3232203eca743'],
+	[repository: 'GTNewHorizons/waila', tag: '1.20.4', filename: 'Waila-1.20.4-dev.jar', sha256: 'deba13d08064cb87f2e2c9186c169d1efe598157b7b918a34063929de9068394'],
+	[repository: 'GTNewHorizons/waila', tag: '1.20.4', filename: 'Waila-1.20.4-sources.jar', sha256: '6bb06f149fe1b01f299c4ca1936d37bb5f7a867a9477c3ad17ebc1fd3d222d46'],
+	[repository: 'GTNewHorizons/TinkersConstruct', tag: '1.15.8-GTNH', filename: 'TConstruct-1.15.8-GTNH-dev.jar', sha256: '34a84085e781f0e86bf892c561f93bfffac21cdd4aea7ed8dea4750656c0c657'],
+	[repository: 'GTNewHorizons/TinkersConstruct', tag: '1.15.8-GTNH', filename: 'TConstruct-1.15.8-GTNH-sources.jar', sha256: '3a9a8684c1003cdbcf9ac15fcea69eb105bad0166b42004f8167c6a6d8a81f73']
+]
+
+def sha256Of = { File artifactFile ->
+	def digest = java.security.MessageDigest.getInstance('SHA-256')
+	artifactFile.withInputStream { input ->
+		byte[] buffer = new byte[8192]
+		int count
+		while ((count = input.read(buffer)) != -1) {
+			digest.update(buffer, 0, count)
+		}
+	}
+	digest.digest().collect { value -> String.format('%02x', value & 0xff) }.join()
+}
+
+task downloadGtnhDependencies {
+	group = 'build setup'
+	description = 'Fetches checksum-pinned GTNH development and source jars used by the compile classpath.'
+	doLast {
+		def downloadDirectory = file("$buildDir/gtnh-dependencies")
+		downloadDirectory.mkdirs()
+		gtnhDependencyArtifacts.each { artifact ->
+			def destination = file("lib/${artifact.filename}")
+			if (!destination.isFile() || sha256Of(destination) != artifact.sha256) {
+				def staged = new File(downloadDirectory, artifact.filename)
+				if (staged.exists()) staged.delete()
+				def url = "https://github.com/${artifact.repository}/releases/download/${artifact.tag}/${artifact.filename}"
+				ant.get(src: url, dest: staged.absolutePath, verbose: false)
+				if (!staged.isFile() || sha256Of(staged) != artifact.sha256) {
+					staged.delete()
+					throw new GradleException("Download or SHA-256 verification failed for ${artifact.filename}")
+				}
+				java.nio.file.Files.copy(staged.toPath(), destination.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+				staged.delete()
+			}
+		}
+	}
+}
+
+// Fetch updated compile dependencies before javac resolves them.
+compileJava.dependsOn downloadGtnhDependencies
+compileServerJava.dependsOn downloadGtnhDependencies
+
 dependencies {
 	serverCompile name: 'EventHelper-1.7.10-1.11'
-	compile name: 'CodeChickenLib-1.7.10-1.1.3.140-dev'
-	compile name: 'CodeChickenCore-1.7.10-1.0.4.29-dev'
-	compile name: 'NotEnoughItems-1.7.10-1.0.3.74-dev'
-	compile name: 'ForgeMultipart-1.7.10-1.2.0.347-dev'
+	// GTNH CodeChickenCore 1.5.2 bundles CodeChickenLib; do not add CCL separately.
+	compile files('lib/CodeChickenCore-1.5.2-dev.jar')
+	compile files('lib/NotEnoughItems-2.9.29-GTNH-dev.jar')
+	compile files('lib/ForgeMultipart-2.0.1-dev.jar')
 	compile name: 'CoFHCore-[1.7.10]3.1.4-329-dev'
 	compile name: 'ThermalFoundation-[1.7.10]1.2.6-118-dev'
 	compile name: 'ThermalExpansion-[1.7.10]4.1.5-248-dev'
 	compile name: 'ThermalDynamics-[1.7.10]1.2.1-172-dev'
-	compile name: 'EnderCore-1.7.10-0.2.0.36_beta-dev'
-	compile name: 'EnderIO-1.7.10-2.3.0.429_beta-dev'
+	compile files('lib/endercore-0.6.1-dev.jar')
+	compile files('lib/EnderIO-2.11.3-dev.jar')
 	compile name: 'extrautilities-1.2.12-dev'
-	compile name: 'appliedenergistics2-rv3-beta-6-dev'
-	compile name: 'OpenComputers-MC1.7.10-1.5.14.30-dev'
-	compile name: archivesBaseName + '-' + version + '-dev'
+	compile files('lib/appliedenergistics2-rv3-beta-1108-GTNH-dev.jar')
+	compile files('lib/OpenComputers-1.13.3-GTNH-dev.jar')
+	compile files('lib/Waila-1.20.4-dev.jar')
+	compile files('lib/TConstruct-1.15.8-GTNH-dev.jar')
+	compile files('lib/mo-1.2-dev.jar') // Matter Overdrive core dev artifact provided in the repository.
 }
 
-def baseModJar = file('lib/' + archivesBaseName + '-' + version + '.jar')
+def baseModJar = file('lib/mo-1.2.jar')
 def releaseDirectory = file("$buildDir/releases")
 
 def configureReleaseJar = { Jar archive, String flavor ->
