@@ -6,6 +6,8 @@
 | 2 | Усилена серверная проверка сетевых запросов; исправлены обработка NBT и владельца машины, DataPad и расчёт энергии. | [`261f1f2`](https://github.com/Max-Haswell/Matter-Overdrive/commit/261f1f2), [`259c4c8`](https://github.com/Max-Haswell/Matter-Overdrive/commit/259c4c8) |
 | 3 | Проверяется содержимое обоих JAR; исправлена загрузка Minecraft 1.7.10 и заданы брендированные имена файлов и релиза. | [`261f1f2`](https://github.com/Max-Haswell/Matter-Overdrive/commit/261f1f2), [`789fa6a`](https://github.com/Max-Haswell/Matter-Overdrive/commit/789fa6a), [`e2021c8`](https://github.com/Max-Haswell/Matter-Overdrive/commit/e2021c8), [`9a62c1f`](https://github.com/Max-Haswell/Matter-Overdrive/commit/9a62c1f) |
 
+---
+
 ### Установка
 
 1. Установите Minecraft 1.7.10 и совместимый Forge 10.13.4.1614.
