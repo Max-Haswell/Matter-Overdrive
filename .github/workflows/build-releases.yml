@@ -1,28 +1,109 @@
-name: Build release jars
+name: Build and publish releases
 
 on:
   push:
+    branches:
+      - '**'
   pull_request:
   workflow_dispatch:
     inputs:
-      release_tag:
-        description: Existing release tag whose JAR assets should be replaced
+      publish_release:
+        description: Publish a versioned GitHub Release after a successful build
         required: false
-        type: string
-        default: ''
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-and-release-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  build-releases:
+  build-and-release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - name: Set up Java 8
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '8'
+
+      - name: Validate English and Russian localization
+        run: python3 scripts/verify-locales.py
+
+      - name: Check out the source branch for the version commit
+        if: ${{ github.ref_type == 'branch' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+        shell: bash
+        run: git checkout -B "$GITHUB_REF_NAME" "$GITHUB_SHA"
+
+      - name: Prepare the next release version
+        id: version
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUEST_PUBLISH: ${{ inputs.publish_release }}
+        run: |
+          set -euo pipefail
+          default_branch="$(gh api "repos/${GITHUB_REPOSITORY}" --jq '.default_branch')"
+          publish_release=false
+
+          if [[ "$GITHUB_EVENT_NAME" == "push" \
+                && "$GITHUB_REF_TYPE" == "branch" \
+                && "$GITHUB_REF_NAME" == "$default_branch" ]]; then
+            publish_release=true
+          elif [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" \
+                  && "$REQUEST_PUBLISH" == "true" \
+                  && "$GITHUB_REF_TYPE" == "branch" \
+                  && "$GITHUB_REF_NAME" == "$default_branch" ]]; then
+            publish_release=true
+          elif [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" \
+                  && "$REQUEST_PUBLISH" == "true" \
+                  && "$GITHUB_REF_NAME" != "$default_branch" ]]; then
+            echo "::error::Releases may only be published from the repository default branch (${default_branch})."
+            exit 1
+          fi
+
+          if [[ "$publish_release" == "true" ]]; then
+            project_version="$(python3 scripts/bump-release-version.py --write)"
+            release_tag="v${project_version}"
+            if git ls-remote --exit-code --refs origin "refs/tags/${release_tag}" >/dev/null 2>&1; then
+              echo "::error::Release tag ${release_tag} already exists; refusing to reuse it."
+              exit 1
+            fi
+          else
+            project_version="$(sed -n 's/^version = "\([^"]*\)"/\1/p' build.gradle | head -n 1)"
+            release_tag=''
+          fi
+
+          if [[ -z "$project_version" ]]; then
+            echo "::error::Could not read the project version from build.gradle."
+            exit 1
+          fi
+
+          {
+            echo "publish_release=${publish_release}"
+            echo "project_version=${project_version}"
+            echo "release_tag=${release_tag}"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo '## Release build'
+            echo "- Project version / JAR version: ${project_version}"
+            if [[ "$publish_release" == "true" ]]; then
+              echo "- Release tag: ${release_tag}"
+              echo '- A GitHub Release will be published after the verified build.'
+            else
+              echo '- Validation-only build; no version bump or GitHub Release.'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build and verify client/server releases
         shell: bash
@@ -48,93 +129,53 @@ jobs:
             exit "$build_status"
           fi
 
-      - name: Upload release jars
+      - name: Upload release jars as workflow artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: matter-overdrive-releases
+          name: matter-overdrive-releases-${{ steps.version.outputs.project_version }}
           path: build/releases/*.jar
           if-no-files-found: error
+          retention-days: 30
 
-  publish-release:
-    name: Publish GitHub release
-    needs: build-releases
-    if: ${{ (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '') }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Check out tagged source
-        uses: actions/checkout@v5
-
-      - name: Validate tag and classify release
-        id: release-tag
+      - name: Commit version, tag it, and publish the GitHub Release
+        if: ${{ steps.version.outputs.publish_release == 'true' }}
         shell: bash
         env:
-          RELEASE_TAG_INPUT: ${{ inputs.release_tag }}
-        run: |
-          version="$(sed -n 's/^version = "\([^"]*\)"/\1/p' build.gradle | head -n 1)"
-          stable_tag="v${version}"
-          release_tag="${RELEASE_TAG_INPUT:-$GITHUB_REF_NAME}"
-          if [[ -z "$version" ]]; then
-            echo "Could not read the project version from build.gradle." >&2
-            exit 1
-          elif [[ "$release_tag" == "$stable_tag" ]]; then
-            prerelease=false
-          elif [[ "$release_tag" == "${stable_tag}-test"* ]]; then
-            test_number="${release_tag#${stable_tag}-test}"
-            if [[ ! "$test_number" =~ ^[0-9]+$ ]]; then
-              echo "Test release tags must end in a number, e.g. ${stable_tag}-test1." >&2
-              exit 1
-            fi
-            prerelease=true
-          else
-            echo "Tag must be ${stable_tag} or ${stable_tag}-test<N>." >&2
-            exit 1
-          fi
-          release_title="Matter Overdrive Megadrive - v1.3"
-          if [[ "$prerelease" == "true" ]]; then
-            release_title+=" (test ${test_number})"
-          fi
-          echo "release_tag=$release_tag" >> "$GITHUB_OUTPUT"
-          echo "release_title=$release_title" >> "$GITHUB_OUTPUT"
-          echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
-
-      - name: Download release jars
-        uses: actions/download-artifact@v4
-        with:
-          name: matter-overdrive-releases
-          path: dist
-
-      - name: Publish release with client and server jars
-        env:
           GH_TOKEN: ${{ github.token }}
-          IS_PRERELEASE: ${{ steps.release-tag.outputs.prerelease }}
-          RELEASE_TAG: ${{ steps.release-tag.outputs.release_tag }}
-          RELEASE_TITLE: ${{ steps.release-tag.outputs.release_title }}
+          PROJECT_VERSION: ${{ steps.version.outputs.project_version }}
+          RELEASE_TAG: ${{ steps.version.outputs.release_tag }}
         run: |
-          release_notes_file="$RUNNER_TEMP/release-notes.md"
-          asset_base="https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}"
-          sed "s|{{ASSET_BASE}}|${asset_base}|g" .github/release-notes-template.md > "$release_notes_file"
+          set -euo pipefail
+          client_jar="Matter.Overdrive.Megadrive-v${PROJECT_VERSION}-client.jar"
+          server_jar="Matter.Overdrive.Megadrive-v${PROJECT_VERSION}-server.jar"
+          release_title="Matter Overdrive Megadrive - v${PROJECT_VERSION}"
 
-          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
-            # Refresh an existing release without losing its current assets if upload fails.
-            gh release view "$RELEASE_TAG" >/dev/null
-            gh release upload "$RELEASE_TAG" dist/*.jar --clobber
-            old_assets="$(gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name')"
-            while IFS= read -r asset_name; do
-              [[ -n "$asset_name" ]] || continue
-              if [[ "$asset_name" == MatterOverdrive-*.jar ]]; then
-                gh release delete-asset "$RELEASE_TAG" "$asset_name" --yes
-              fi
-            done <<< "$old_assets"
-            gh release edit "$RELEASE_TAG" --title "$RELEASE_TITLE" --notes-file "$release_notes_file"
-          else
-            release_args=("$RELEASE_TAG" dist/*.jar \
-              --title "$RELEASE_TITLE" \
-              --notes-file "$release_notes_file" \
-              --verify-tag)
-            if [[ "$IS_PRERELEASE" == "true" ]]; then
-              release_args+=(--prerelease)
-            fi
-            gh release create "${release_args[@]}"
+          test -f "build/releases/${client_jar}"
+          test -f "build/releases/${server_jar}"
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add build.gradle
+          if git diff --cached --quiet; then
+            echo '::error::The release version was not written to build.gradle.'
+            exit 1
           fi
+          git commit -m "chore(release): ${PROJECT_VERSION} [skip ci]"
+          git tag -a "$RELEASE_TAG" -m "Matter Overdrive Megadrive ${RELEASE_TAG}"
+          git push --atomic origin "HEAD:${GITHUB_REF}" "refs/tags/${RELEASE_TAG}"
+
+          asset_base="https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}"
+          release_notes_file="$RUNNER_TEMP/release-notes.md"
+          sed \
+            -e "s|{{VERSION}}|${PROJECT_VERSION}|g" \
+            -e "s|{{CLIENT_ASSET_URL}}|${asset_base}/${client_jar}|g" \
+            -e "s|{{SERVER_ASSET_URL}}|${asset_base}/${server_jar}|g" \
+            .github/release-notes-template.md > "$release_notes_file"
+
+          gh release create "$RELEASE_TAG" \
+            "build/releases/${client_jar}" \
+            "build/releases/${server_jar}" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "$release_title" \
+            --notes-file "$release_notes_file" \
+            --verify-tag

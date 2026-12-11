@@ -142,7 +142,7 @@ def baseModJar = file('lib/mo-1.2.jar')
 def releaseDirectory = file("$buildDir/releases")
 
 def configureReleaseJar = { Jar archive, String flavor ->
-	archive.archiveName = "Matter.Overdrive.Megadrive-v1.3-${flavor}.jar"
+	archive.archiveName = "Matter.Overdrive.Megadrive-v${project.version}-${flavor}.jar"
 	archive.destinationDir = releaseDirectory
 	archive.duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
@@ -150,7 +150,10 @@ def configureReleaseJar = { Jar archive, String flavor ->
 // The default jar task is the client build. It intentionally excludes src/server/java.
 jar {
 	configureReleaseJar(delegate, 'client')
-	from zipTree(baseModJar)
+	from(zipTree(baseModJar)) {
+		// Use the overlay's checked-in English file instead of the bundled upstream copy.
+		exclude 'assets/mo/lang/en_US.lang'
+	}
 }
 
 compileServerJava {
@@ -164,7 +167,10 @@ task serverReleaseJar(type: Jar) {
 	configureReleaseJar(delegate, 'server')
 	from sourceSets.server.output
 	from sourceSets.main.output
-	from zipTree(baseModJar)
+	from(zipTree(baseModJar)) {
+		// Use the overlay's checked-in English file instead of the bundled upstream copy.
+		exclude 'assets/mo/lang/en_US.lang'
+	}
 }
 
 // ForgeGradle 1.2 uses one reobf task for all runnable archives. Register the server
@@ -188,6 +194,26 @@ task verifyReleaseVariants {
 		def clientZip = new java.util.zip.ZipFile(tasks.getByName('jar').archivePath)
 		def serverZip = new java.util.zip.ZipFile(tasks.getByName('serverReleaseJar').archivePath)
 		try {
+			def localizedResourcePaths = ['assets/mo/lang/en_US.lang', 'assets/mo/lang/ru_RU.lang']
+			[clientZip, serverZip].each { releaseZip ->
+				localizedResourcePaths.each { resourcePath ->
+					def localizedEntry = releaseZip.getEntry(resourcePath)
+					if (localizedEntry == null)
+						throw new GradleException("Release is missing localized resource: " + resourcePath)
+
+					def localizedStream = releaseZip.getInputStream(localizedEntry)
+					byte[] packagedBytes
+					try {
+						packagedBytes = localizedStream.bytes
+					} finally {
+						localizedStream.close()
+					}
+					byte[] sourceBytes = file("src/main/resources/${resourcePath}").bytes
+					if (!java.util.Arrays.equals(packagedBytes, sourceBytes))
+						throw new GradleException("Packaged localization differs from source: " + resourcePath)
+				}
+			}
+
 			def serverOnlyEntries = [
 				'com/gamerforea/matteroverdrive/ModUtils.class',
 				'matteroverdrive/compat/eventhelper/EventHelperCompatMod.class',
