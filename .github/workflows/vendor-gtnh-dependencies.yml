@@ -1,0 +1,59 @@
+name: Vendor pinned GTNH dependencies
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  vendor-dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out current branch
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Set up Java 8
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Download and verify pinned GTNH jars
+        run: ./gradlew downloadGtnhDependencies --no-daemon --stacktrace
+
+      - name: Commit jars to the selected branch
+        shell: bash
+        env:
+          TARGET_BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add \
+            lib/CodeChickenCore-1.5.2-dev.jar \
+            lib/CodeChickenCore-1.5.2-sources.jar \
+            lib/NotEnoughItems-2.9.29-GTNH-dev.jar \
+            lib/NotEnoughItems-2.9.29-GTNH-sources.jar \
+            lib/ForgeMultipart-2.0.1-dev.jar \
+            lib/ForgeMultipart-2.0.1-sources.jar \
+            lib/endercore-0.6.1-dev.jar \
+            lib/endercore-0.6.1-sources.jar \
+            lib/EnderIO-2.11.3-dev.jar \
+            lib/EnderIO-2.11.3-sources.jar \
+            lib/appliedenergistics2-rv3-beta-1108-GTNH-dev.jar \
+            lib/appliedenergistics2-rv3-beta-1108-GTNH-sources.jar \
+            lib/OpenComputers-1.13.3-GTNH-dev.jar \
+            lib/OpenComputers-1.13.3-GTNH-sources.jar \
+            lib/Waila-1.20.4-dev.jar \
+            lib/Waila-1.20.4-sources.jar \
+            lib/TConstruct-1.15.8-GTNH-dev.jar \
+            lib/TConstruct-1.15.8-GTNH-sources.jar
+          if git diff --cached --quiet; then
+            echo 'Pinned GTNH jars are already current.'
+            exit 0
+          fi
+          git commit -m 'Vendor pinned GTNH dependency jars'
+          git push origin "HEAD:${TARGET_BRANCH}"
