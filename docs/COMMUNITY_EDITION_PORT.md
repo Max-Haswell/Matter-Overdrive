@@ -51,4 +51,4 @@
 - [ ] Портировать по вертикальным группам: Android abilities/items; блоки/машины и их ресурсы; сети/GUI/синхронизация; сущности/диалоги/квесты; баланс/loot/compat.
 - [ ] После каждой группы собирать client и server JAR, проверять регистрацию и отсутствие client-only ссылок на сервере; затем выполнять игровые проверки в 1.7.10.
 
-`./gradlew buildReleases --stacktrace` запускался после портируемых изменений с временно доступным Java 11 runtime, но wrapper не смог скачать `gradle-2.0-bin.zip` с `services.gradle.org`: TLS handshake завершился закрытием соединения. Gradle/ForgeGradle не стартовали; release JAR и внутриигровая проверка не получены.
+Локальный `./gradlew buildReleases --stacktrace` не доходит до Gradle: wrapper не может скачать `gradle-2.0-bin.zip` с `services.gradle.org` из-за SSL handshake failure; Java 11 runtime не включает `javac`. В репозитории настроен GitHub Actions release workflow: он запускается при push в текущую default branch, использует Java 8, повышает версии и публикует GitHub Release только после успешной client/server сборки и верификации. Локальная компиляция и игровая проверка не выполнялись.

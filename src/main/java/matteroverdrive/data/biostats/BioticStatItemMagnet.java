@@ -46,8 +46,7 @@ public class BioticStatItemMagnet extends AbstractBioticStat {
                     if (((EntityItem) entity).delayBeforeCanPickup <= 0) {
                         pullEntity(android, player, entity);
                     }
-                } else if (entity instanceof EntityXPOrb
-                        && ((EntityXPOrb) entity).delayBeforeCanPickup <= 0 && player.xpCooldown == 0) {
+                } else if (entity instanceof EntityXPOrb) {
                     pullEntity(android, player, entity);
                 }
             }

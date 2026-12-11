@@ -10,6 +10,7 @@ import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.Vec3;
 import net.minecraftforge.event.entity.living.LivingEvent;
+import org.lwjgl.input.Keyboard;
 
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -44,7 +45,8 @@ public class BioticStatAirDash extends AbstractBioticStat {
         }
 
         if (!state.hasDashed) {
-            boolean forwardDown = Minecraft.getMinecraft().gameSettings.keyBindForward.isKeyDown();
+            int forwardKey = Minecraft.getMinecraft().gameSettings.keyBindForward.getKeyCode();
+            boolean forwardDown = forwardKey > 0 && Keyboard.isKeyDown(forwardKey);
             if (forwardDown && !state.wasForwardDown) {
                 if (state.clickWindow > 0) {
                     dash(player);

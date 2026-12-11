@@ -16,6 +16,7 @@ import matteroverdrive.items.includes.MOBaseItem;
 import matteroverdrive.items.starmap.*;
 import matteroverdrive.items.tools.TritaniumAxe;
 import matteroverdrive.items.tools.TritaniumPickaxe;
+import matteroverdrive.items.tools.TritaniumShovel;
 import matteroverdrive.items.weapon.*;
 import matteroverdrive.items.weapon.module.WeaponModuleBarrel;
 import matteroverdrive.items.weapon.module.WeaponModuleColor;
