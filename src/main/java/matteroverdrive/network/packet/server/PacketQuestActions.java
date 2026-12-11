@@ -107,7 +107,8 @@ public class PacketQuestActions extends PacketAbstract
 					return null;
 				}
 
-				QuestStack abandonedQuest = extendedProperties.getQuestData().removeQuest(message.questID);
+				QuestStack abandonedQuest = extendedProperties.getQuestData().getActiveQuests().get(message.questID);
+				extendedProperties.getQuestData().removeQuest(message.questID);
 				if (abandonedQuest != null)
 					extendedProperties.onQuestAbandoned(abandonedQuest);
 				return new PacketSyncQuests(extendedProperties.getQuestData(), EnumSet.of(PlayerQuestData.DataType.ACTIVE_QUESTS));
