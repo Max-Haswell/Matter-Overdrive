@@ -50,8 +50,9 @@ minecraft {
 	runDir = "eclipse"
 }
 
-// Pin upstream dependency assets to exact releases and checksums. GTNH dev/source jars
-// and EventHelper's dev/runtime jars are stored in lib; none are bundled into MO releases.
+// Pin upstream dependency assets to exact releases and checksums. GTNH dev/source jars,
+// official OpenComputers dev/source/universal jars, and EventHelper dev/runtime jars are stored in lib.
+// Third-party libraries are not bundled into Matter Overdrive release jars.
 def pinnedDependencyArtifacts = [
 	[repository: 'GTNewHorizons/CodeChickenCore', tag: '1.5.2', filename: 'CodeChickenCore-1.5.2-dev.jar', sha256: 'ed75a03aa1c1dcf75e9c7cccfe7e6088a6dd325264970506c9f2148f53e43254'],
 	[repository: 'GTNewHorizons/CodeChickenCore', tag: '1.5.2', filename: 'CodeChickenCore-1.5.2-sources.jar', sha256: '81644fe0a267bedc281a8c6f278fd1d3132dfe38bd1113d9edf98a47cab577c8'],
@@ -65,8 +66,9 @@ def pinnedDependencyArtifacts = [
 	[repository: 'GTNewHorizons/EnderIO', tag: '2.11.3', filename: 'EnderIO-2.11.3-sources.jar', sha256: 'feb9ba0047196a93c7c5fd32a3617ab9e8538adb4575956165094e07597b08ea'],
 	[repository: 'GTNewHorizons/Applied-Energistics-2-Unofficial', tag: 'rv3-beta-1108-GTNH', filename: 'appliedenergistics2-rv3-beta-1108-GTNH-dev.jar', sha256: '64ae89e2786096bcf15d9ac495d8c83b6e367a147f401240547d0b6795e997ad'],
 	[repository: 'GTNewHorizons/Applied-Energistics-2-Unofficial', tag: 'rv3-beta-1108-GTNH', filename: 'appliedenergistics2-rv3-beta-1108-GTNH-sources.jar', sha256: '3a5e2238ad153aa6fa79c41c4a33a3c5676e5a7761d457e26f2c46325ae89aa8'],
-	[repository: 'GTNewHorizons/OpenComputers', tag: '1.13.3-GTNH', filename: 'OpenComputers-1.13.3-GTNH-dev.jar', sha256: '2a6451dd7a530b063e5a64e882b01bd09f9bfe569d50c9319b15d094bab729ae'],
-	[repository: 'GTNewHorizons/OpenComputers', tag: '1.13.3-GTNH', filename: 'OpenComputers-1.13.3-GTNH-sources.jar', sha256: 'ed26e2e31db68519b1f29522e1cc2b8a60244ac0e0f183986da3232203eca743'],
+	[repository: 'MightyPirates/OpenComputers', tag: '1.7.10-forge/1.8.10', filename: 'OpenComputers-MC1.7.10-1.8.10+667626d-dev.jar', sha256: 'ef0b96e02fb48a1bf95e7ee947339d72f496c9f040afd3983bdd76fe8cf36599'],
+	[repository: 'MightyPirates/OpenComputers', tag: '1.7.10-forge/1.8.10', filename: 'OpenComputers-MC1.7.10-1.8.10+667626d-sources.jar', sha256: '4a0c5030860c4f57c94b6b6118554b7c1850e5e5b9087a080e04b32bf2c205fa'],
+	[repository: 'MightyPirates/OpenComputers', tag: '1.7.10-forge/1.8.10', filename: 'OpenComputers-MC1.7.10-1.8.10+667626d-universal.jar', sha256: '40dbd0857efe6eff0c8b40965a7b98b689bf0b328194dfa1ac458088073376e9'],
 	[repository: 'GTNewHorizons/waila', tag: '1.20.4', filename: 'Waila-1.20.4-dev.jar', sha256: 'deba13d08064cb87f2e2c9186c169d1efe598157b7b918a34063929de9068394'],
 	[repository: 'GTNewHorizons/waila', tag: '1.20.4', filename: 'Waila-1.20.4-sources.jar', sha256: '6bb06f149fe1b01f299c4ca1936d37bb5f7a867a9477c3ad17ebc1fd3d222d46'],
 	[repository: 'GTNewHorizons/TinkersConstruct', tag: '1.15.8-GTNH', filename: 'TConstruct-1.15.8-GTNH-dev.jar', sha256: '34a84085e781f0e86bf892c561f93bfffac21cdd4aea7ed8dea4750656c0c657'],
@@ -89,7 +91,7 @@ def sha256Of = { File artifactFile ->
 
 task downloadPinnedDependencies {
 	group = 'build setup'
-	description = 'Fetches checksum-pinned GTNH dev/source and EventHelper dev/runtime jars.'
+	description = 'Fetches checksum-pinned GTNH jars, official OpenComputers release jars, and EventHelper dev/runtime jars.'
 	doLast {
 		def downloadDirectory = file("$buildDir/pinned-dependencies")
 		downloadDirectory.mkdirs()
@@ -98,7 +100,8 @@ task downloadPinnedDependencies {
 			if (!destination.isFile() || sha256Of(destination) != artifact.sha256) {
 				def staged = new File(downloadDirectory, artifact.filename)
 				if (staged.exists()) staged.delete()
-				def url = "https://github.com/${artifact.repository}/releases/download/${artifact.tag}/${artifact.filename}"
+				def encodedFilename = java.net.URLEncoder.encode(artifact.filename, 'UTF-8').replace('+', '%20')
+				def url = "https://github.com/${artifact.repository}/releases/download/${artifact.tag}/${encodedFilename}"
 				ant.get(src: url, dest: staged.absolutePath, verbose: false)
 				if (!staged.isFile() || sha256Of(staged) != artifact.sha256) {
 					staged.delete()
@@ -129,7 +132,7 @@ dependencies {
 	compile files('lib/EnderIO-2.11.3-dev.jar')
 	compile name: 'extrautilities-1.2.12-dev'
 	compile files('lib/appliedenergistics2-rv3-beta-1108-GTNH-dev.jar')
-	compile files('lib/OpenComputers-1.13.3-GTNH-dev.jar')
+	compile files('lib/OpenComputers-MC1.7.10-1.8.10+667626d-dev.jar')
 	compile files('lib/Waila-1.20.4-dev.jar')
 	compile files('lib/TConstruct-1.15.8-GTNH-dev.jar')
 	compile files('lib/mo-1.2-dev.jar') // Matter Overdrive core dev artifact provided in the repository.
