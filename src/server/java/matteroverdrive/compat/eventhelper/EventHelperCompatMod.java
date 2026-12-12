@@ -8,7 +8,8 @@ import matteroverdrive.compat.EventHelperBridge;
  * while the client release omits this class entirely.
  */
 @Mod(modid = "mo_eventhelper_compat", name = "Matter Overdrive EventHelper Compatibility", version = "1.0.0",
-		dependencies = "required-after:EventHelper;required-after:mo")
+		dependencies = "required-after:EventHelper;required-after:mo", serverSideOnly = true,
+		acceptableRemoteVersions = "*")
 public final class EventHelperCompatMod
 {
 	public EventHelperCompatMod()
