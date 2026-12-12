@@ -56,6 +56,11 @@ processResources {
 	filesMatching('mcmod.info') {
 		expand modReleaseVersion: project.ext.modReleaseVersion
 	}
+	// Provide the case-sensitive path reported by GTNH-Web-Map without changing the in-game lowercase texture.
+	from('src/main/resources/assets/mo/textures/blocks/molten_tritanium_still.png') {
+		into 'assets/mo/textures/blocks'
+		rename { 'molten_tritanium_Still.png' }
+	}
 }
 
 minecraft {
@@ -240,6 +245,7 @@ task verifyReleaseVariants {
 				'assets/mo/textures/items/omni_tool.png',
 				'assets/mo/textures/blocks/gravitational_anomaly_core.png',
 				'assets/mo/textures/blocks/molten_tritanium_still.png',
+				'assets/mo/textures/blocks/molten_tritanium_Still.png', // GTNH-Web-Map requests this case-sensitive compatibility alias.
 				'assets/mo/textures/blocks/molten_tritanium_flowing.png'
 			]
 			[clientZip, serverZip].each { releaseZip ->
@@ -247,6 +253,11 @@ task verifyReleaseVariants {
 					if (releaseZip.getEntry(resourcePath) == null)
 						throw new GradleException("Release is missing required texture: " + resourcePath)
 				}
+
+				def moltenTritaniumStill = readReleaseEntry(releaseZip, 'assets/mo/textures/blocks/molten_tritanium_still.png')
+				def webMapMoltenTritaniumStill = readReleaseEntry(releaseZip, 'assets/mo/textures/blocks/molten_tritanium_Still.png')
+				if (!java.util.Arrays.equals(moltenTritaniumStill, webMapMoltenTritaniumStill))
+					throw new GradleException('GTNH-Web-Map molten tritanium texture alias differs from the in-game texture.')
 
 				def anomalyRendererPath = 'matteroverdrive/client/render/tileentity/TileEntityRendererGravitationalAnomaly.class'
 				def anomalyRendererText = new String(readReleaseEntry(releaseZip, anomalyRendererPath), 'ISO-8859-1')
