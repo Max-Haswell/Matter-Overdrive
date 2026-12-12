@@ -86,7 +86,7 @@ item.matter_container_full.name=Полный контейнер материи
 item.tritanium_nugget.name=Тритановый самородок
 item.tritanium_spine.name=Тритановый позвоночник
 item.data_pad.name=Планшет данных
-item.data_pad.details=Содержит сведения обо всём в Matter Megadrive.
+item.data_pad.details=Содержит сведения обо всём в Matter Overdrive Megadrive.
 item.omni_tool.name=Универсальный инструмент
 item.android_pill_yellow.name=Жёлтая пилюля
 item.android_pill_yellow.details=Сбрасывает все разблокированные способности андроида.
@@ -232,6 +232,8 @@ tile.tritanium_crate.white.name=Тритановый ящик (Белый)
 
 # Существа
 entity.rogue_android.name=Андроид-разбойник ближнего боя
+entity.Cow.name=Корова
+entity.Chicken.name=Курица
 entity.failed_pig.name=Неудачная свинья
 entity.failed_chicken.name=Неудачная курица
 entity.failed_cow.name=Неудачная корова
@@ -297,12 +299,12 @@ dialog.mad_scientist.junkie.cocktail_quest.line=Ага, сейчас я дост
 dialog.mad_scientist.junkie.cocktail_quest.are_you_ok.question=Ты в порядке?
 
 # Вкладки творческого режима
-itemGroup.tabMatterOverdrive=Matter Overdrive
-itemGroup.tabMatterOverdrive_modules=Matter Overdrive: Модули
-itemGroup.tabMatterOverdrive_upgrades=Matter Overdrive: Улучшения
-itemGroup.tabMatterOverdrive_food=Matter Overdrive: Еда
-itemGroup.tabMatterOverdrive_ships=Matter Overdrive: Корабли
-itemGroup.tabMatterOverdrive_buildings=Matter Overdrive: Строения
+itemGroup.tabMatterOverdrive=Matter Overdrive Megadrive
+itemGroup.tabMatterOverdrive_modules=Matter Overdrive Megadrive: Модули
+itemGroup.tabMatterOverdrive_upgrades=Matter Overdrive Megadrive: Улучшения
+itemGroup.tabMatterOverdrive_food=Matter Overdrive Megadrive: Еда
+itemGroup.tabMatterOverdrive_ships=Matter Overdrive Megadrive: Корабли
+itemGroup.tabMatterOverdrive_buildings=Matter Overdrive Megadrive: Строения
 
 # Типы улучшений
 upgradetype.Speed.name=Время
@@ -394,7 +396,7 @@ gui.recycler.name=Утилизатор материи
 gui.fusion_reactor.name=Термоядерный реактор
 gui.charging_station.name=Зарядная станция
 gui.weapon_station.name=Оружейная станция
-gui.inscriber.name=Молекулярный высекатель
+gui.inscriber.name=Молекулярный гравировщик
 gui.contract_market.name=Рынок контрактов
 gui.redstone_mode.high=Высокий
 gui.redstone_mode.low=Низкий
@@ -632,8 +634,10 @@ quest.cocktail_of_ascension.objective.0=Убейте криперов лопат
 quest.cocktail_of_ascension.objective.1=Подберите порох: %2$s/%3$s.
 quest.cocktail_of_ascension.objective.2=Подберите красные грибы в Нижнем мире: %2$s/%3$s.
 quest.cocktail_of_ascension.objective.3=Поговорите с безумным учёным-наркоманом.
+quest.entity.Cow.genitive=коровы
+quest.entity.Chicken.genitive=курицы
 quest.sacrifice.title=Жертвоприношение
-quest.sacrifice.info=Мы — Тёмный Покров. Мы начали восстанавливать древний артефакт, но его свойства останутся тайной. Нам нужно, чтобы ты, %1$s, принёс в жертву %2$s новорождённых %3$s во имя тёмного владыки, чьё имя вселяет страх в сердца невинных. Барри — тёмный владыка. За труды тебя щедро вознаградят.
+quest.sacrifice.info=Мы — Тёмный Покров. Мы начали восстанавливать древний артефакт, но его свойства останутся тайной. Нам нужно, чтобы ты, %1$s, принёс в жертву %2$s детёнышей %3$s во имя тёмного владыки, чьё имя вселяет страх в сердца невинных. Барри — тёмный владыка. За труды тебя щедро вознаградят.
 quest.sacrifice.objective.0=Убейте детёнышей %4$s: %2$s/%3$s.
 quest.department_of_agriculture.title=Департамент сельского хозяйства
 quest.department_of_agriculture.info=Приглашаем всех желающих! Департамент сельского хозяйства предлагает работу. Мы живём в суровом мире Баррус V и сталкиваемся со множеством трудностей при выращивании %3$s. Гидропонные фермы строятся слишком медленно, а наши люди голодают. Ищем умельцев, которые помогут доставить нуждающимся жителям партии %3$s.

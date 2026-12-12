@@ -46,11 +46,14 @@ ext.modReleaseVersion = "1.15"
 group = "matteroverdrive"
 archivesBaseName = "MatterOverdrive"
 
-// FML gets its single displayed version from version.properties. Keep mcmod.info's display
-// version empty so Forge does not print the same release number twice in the mod list.
+// FML reads the internal mod version from version.properties and the Forge mod-list
+// display version from mcmod.info. Keep both in sync with the public release version.
 processResources {
 	inputs.property 'modReleaseVersion', project.ext.modReleaseVersion
 	filesMatching('version.properties') {
+		expand modReleaseVersion: project.ext.modReleaseVersion
+	}
+	filesMatching('mcmod.info') {
 		expand modReleaseVersion: project.ext.modReleaseVersion
 	}
 }
@@ -283,10 +286,10 @@ task verifyReleaseVariants {
 					throw new GradleException('Release metadata has the wrong author credits: ' + modMetadata.credits)
 				if (modMetadata.url != 'https://github.com/Max-Haswell/Matter-Overdrive/releases')
 					throw new GradleException('Release metadata has the wrong project URL: ' + modMetadata.url)
-				if (modMetadata.description != 'Описание: ***Мод, который живёт в материи и энергии.** P.S. Наша версия отличается тем, что в неё портированы все функции и блоки из самой последней версии мода, а также решены десятки ошибок.*')
+				if (modMetadata.description != 'Мод, который живёт в материи и энергии. P.S. Наша версия отличается тем, что в неё портированы все функции и блоки из самой последней версии мода, а также решены десятки ошибок.')
 					throw new GradleException('Release metadata has the wrong description: ' + modMetadata.description)
-				if (modMetadata.version != '')
-					throw new GradleException('Release metadata should leave its display version blank to avoid showing the mod version twice: ' + modMetadata.version)
+				if (modMetadata.version != project.ext.modReleaseVersion.toString())
+					throw new GradleException('Release metadata has the wrong display version: ' + modMetadata.version)
 
 				def versionProperties = new java.util.Properties()
 				def versionPropertiesBytes = readReleaseEntry(releaseZip, 'version.properties')

@@ -206,7 +206,7 @@ public class MatterOverdrive {
         pos = versionString.indexOf('.', pos + 1);
         double version = Double.parseDouble(versionString.substring(0, pos));
         if (version < 1.8) {
-            MOLog.warn("Matter Megadrive only supports Java 8 and above. Please update your Java version. You are currently using: " + version);
+            MOLog.warn(Reference.MOD_DISPLAY_NAME + " only supports Java 8 and above. Please update your Java version. You are currently using: " + version);
         }
     }
 }

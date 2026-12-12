@@ -85,7 +85,7 @@ item.matter_container_full.name=Full Matter Container
 item.tritanium_nugget.name=Tritanium Nugget
 item.tritanium_spine.name=Tritanium Spine
 item.data_pad.name=Data Pad
-item.data_pad.details=Holds information on all of Matter Megadrive
+item.data_pad.details=Holds information on all of Matter Overdrive Megadrive
 item.omni_tool.name=Omni Tool
 item.android_pill_yellow.name=Yellow Pill
 item.android_pill_yellow.details=Used to reset all unlocked Android Abilities
@@ -251,6 +251,8 @@ tile.tritanium_crate.white.name=White Tritanium Crate
 
 #///////////// Entities /////////////////
 entity.rogue_android.name=Melee Rogue Android
+entity.Cow.name=Cow
+entity.Chicken.name=Chicken
 entity.failed_pig.name=Failed Pig
 entity.failed_chicken.name=Failed Chicken
 entity.failed_cow.name=Failed Cow
@@ -322,12 +324,12 @@ dialog.mad_scientist.junkie.cocktail_quest.are_you_ok.question=Are you ok?
 ##########################################################################################################
 # Creative Panels
 
-itemGroup.tabMatterOverdrive=Matter Megadrive
-itemGroup.tabMatterOverdrive_modules=Matter Megadrive: Modules
-itemGroup.tabMatterOverdrive_upgrades=Matter Megadrive: Upgrades
-itemGroup.tabMatterOverdrive_food=Matter Megadrive: Food
-itemGroup.tabMatterOverdrive_ships=Matter Megadrive: Ships
-itemGroup.tabMatterOverdrive_buildings=Matter Megadrive: Buildings
+itemGroup.tabMatterOverdrive=Matter Overdrive Megadrive
+itemGroup.tabMatterOverdrive_modules=Matter Overdrive Megadrive: Modules
+itemGroup.tabMatterOverdrive_upgrades=Matter Overdrive Megadrive: Upgrades
+itemGroup.tabMatterOverdrive_food=Matter Overdrive Megadrive: Food
+itemGroup.tabMatterOverdrive_ships=Matter Overdrive Megadrive: Ships
+itemGroup.tabMatterOverdrive_buildings=Matter Overdrive Megadrive: Buildings
 
 ##########################################################################################################
 # Upgrade Types
@@ -690,6 +692,8 @@ quest.cocktail_of_ascension.objective.0=Kill %2$s/%3$s creepers with a shovel
 quest.cocktail_of_ascension.objective.1=Pickup %2$s/%3$s gunpowder
 quest.cocktail_of_ascension.objective.2=Pickup %2$s/%3$s red mushrooms from the Nether
 quest.cocktail_of_ascension.objective.3=Talk to the crazy scientist junkie
+quest.entity.Cow.genitive=Cow
+quest.entity.Chicken.genitive=Chicken
 quest.sacrifice.title=Sacrifice
 quest.sacrifice.info=We are the Dark Vail. We have begun restoring an ancient artifact, the effects of which will remain a secret. All we need from you %1$s is to sacrifice %2$s %3$s newborns in the name of the dark lord, whose name strikes fear in the hearts of the innocent. Barry the dark lord. You will be compensated handsomely for your efforts.
 quest.sacrifice.objective.0=Kill %2$s/%3$s Baby %4$s

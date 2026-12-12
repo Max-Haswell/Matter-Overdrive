@@ -11,6 +11,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 LANG_DIR = ROOT / "src/main/resources/assets/mo/lang"
 TOKEN_RE = re.compile(r"%\d+\$[sdif]|%[sdif]|\$[A-Za-z0-9_]+|/n|\\\\n|§[0-9a-fk-or]|<br>")
+REQUIRED_TRANSLATIONS = {
+    "entity.Cow.name": ("Cow", "Корова"),
+    "entity.Chicken.name": ("Chicken", "Курица"),
+    "quest.entity.Cow.genitive": ("Cow", "коровы"),
+    "quest.entity.Chicken.genitive": ("Chicken", "курицы"),
+    "tile.inscriber.name": ("Molecular Inscriber", "Молекулярный гравировщик"),
+    "gui.inscriber.name": ("Molecular Inscriber", "Молекулярный гравировщик"),
+}
 
 
 def read_language(path: Path) -> dict[str, str]:
@@ -53,6 +61,26 @@ def main() -> int:
             print("Russian translations are missing: " + ", ".join(missing), file=sys.stderr)
         if extra:
             print("Russian file has unknown keys: " + ", ".join(extra), file=sys.stderr)
+        return 1
+
+    required_mismatches = [
+        f"{key}: expected EN={expected_english!r}, RU={expected_russian!r}; "
+        f"found EN={english.get(key)!r}, RU={russian.get(key)!r}"
+        for key, (expected_english, expected_russian) in REQUIRED_TRANSLATIONS.items()
+        if english.get(key) != expected_english or russian.get(key) != expected_russian
+    ]
+    if required_mismatches:
+        print("Required translation mismatch:\n" + "\n".join(required_mismatches), file=sys.stderr)
+        return 1
+
+    legacy_name_matches = [
+        f"{language}:{key}={value}"
+        for language, entries in (("en_US", english), ("ru_RU", russian))
+        for key, value in entries.items()
+        if "Matter Megadrive" in value
+    ]
+    if legacy_name_matches:
+        print("Outdated displayed mod name found in localization:\n" + "\n".join(legacy_name_matches), file=sys.stderr)
         return 1
 
     mismatches: list[str] = []
