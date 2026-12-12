@@ -248,6 +248,13 @@ task verifyReleaseVariants {
 						throw new GradleException("Release is missing required texture: " + resourcePath)
 				}
 
+				def anomalyRendererPath = 'matteroverdrive/client/render/tileentity/TileEntityRendererGravitationalAnomaly.class'
+				def anomalyRendererText = new String(readReleaseEntry(releaseZip, anomalyRendererPath), 'ISO-8859-1')
+				if (!anomalyRendererText.contains('gravitational_anomaly_core.png'))
+					throw new GradleException('Release anomaly renderer is missing the animated core texture.')
+				if (anomalyRendererText.contains('gravitational_anomaly_glow.png'))
+					throw new GradleException('Release anomaly renderer still overlays the outdated glow texture.')
+
 				def weaponSightModelPath = 'assets/mo/models/item/weapon_module_holo_sights.obj'
 				def weaponSightModel = new String(readReleaseEntry(releaseZip, weaponSightModelPath), 'UTF-8')
 				weaponSightModel.readLines().eachWithIndex { line, lineIndex ->
