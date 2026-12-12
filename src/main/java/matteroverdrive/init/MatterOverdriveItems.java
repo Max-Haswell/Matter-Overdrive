@@ -20,6 +20,7 @@ import matteroverdrive.items.tools.TritaniumShovel;
 import matteroverdrive.items.weapon.*;
 import matteroverdrive.items.weapon.module.WeaponModuleBarrel;
 import matteroverdrive.items.weapon.module.WeaponModuleColor;
+import matteroverdrive.items.weapon.module.WeaponModuleHoloSights;
 import matteroverdrive.items.weapon.module.WeaponModuleSniperScope;
 import net.minecraft.item.*;
 import net.minecraft.util.WeightedRandomChestContent;
@@ -97,6 +98,8 @@ public class MatterOverdriveItems {
     public static MOBaseItem artifact;
     public static HoloSightsBase holoSightsBase;
     public static MOBaseItem trilithium_crystal;
+    public static WeaponModuleHoloSights weaponModuleHoloSights;
+    public static ItemRecordTransformation recordTransformation;
 
     public static Item.ToolMaterial toolMaterialTritanium;
     public static ItemArmor.ArmorMaterial armorMaterialTritanium;
@@ -177,6 +180,8 @@ public class MatterOverdriveItems {
         artifact = new MOBaseItem("artifact");
         holoSightsBase = new HoloSightsBase("holo_sights_base");
         trilithium_crystal = new MOBaseItem("trilithium_crystal");
+        weaponModuleHoloSights = new WeaponModuleHoloSights("weapon_module_holo_sights");
+        recordTransformation = new ItemRecordTransformation();
     }
 
     public static void register(FMLInitializationEvent event) {
@@ -246,6 +251,8 @@ public class MatterOverdriveItems {
         artifact.register();
         holoSightsBase.register();
         trilithium_crystal.register();
+        weaponModuleHoloSights.register();
+        GameRegistry.registerItem(recordTransformation, "record_transformation");
 
         GameRegistry.addSmelting(new ItemStack(tritanium_dust), new ItemStack(tritanium_ingot), 5);
         GameRegistry.addSmelting(new ItemStack(MatterOverdriveBlocks.tritaniumOre), new ItemStack(tritanium_ingot), 10);
