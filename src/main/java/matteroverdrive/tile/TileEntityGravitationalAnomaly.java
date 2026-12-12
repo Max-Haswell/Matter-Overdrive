@@ -74,7 +74,7 @@ public class TileEntityGravitationalAnomaly extends MOTileEntity
 		implements IScannable, IMOTickable, IGravitationalAnomaly
 {
 	public static boolean FALLING_BLOCKS = true;
-	public static boolean BLOCK_ENTETIES = true;
+	public static boolean BLOCK_ENTITIES = true;
 	public static boolean VANILLA_FLUIDS = true;
 	public static boolean FORGE_FLUIDS = true;
 	public static boolean BLOCK_DESTRUCTION = true;
@@ -631,7 +631,7 @@ public class TileEntityGravitationalAnomaly extends MOTileEntity
 			// TODO gamerforEA code end
 
 			int meta = this.worldObj.getBlockMetadata(x, y, z);
-			if (BLOCK_ENTETIES)
+			if (BLOCK_ENTITIES)
 			{
 				if (FALLING_BLOCKS)
 				{
