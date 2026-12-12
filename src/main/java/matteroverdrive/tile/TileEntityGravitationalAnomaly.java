@@ -88,6 +88,8 @@ public class TileEntityGravitationalAnomaly extends MOTileEntity
 	public static final double G2 = G * 2;
 	public static final double C = 2.99792458;
 	public static final double CC = C * C;
+	private static final double MAX_GRAVITATIONAL_SPEED = 2.0D;
+	private static final double MAX_GRAVITATIONAL_SPEED_SQUARED = MAX_GRAVITATIONAL_SPEED * MAX_GRAVITATIONAL_SPEED;
 
 	@SideOnly(Side.CLIENT)
 	private GravitationalAnomalySound sound;
@@ -166,6 +168,21 @@ public class TileEntityGravitationalAnomaly extends MOTileEntity
 		Minecraft.getMinecraft().effectRenderer.addEffect(particle);
 	}
 
+	private void addGravitationalVelocity(Entity entity, double velocityX, double velocityY, double velocityZ)
+	{
+		entity.addVelocity(velocityX, velocityY, velocityZ);
+
+		double speedSquared = entity.motionX * entity.motionX + entity.motionY * entity.motionY + entity.motionZ * entity.motionZ;
+		if (speedSquared > MAX_GRAVITATIONAL_SPEED_SQUARED)
+		{
+			double scale = MAX_GRAVITATIONAL_SPEED / Math.sqrt(speedSquared);
+			entity.motionX *= scale;
+			entity.motionY *= scale;
+			entity.motionZ *= scale;
+			entity.velocityChanged = true;
+		}
+	}
+
 	@SideOnly(Side.CLIENT)
 	public void manageClientEntityGravitation(World world)
 	{
@@ -195,8 +212,7 @@ public class TileEntityGravitationalAnomaly extends MOTileEntity
 			this.dir.yCoord = this.blockPos.yCoord - this.entityPos.yCoord;
 			this.dir.zCoord = this.blockPos.zCoord - this.entityPos.zCoord;
 			this.normalize(this.dir);
-			Minecraft.getMinecraft().thePlayer.addVelocity(this.dir.xCoord * acceleration, this.dir.yCoord * acceleration, this.dir.zCoord * acceleration);
-			Minecraft.getMinecraft().thePlayer.velocityChanged = true;
+			this.addGravitationalVelocity(Minecraft.getMinecraft().thePlayer, this.dir.xCoord * acceleration, this.dir.yCoord * acceleration, this.dir.zCoord * acceleration);
 		}
 	}
 
@@ -251,7 +267,7 @@ public class TileEntityGravitationalAnomaly extends MOTileEntity
 						continue;
 				}
 
-				entity.addVelocity(this.dir.xCoord, this.dir.yCoord, this.dir.zCoord);
+				this.addGravitationalVelocity(entity, this.dir.xCoord, this.dir.yCoord, this.dir.zCoord);
 			}
 		}
 	}
