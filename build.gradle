@@ -240,6 +240,15 @@ task verifyReleaseVariants {
 					if (releaseZip.getEntry(resourcePath) == null)
 						throw new GradleException("Release is missing required texture: " + resourcePath)
 				}
+
+				def weaponSightModelPath = 'assets/mo/models/item/weapon_module_holo_sights.obj'
+				def weaponSightModel = new String(readReleaseEntry(releaseZip, weaponSightModelPath), 'UTF-8')
+				weaponSightModel.readLines().eachWithIndex { line, lineIndex ->
+					def faceParts = line.trim().split(/\s+/)
+					if (faceParts[0] == 'f' && faceParts.length != 5)
+						throw new GradleException("OBJ face must be a quad: ${weaponSightModelPath}:${lineIndex + 1}")
+				}
+
 				localizedResourcePaths.each { resourcePath ->
 					def localizedEntry = releaseZip.getEntry(resourcePath)
 					if (localizedEntry == null)
