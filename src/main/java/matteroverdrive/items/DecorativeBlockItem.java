@@ -12,7 +12,8 @@ public class DecorativeBlockItem extends ItemBlock {
     public DecorativeBlockItem(Block block) {
         super(block);
         if (block instanceof BlockDecorative) {
-            setHasSubtypes(((BlockDecorative) block).canBeRotated());
+            BlockDecorative decorative = (BlockDecorative) block;
+            setHasSubtypes(decorative.canBeRotated() || decorative.isColored());
         }
     }
 

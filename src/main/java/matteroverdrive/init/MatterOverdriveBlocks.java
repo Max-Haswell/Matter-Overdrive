@@ -10,6 +10,7 @@ import matteroverdrive.blocks.includes.MOBlock;
 import matteroverdrive.blocks.ores.DilithiumOre;
 import matteroverdrive.blocks.ores.TritaniumOre;
 import net.minecraft.block.material.Material;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.IRecipe;
 import net.minecraftforge.fluids.BlockFluidFinite;
 import net.minecraftforge.oredict.OreDictionary;
@@ -69,6 +70,8 @@ public class MatterOverdriveBlocks {
     public static BlockDecorative decorative_beams;
     public static BlockDecorative decorative_floor_tiles;
     public static BlockDecorative decorative_floor_tiles_green;
+    public static BlockDecorative decorative_floor_tiles_colored;
+    public static BlockDecorative decorative_floor_tile_colored;
     public static BlockDecorative decorative_floor_noise;
     public static BlockDecorative decorative_tritanium_plate_stripe;
     public static BlockDecorative decorative_floot_tile_white;
@@ -140,6 +143,8 @@ public class MatterOverdriveBlocks {
         decorative_beams = new BlockDecorative(Material.iron, "decorative.beams", "beams", 8, 1, 8, 0x1e2220).setRotated(true);
         decorative_floor_tiles = new BlockDecorative(Material.clay, "decorative.floor_tiles", "floor_tiles", 4, 0, 4, 0x958d7c);
         decorative_floor_tiles_green = new BlockDecorative(Material.clay, "decorative.floor_tiles_green", "floor_tiles_green", 4, 0, 4, 0x53593f);
+        decorative_floor_tiles_colored = new BlockDecorative(Material.clay, "decorative.floor_tiles.colored", "floor_tiles_colored", 4, 0, 4, 0x958d7c).setColored(true);
+        decorative_floor_tile_colored = new BlockDecorative(Material.clay, "decorative.floor_tile.colored", "floor_tile_colored", 4, 0, 4, 0xa3a49c).setColored(true);
         decorative_floor_noise = new BlockDecorative(Material.clay, "decorative.floor_noise", "floor_noise", 4, 0, 4, 0x7f7e7b);
         decorative_tritanium_plate_stripe = new BlockDecorative(Material.iron, "decorative.tritanium_plate_stripe", 10, 1, 10, 0x576468, new String[]{"tritanium_plate", "tritanium_plate", "tritanium_plate_yellow_stripe", "tritanium_plate_yellow_stripe", "tritanium_plate_yellow_stripe", "tritanium_plate_yellow_stripe"});
         decorative_floot_tile_white = new BlockDecorative(Material.clay, "decorative.floor_tile_white", "floor_tile_white", 4, 0, 4, 0xa3a49c);
@@ -217,6 +222,8 @@ public class MatterOverdriveBlocks {
         decorative_beams.register();
         decorative_floor_tiles.register();
         decorative_floor_tiles_green.register();
+        decorative_floor_tiles_colored.register();
+        decorative_floor_tile_colored.register();
         decorative_floor_noise.register();
         decorative_tritanium_plate_stripe.register();
         decorative_floot_tile_white.register();
@@ -229,5 +236,9 @@ public class MatterOverdriveBlocks {
         OreDictionary.registerOre("oreTritanium", tritaniumOre);
         OreDictionary.registerOre("oreDilithium", dilithiumOre);
         OreDictionary.registerOre("blockTritanium", tritanium_block);
+        for (int color = 0; color < 16; color++) {
+            OreDictionary.registerOre("blockFloorTile", new ItemStack(decorative_floor_tile_colored, 1, color));
+            OreDictionary.registerOre("blockFloorTiles", new ItemStack(decorative_floor_tiles_colored, 1, color));
+        }
     }
 }
