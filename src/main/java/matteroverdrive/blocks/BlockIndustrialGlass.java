@@ -35,7 +35,7 @@ public class BlockIndustrialGlass extends BlockGlass {
 
     @Override
     @SideOnly(Side.CLIENT)
-    public void registerIcons(IIconRegister iconRegister) {
+    public void registerBlockIcons(IIconRegister iconRegister) {
         blockIcon = iconRegister.registerIcon(Reference.MOD_ID + ":glass");
     }
 }
