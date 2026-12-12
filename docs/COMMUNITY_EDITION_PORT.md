@@ -46,6 +46,7 @@
 - Портирован `Holo Sight` как четыре metadata-варианта с отдельными иконками/ретикулами, рецептами и CE-поведением `IWeaponScope` (зум `0.3`, точность `×0.8` без зума и `×0.6` при зуме). Для старого OBJ-renderer добавлен OBJ-модельный ресурс и её регистрация; прицел поддерживается базовыми правилами слотов для Phaser Rifle и Ion Sniper. Внутриигровое отображение/баланс пока не тестировались.
 - Добавлен `Record of Transformation` для jukebox API Forge 1.7.10; sound hook связывает пластинку с уже существующей `mo:transformation_music`, добавлены EN/RU-название и автор/титул трека. Игровое воспроизведение проверкой вручную не подтверждено.
 - Зарегистрирован простой `Quantum Fold Manipulator` из CE-кандидата с EN/RU-именами и указанной там fallback-текстурой `unknown_replacement`; в кандидате для предмета не найдено рецепта или кода поведения, поэтому они не выдумывались.
+- Добавлен `Industrial Glass`: блок адаптирован через 1.7.10 `BlockGlass`, с CE-прочностью, уровнем добычи и светом; портирован рецепт на четыре блока и текстура CE. Прозрачность/освещение проверены только структурно, не в запущенной игре.
 
 ## Матрица покрытия и следующие этапы
 
@@ -53,7 +54,7 @@
 |---|---|---|
 | Android abilities | База содержала безусловные hunger/air handlers; overlay теперь содержит все восемь CE-биостатов и EN/RU-ресурсы | Перенесено; Zero Calories и Oxygen теперь управляются unlock, а не безусловным поведением андроида |
 | Предметы/экипировка | Artifact, Transport Flash Drive, Tritanium Shovel, Holo Sights Base, четыре варианта Holo Sight, Record of Transformation, Quantum Fold Manipulator и Trilithium Crystal добавлены; Axe, Pickaxe, Sword и Hoe уже есть в базе | Перенесено по доступному source candidate; рецепт/поведение Quantum Fold не найдено в кандидате, модель прицела и jukebox-запись требуют ручной проверки |
-| Блоки/машины | Pattern Storage получил overlay для ёмкости, transfer limit и энергорасхода | Частично: Dimensional Pylon, Spacetime Accelerator, Industrial Glass и новые Tritanium Crates не портированы; состояния/анимации Recycler, Decomposer и Analyzer требуют отдельной проверки |
+| Блоки/машины | Pattern Storage получил overlay для ёмкости, transfer limit и энергорасхода; добавлен Industrial Glass с рецептом | Частично: Dimensional Pylon, Spacetime Accelerator и новые Tritanium Crates не портированы; состояния/анимации Recycler, Decomposer и Analyzer требуют отдельной проверки |
 | Matter Network / GUI / compat | Transport Flash Drive и часть Pattern Storage поведения обновлены; базовый код уже содержит ComputerCraft- и OpenComputers-интеграции | Остаются Pattern Monitor sync, репликационные задачи/фильтры и аудит конкретных CE-исправлений OC; переносить поведение с учётом различий API |
 | Мир/сущности/прогресс | В текущей группе изменений новых сущностей, диалогов или квестов нет | Drone, dialogs/quests и CE-изменения Android Station, Rogue Android и Replicator ещё требуют аудита |
 | Ресурсы/локализация | Для портированных предметов/способностей добавлены текстуры и EN/RU ключи | Остальные CE-модели, текстуры и звуки не инвентаризированы по отдельности |

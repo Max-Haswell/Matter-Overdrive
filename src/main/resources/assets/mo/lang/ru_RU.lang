@@ -162,6 +162,7 @@ tile.heavy_matter_pipe.name=Усиленная труба для транспо�
 tile.heavy_matter_pipe.details=Транспортирует плазму материи.
 tile.holo_sign.name=Голографическая табличка
 tile.force_glass.name=Тритановое стекло
+tile.industrial_glass.name=Индустриальное стекло
 tile.bounding_box.name=Ограничительный блок
 tile.inscriber.name=Молекулярный гравировщик
 tile.fusion_reactor_io.name=Порт термоядерного реактора
