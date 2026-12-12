@@ -399,6 +399,9 @@ public class PlasmaBolt extends Entity implements IProjectile, IGravityEntity, I
 		this.motionX -= projection * normal.offsetX;
 		this.motionY -= projection * normal.offsetY;
 		this.motionZ -= projection * normal.offsetZ;
+		float horizontalMotion = MathHelper.sqrt_double(this.motionX * this.motionX + this.motionZ * this.motionZ);
+		this.prevRotationYaw = this.rotationYaw = (float) (Math.atan2(this.motionX, this.motionZ) * 180.0D / Math.PI);
+		this.prevRotationPitch = this.rotationPitch = (float) (Math.atan2(this.motionY, horizontalMotion) * 180.0D / Math.PI);
 		this.distanceTraveled += 2;
 		this.canHurtCaster = true;
 	}
