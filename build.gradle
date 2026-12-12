@@ -237,9 +237,8 @@ task verifyReleaseVariants {
 			def compatModText = new String(compatModBytes, 'ISO-8859-1')
 			if (!compatModText.contains('required-after:EventHelper'))
 				throw new GradleException('Server release does not declare EventHelper as a required dependency.')
-			if (!compatModText.contains('serverSideOnly')
-						|| !compatModText.contains('acceptableRemoteVersions') || !compatModText.contains('*'))
-				throw new GradleException('EventHelper compatibility mod must be server-only and accept client connections without the mod.')
+			if (!compatModText.contains('acceptableRemoteVersions') || !compatModText.contains('*'))
+				throw new GradleException('EventHelper compatibility mod must accept client connections without the mod.')
 
 			def entries = clientZip.entries()
 			while (entries.hasMoreElements()) {

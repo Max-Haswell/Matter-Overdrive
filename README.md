@@ -7,7 +7,7 @@
 Сборка создаёт оба файла в `build/releases/`. Вместо `<version>` подставляется публичная версия мода `ext.modReleaseVersion` из `build.gradle`:
 
 - `Matter.Overdrive.Megadrive-v<version>-client.jar` — клиентский вариант. Он не содержит EventHelper-адаптер и не имеет жёстких ссылок на классы EventHelper.
-- `Matter.Overdrive.Megadrive-v<version>-server.jar` — серверный вариант. В него включён server-only мод `mo_eventhelper_compat`, который требует EventHelper `1.7.10-1.13.8` и Matter Overdrive. Forge отклонит запуск сервера, если EventHelper не установлен. Совместимый клиентский JAR не содержит этот companion-мод и может подключаться без EventHelper: companion объявлен `serverSideOnly` и принимает соединение с клиентами без этого мода.
+- `Matter.Overdrive.Megadrive-v<version>-server.jar` — серверный вариант. В него включён server-only мод `mo_eventhelper_compat`, который требует EventHelper `1.7.10-1.13.8` и Matter Overdrive. Forge отклонит запуск сервера, если EventHelper не установлен. Совместимый клиентский JAR не содержит этот companion-мод и может подключаться без EventHelper: в FML указан wildcard допустимой удалённой версии, поэтому отсутствие companion-мода на клиенте не блокирует подключение.
 
 Оба JAR по-прежнему используют остальные зависимости Matter Overdrive; варианты отличаются только интеграцией EventHelper.
 
