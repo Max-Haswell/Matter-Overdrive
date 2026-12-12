@@ -7,7 +7,9 @@ import matteroverdrive.machines.MachineNBTCategory;
 import matteroverdrive.machines.UpgradeHandlerMinimum;
 import matteroverdrive.util.TimeTracker;
 import net.minecraft.block.Block;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.world.World;
 
 import java.util.EnumSet;
 
@@ -155,6 +157,21 @@ public class TileEntityMachineSpacetimeAccelerator extends MOTileEntityMachineMa
     @Override
     protected void onActiveChange() {
         // The base machine synchronizes the active indicator for the generic GUI.
+    }
+
+    @Override
+    public void onAdded(World world, int x, int y, int z) {
+        // The accelerator has no placement-dependent state.
+    }
+
+    @Override
+    public void onPlaced(World world, EntityLivingBase entityLiving) {
+        // The accelerator has no owner-specific placement behavior.
+    }
+
+    @Override
+    public void onDestroyed() {
+        // Matter and energy are persisted in the normal machine drop data.
     }
 
     @Override
