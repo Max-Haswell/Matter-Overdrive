@@ -1,0 +1,9 @@
+<entry stylesheet="mo:info/styles/guide.css">
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Снайперский прицел</title>
+        <preview size="6" style="text-align:center;margin-bottom:-8px"></preview>
+        <text class="matter-text text-block">Установите снайперский прицел в слот прицела оружия на оружейной станции. Он обеспечивает более сильное приближение, чем обычные прицелы.</text>
+        <text class="matter-text text-block">При прицеливании он значительно повышает точность и увеличивает эффективную дальность оружия на 50%.</text>
+        <details item="[item name=sniper_scope]"></details>
+    </page>
+</entry>

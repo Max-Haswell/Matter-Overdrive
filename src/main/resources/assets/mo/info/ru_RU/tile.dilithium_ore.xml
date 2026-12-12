@@ -1,0 +1,8 @@
+<entry stylesheet="mo:info/styles/guide.css">
+    <page class="padded-page">
+        <text class="matter-text text-block">$itemName — единственный источник [item name=dilithium_crystal].</text>
+        <depth min="0" max="32" style="margin-bottom:8px"></depth>
+        <text class="matter-text text-block">Дилитиевую руду можно найти ниже 32-го уровня по оси Y. Её можно добыть киркой, способной добывать железную руду, или [item name=omni_tool]. Список тритановых инструментов приведён в статье [guide name=tritanium_tools].</text>
+        <text class="matter-text text-block">Обычно выпадает 1 кристалл. При зачаровании «Удача III» может выпасть до 3 кристаллов.</text>
+    </page>
+</entry>

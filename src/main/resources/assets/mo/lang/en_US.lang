@@ -726,3 +726,16 @@ quest.gmo.title=G.M.O.
 quest.gmo.info=Replicating vegetables? That's just absurd!/n/They taste awful; all that replicated food feels like eating plastic./n/No, we need something different. I just got my new biolistic particle delivery system, and I can't wait to test it. I see all these pathetic villagers planting crops, crawling in the dirt like animals. I need to get my hands on some crop gene sequences. The problem is these brainless villagers won't let me anywhere near their crops. Can you use my Data Pad and scan some for me? I'm sure I can give you something in return. I had some old android parts lying around.
 quest.gmo.objective.0=Scan $scanAmount/$maxScanAmount $block with the Scientist's Data Pad.
 quest.gmo.objective.1=Now scan $scanAmount/$maxScanAmount $block.
+
+# GUI labels: android spawner, contracts, and data pad
+gui.android_spawner.kill_all=Kill All
+gui.android_spawner.time_to_next_spawn=Spawn in: %s
+gui.time.unit.hours=%s hr
+gui.time.unit.minutes=%s min
+gui.time.unit.seconds=%s sec
+gui.quest.rewards=Rewards:
+gui.quest.rewards.xp=+%s XP
+gui.quest.rewards.summary=Rewards: +%s XP
+gui.data_pad.no_info=No information...
+gui.tooltip.page.info_database=Information database
+gui.tooltip.page.active_quests=Active quests

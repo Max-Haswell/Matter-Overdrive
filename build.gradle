@@ -46,12 +46,10 @@ ext.modReleaseVersion = "1.13"
 group = "matteroverdrive"
 archivesBaseName = "MatterOverdrive"
 
-// Keep the mod-list metadata and FML version.properties aligned with the published JAR version.
+// FML gets its single displayed version from version.properties. Keep mcmod.info's display
+// version empty so Forge does not print the same release number twice in the mod list.
 processResources {
 	inputs.property 'modReleaseVersion', project.ext.modReleaseVersion
-	filesMatching('mcmod.info') {
-		expand modReleaseVersion: project.ext.modReleaseVersion
-	}
 	filesMatching('version.properties') {
 		expand modReleaseVersion: project.ext.modReleaseVersion
 	}
@@ -206,7 +204,13 @@ task verifyReleaseVariants {
 		def clientZip = new java.util.zip.ZipFile(tasks.getByName('jar').archivePath)
 		def serverZip = new java.util.zip.ZipFile(tasks.getByName('serverReleaseJar').archivePath)
 		try {
-			def localizedResourcePaths = ['assets/mo/lang/en_US.lang', 'assets/mo/lang/ru_RU.lang']
+			def localizedResourcePaths = [
+				'assets/mo/lang/en_US.lang',
+				'assets/mo/lang/ru_RU.lang',
+				'assets/mo/info/en_US/item.sniper_scope.xml',
+				'assets/mo/info/ru_RU/item.sniper_scope.xml',
+				'assets/mo/info/ru_RU/tile.dilithium_ore.xml'
+			]
 			def readReleaseEntry = { releaseZip, resourcePath ->
 				def entry = releaseZip.getEntry(resourcePath)
 				if (entry == null)
@@ -273,12 +277,16 @@ task verifyReleaseVariants {
 					throw new GradleException('Release mcmod.info is missing the mo mod entry.')
 				if (modMetadata.name != 'Matter Overdrive Megadrive')
 					throw new GradleException('Release metadata has the wrong mod name: ' + modMetadata.name)
-				if (modMetadata.authorList != ['Max Haswell'])
+				if (modMetadata.authorList != ['Max_Haswell'])
 					throw new GradleException('Release metadata has the wrong author list: ' + modMetadata.authorList)
-				if (modMetadata.url != 'https://github.com/Max-Haswell/Matter-Overdrive/tree/arena%2F7047ccfe-matter-overdrive')
+				if (modMetadata.credits != 'simeonradivoev, Ionaru, jonab03, kotmatross28729')
+					throw new GradleException('Release metadata has the wrong author credits: ' + modMetadata.credits)
+				if (modMetadata.url != 'https://github.com/Max-Haswell/Matter-Overdrive/releases')
 					throw new GradleException('Release metadata has the wrong project URL: ' + modMetadata.url)
-				if (modMetadata.version != project.ext.modReleaseVersion.toString())
-					throw new GradleException('Release metadata version does not match modReleaseVersion.')
+				if (modMetadata.description != 'Описание: ***Мод, который живёт в материи и энергии.** P.S. Наша версия отличается тем, что в неё портированы все функции и блоки из самой последней версии мода, а также решены десятки ошибок.*')
+					throw new GradleException('Release metadata has the wrong description: ' + modMetadata.description)
+				if (modMetadata.version != '')
+					throw new GradleException('Release metadata should leave its display version blank to avoid showing the mod version twice: ' + modMetadata.version)
 
 				def versionProperties = new java.util.Properties()
 				def versionPropertiesBytes = readReleaseEntry(releaseZip, 'version.properties')

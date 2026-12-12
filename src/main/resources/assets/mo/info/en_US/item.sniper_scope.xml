@@ -1,0 +1,9 @@
+<entry stylesheet="mo:info/styles/guide.css">
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Sniper Scope</title>
+        <preview size="6" style="text-align:center;margin-bottom:-8px"></preview>
+        <text class="matter-text text-block">Install the Sniper Scope in a weapon's sights slot at the Weapon Station. It provides stronger zoom than standard sights.</text>
+        <text class="matter-text text-block">While zoomed, it greatly improves aiming accuracy and increases the weapon's effective range by 50%.</text>
+        <details item="[item name=sniper_scope]"></details>
+    </page>
+</entry>

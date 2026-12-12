@@ -15,9 +15,9 @@ public class Reference {
     // Keep the legacy config-file name stable while publishing the corrected user-facing identity.
     public static final String MOD_NAME = "Matter Megadrive";
     public static final String MOD_DISPLAY_NAME = "Matter Overdrive Megadrive";
-    public static final String MOD_URL = "https://github.com/Max-Haswell/Matter-Overdrive/tree/arena%2F7047ccfe-matter-overdrive";
+    public static final String MOD_URL = "https://github.com/Max-Haswell/Matter-Overdrive/releases";
     // Retained as a fallback for legacy callers; packaged builds use version.properties.
-    public static final String VERSION = "1.11";
+    public static final String VERSION = "1.13";
 
     public static String getVersion() {
         Properties properties = new Properties();
@@ -171,7 +171,7 @@ public class Reference {
 
     //region Unicodes
     public static final String UNICODE_LEGENDARY = "\u272a";
-    public static final String UNICODE_COMPLETED_OBJECTIVE = "\u25a0";
-    public static final String UNICODE_UNCOMPLETED_OBJECTIVE = "\u25a1";
+    public static final String UNICODE_COMPLETED_OBJECTIVE = "\u25cf";
+    public static final String UNICODE_UNCOMPLETED_OBJECTIVE = "\u25cb";
     //endregion
 }
