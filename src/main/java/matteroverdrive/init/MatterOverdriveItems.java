@@ -98,6 +98,7 @@ public class MatterOverdriveItems {
     public static MOBaseItem artifact;
     public static HoloSightsBase holoSightsBase;
     public static MOBaseItem trilithium_crystal;
+    public static MOBaseItem quantum_fold_manipulator;
     public static WeaponModuleHoloSights weaponModuleHoloSights;
     public static ItemRecordTransformation recordTransformation;
 
@@ -180,6 +181,8 @@ public class MatterOverdriveItems {
         artifact = new MOBaseItem("artifact");
         holoSightsBase = new HoloSightsBase("holo_sights_base");
         trilithium_crystal = new MOBaseItem("trilithium_crystal");
+        quantum_fold_manipulator = new MOBaseItem("quantum_fold_manipulator");
+        quantum_fold_manipulator.setTextureName(Reference.MOD_ID + ":unknown_replacement");
         weaponModuleHoloSights = new WeaponModuleHoloSights("weapon_module_holo_sights");
         recordTransformation = new ItemRecordTransformation();
     }
@@ -251,6 +254,7 @@ public class MatterOverdriveItems {
         artifact.register();
         holoSightsBase.register();
         trilithium_crystal.register();
+        quantum_fold_manipulator.register();
         weaponModuleHoloSights.register();
         GameRegistry.registerItem(recordTransformation, "record_transformation");
 

@@ -24,6 +24,7 @@ item.machine_casing.name=Корпус машины
 item.dilithium_crystal.name=Дилитиевый кристалл
 item.trilithium_crystal.name=Чистый трилитиевый кристалл
 item.holo_sights_base.name=Основа голографического прицела
+item.quantum_fold_manipulator.name=Квантовый складной манипулятор
 item.weapon_module_holo_sights.name=Голографический прицел
 item.weapon_module_holo_sights.normal.name=Голографический прицел
 item.weapon_module_holo_sights.wide.name=Широкий голографический прицел
