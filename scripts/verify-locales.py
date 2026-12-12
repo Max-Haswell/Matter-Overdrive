@@ -18,6 +18,22 @@ REQUIRED_TRANSLATIONS = {
     "quest.entity.Chicken.genitive": ("Chicken", "курицы"),
     "tile.inscriber.name": ("Molecular Inscriber", "Молекулярный гравировщик"),
     "gui.inscriber.name": ("Molecular Inscriber", "Молекулярный гравировщик"),
+    "tile.decorative.variant.rotated": ("Rotated", "Повернутая версия"),
+    "tooltip.weapon.power_use": ("Power Use", "Расход энергии"),
+    "tooltip.weapon.per_second": ("/s", "/с"),
+    "tooltip.weapon.damage": ("Damage", "Урон"),
+    "tooltip.weapon.dps": ("DPS", "Урон/с"),
+    "tooltip.weapon.speed": ("Speed", "Скорострельность"),
+    "tooltip.weapon.speed_unit": ("s/m", "выстр./мин"),
+    "tooltip.weapon.range": ("Range", "Дальность"),
+    "tooltip.weapon.range_unit": ("b", "бл."),
+    "tooltip.weapon.accuracy": ("Accuracy", "Точность"),
+    "tooltip.weapon.heat": ("Heat", "Нагрев"),
+    "gui.tooltip.starmap.current_mode": ("Current Mode", "Текущий режим"),
+    "gui.tooltip.starmap.distance": ("Distance", "Расстояние"),
+    "gui.tooltip.starmap.distance_unit": ("LY", "св. л."),
+    "gui.tooltip.starmap.enter": ("Enter", "Открыть"),
+    "gui.tooltip.starmap.travel_to": ("Travel To", "Отправиться"),
 }
 
 
