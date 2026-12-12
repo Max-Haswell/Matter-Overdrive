@@ -326,6 +326,7 @@ weaponstat.7.name=Скорострельность
 weaponstat.8.name=Лечение
 
 # Интерфейс
+tooltip.hold_shift_for_details=§r§7Удерживайте §o§eShift§r§7 для подробной информации.
 gui.tooltip.starmap.no_ship_space=Недостаточно места для размещения кораблей.
 gui.tooltip.starmap.no_building_space=Недостаточно места для построек.
 gui.tooltip.starmap.no_ship_factory=Нет верфи.

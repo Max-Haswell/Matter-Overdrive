@@ -356,6 +356,7 @@ weaponstat.8.name=Heal
 # GUI
 
 #//////////// tooltips ///////////////
+tooltip.hold_shift_for_details=§r§7Hold §o§eShift§r§7 for Details.
 gui.tooltip.starmap.no_ship_space=Not enough ship spaces
 gui.tooltip.starmap.no_building_space=Not enough building spaces
 gui.tooltip.starmap.no_ship_factory=No ship factory
