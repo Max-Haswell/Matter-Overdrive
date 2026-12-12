@@ -179,6 +179,13 @@ public class EntityRogueAndroidMob extends EntityMob implements IEntityAdditiona
                 && rand.nextFloat() < EntityRogueAndroid.SPAWN_CHANCE;
     }
 
+    @Override
+    protected void dropEquipment(boolean recentlyHit, int lootingLevel) {
+        if (EntityRogueAndroid.dropItems) {
+            super.dropEquipment(recentlyHit, lootingLevel);
+        }
+    }
+
     public boolean hasToManyAndroids() {
         Chunk chunk = worldObj.getChunkFromChunkCoords(chunkCoordX, chunkCoordZ);
         int androidCount = 0;

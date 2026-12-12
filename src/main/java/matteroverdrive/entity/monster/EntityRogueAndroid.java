@@ -65,11 +65,13 @@ public class EntityRogueAndroid implements IConfigSubscriber {
     @Override
     public void onConfigChanged(ConfigurationHandler config) {
         String category = ConfigurationHandler.CATEGORY_ENTITIES + ".rogue_android";
+        // Prefer the CE key when present, while retaining the existing 1.7.10 key
+        // for worlds that already have spawn_chance configured.
+        String spawnWeightKey = config.config.hasKey(category, "spawn_weight") ? "spawn_weight" : "spawn_chance";
+        int spawnWeight = config.config.getInt(spawnWeightKey, category, 25, 0, 100,
+                "The spawn weight of Rogue Androids in eligible biomes");
         for (BiomeGenBase.SpawnListEntry entry : spawnListEntries) {
-            // Keep the legacy 1.7.10 key for the biome spawn weight; CE's separate
-            // percentage chance is exposed below as spawn_chance_percent.
-            entry.itemWeight = config.config.getInt("spawn_chance", category, 25, 0, 100,
-                    "The spawn weight of Rogue Androids in eligible biomes");
+            entry.itemWeight = spawnWeight;
         }
 
         loadDimensionBlacklist(config);
