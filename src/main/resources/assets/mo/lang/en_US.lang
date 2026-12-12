@@ -122,6 +122,9 @@ item.weapon_module_barrel.damage.name=Dilithium Focusing Matrix
 item.weapon_module_barrel.fire.name=Incendiary Filter
 item.weapon_module_barrel.explosion.name=Burst Inductive Drum
 item.weapon_module_barrel.heal.name=Regenerative Converter
+item.weapon_module_ricochet.name=Ricochet Module
+item.weapon_module_ricochet.details=Shots bounce off solid blocks and can hit targets behind cover
+moduleslot.4.name=Applicable to Misc slot
 item.sniper_scope.name=Sniper Scope
 
 #///////////// Buildings ///////////

@@ -21,6 +21,7 @@ import matteroverdrive.items.weapon.*;
 import matteroverdrive.items.weapon.module.WeaponModuleBarrel;
 import matteroverdrive.items.weapon.module.WeaponModuleColor;
 import matteroverdrive.items.weapon.module.WeaponModuleHoloSights;
+import matteroverdrive.items.weapon.module.WeaponModuleRicochet;
 import matteroverdrive.items.weapon.module.WeaponModuleSniperScope;
 import net.minecraft.item.*;
 import net.minecraft.util.WeightedRandomChestContent;
@@ -100,6 +101,7 @@ public class MatterOverdriveItems {
     public static MOBaseItem trilithium_crystal;
     public static MOBaseItem quantum_fold_manipulator;
     public static WeaponModuleHoloSights weaponModuleHoloSights;
+    public static WeaponModuleRicochet weaponModuleRicochet;
     public static ItemRecordTransformation recordTransformation;
 
     public static Item.ToolMaterial toolMaterialTritanium;
@@ -184,6 +186,7 @@ public class MatterOverdriveItems {
         quantum_fold_manipulator = new MOBaseItem("quantum_fold_manipulator");
         quantum_fold_manipulator.setTextureName(Reference.MOD_ID + ":unknown_replacement");
         weaponModuleHoloSights = new WeaponModuleHoloSights("weapon_module_holo_sights");
+        weaponModuleRicochet = new WeaponModuleRicochet("weapon_module_ricochet");
         recordTransformation = new ItemRecordTransformation();
     }
 
@@ -256,6 +259,7 @@ public class MatterOverdriveItems {
         trilithium_crystal.register();
         quantum_fold_manipulator.register();
         weaponModuleHoloSights.register();
+        weaponModuleRicochet.register();
         GameRegistry.registerItem(recordTransformation, "record_transformation");
 
         GameRegistry.addSmelting(new ItemStack(tritanium_dust), new ItemStack(tritanium_ingot), 5);

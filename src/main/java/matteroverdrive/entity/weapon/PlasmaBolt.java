@@ -32,6 +32,7 @@ import matteroverdrive.client.data.Color;
 import matteroverdrive.client.sound.MOPositionedSound;
 import matteroverdrive.fx.PhaserBoltRecoil;
 import matteroverdrive.items.weapon.EnergyWeapon;
+import matteroverdrive.util.WeaponHelper;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockTNT;
 import net.minecraft.block.material.Material;
@@ -73,6 +74,8 @@ public class PlasmaBolt extends Entity implements IProjectile, IGravityEntity, I
 	private ItemStack weapon;
 	private float renderSize = 2;
 	private float knockback;
+	private boolean canRicochet;
+	private boolean canHurtCaster;
 
 	public final EventHelperBridge.FakePlayer fake = EventHelperBridge.wrap(this);
 
@@ -217,7 +220,7 @@ public class PlasmaBolt extends Entity implements IProjectile, IGravityEntity, I
 						if (!this.canAttackTeammate((EntityLivingBase) entity1, (EntityLivingBase) this.shootingEntity))
 							continue;
 					}
-					if (entity1 == this.shootingEntity || entity1 == this.shootingEntity.ridingEntity)
+					if (!this.canHurtCaster && (entity1 == this.shootingEntity || entity1 == this.shootingEntity.ridingEntity))
 						continue;
 				}
 
@@ -371,7 +374,14 @@ public class PlasmaBolt extends Entity implements IProjectile, IGravityEntity, I
 
 					MinecraftForge.EVENT_BUS.post(new MOEventPlasmaBlotHit(this.weapon, mop, this, this.worldObj.isRemote ? Side.CLIENT : Side.SERVER));
 				}
-				this.setDead();
+				if (this.canRicochet)
+				{
+					handleRicochet(mop);
+				}
+				else
+				{
+					this.setDead();
+				}
 			}
 		}
 
@@ -380,6 +390,17 @@ public class PlasmaBolt extends Entity implements IProjectile, IGravityEntity, I
 		this.posY = this.boundingBox.minY + (double) this.yOffset - (double) this.ySize;
 		this.posZ = (this.boundingBox.minZ + this.boundingBox.maxZ) / 2.0D;
 		this.func_145775_I();
+	}
+
+	private void handleRicochet(MovingObjectPosition hit)
+	{
+		ForgeDirection normal = ForgeDirection.getOrientation(hit.sideHit);
+		double projection = 2.0D * (this.motionX * normal.offsetX + this.motionY * normal.offsetY + this.motionZ * normal.offsetZ);
+		this.motionX -= projection * normal.offsetX;
+		this.motionY -= projection * normal.offsetY;
+		this.motionZ -= projection * normal.offsetZ;
+		this.distanceTraveled += 2;
+		this.canHurtCaster = true;
 	}
 
 	@SideOnly(Side.CLIENT)
@@ -469,6 +490,8 @@ public class PlasmaBolt extends Entity implements IProjectile, IGravityEntity, I
 		tagCompound.setInteger("distanceTraveled", this.distanceTraveled);
 		tagCompound.setInteger("life", this.life);
 		tagCompound.setInteger("color", this.color);
+		tagCompound.setBoolean("CanRicochet", this.canRicochet);
+		tagCompound.setBoolean("CanHurtCaster", this.canHurtCaster);
 
 		// TODO gamerforEA code start
 		this.fake.writeToNBT(tagCompound);
@@ -501,6 +524,8 @@ public class PlasmaBolt extends Entity implements IProjectile, IGravityEntity, I
 		{
 			this.color = tagCompound.getInteger("color");
 		}
+		this.canRicochet = tagCompound.getBoolean("CanRicochet");
+		this.canHurtCaster = tagCompound.getBoolean("CanHurtCaster");
 
 		// TODO gamerforEA code start
 		this.fake.readFromNBT(tagCompound);
@@ -555,6 +580,7 @@ public class PlasmaBolt extends Entity implements IProjectile, IGravityEntity, I
 	public void setWeapon(ItemStack weapon)
 	{
 		this.weapon = weapon;
+		this.canRicochet = weapon != null && WeaponHelper.hasStat(Reference.WS_RICOCHET, weapon);
 	}
 
 	public int getColor()
@@ -592,6 +618,7 @@ public class PlasmaBolt extends Entity implements IProjectile, IGravityEntity, I
 		buffer.writeInt(this.color);
 		buffer.writeFloat(this.fireDamageMultiply);
 		buffer.writeInt(this.life);
+		buffer.writeBoolean(this.canRicochet);
 	}
 
 	@Override
@@ -601,6 +628,7 @@ public class PlasmaBolt extends Entity implements IProjectile, IGravityEntity, I
 		this.color = additionalData.readInt();
 		this.fireDamageMultiply = additionalData.readFloat();
 		this.life = additionalData.readInt();
+		this.canRicochet = additionalData.readBoolean();
 	}
 
 	public float getLife()

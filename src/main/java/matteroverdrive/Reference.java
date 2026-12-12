@@ -117,6 +117,7 @@ public class Reference {
     public static final int WS_MAX_HEAT = 9;
     public static final int WS_ACCURACY = 10;
     public static final int WS_SHOOT_COOLDOWN = 11;
+    public static final int WS_RICOCHET = 12;
     //endregion
 
     //region Request Packet Type
