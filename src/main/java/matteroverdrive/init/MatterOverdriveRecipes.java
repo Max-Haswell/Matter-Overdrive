@@ -50,6 +50,7 @@ public class MatterOverdriveRecipes {
         addRecipe(new ShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.holoSign), "GGG", "g0g", " T ", 'G', "blockGlass", 'g', Items.glowstone_dust, '0', new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 0), 'T', MatterOverdriveItems.tritanium_plate));
         addShapedRecipe(new ItemStack(MatterOverdriveBlocks.forceGlass, 4), " G ", "GTG", " G ", 'G', Blocks.glass, 'T', MatterOverdriveItems.tritanium_plate);
         addRecipe(new ShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.industrialGlass, 4), " T ", "TMT", " T ", 'T', "blockGlass", 'M', MatterOverdriveItems.tritanium_plate));
+        addRecipe(new ShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.spacetimeAccelerator), "THT", "DDD", "THT", 'T', MatterOverdriveItems.tritanium_plate, 'H', MatterOverdriveItems.h_compensator, 'D', "gemDilithium"));
         BlockTritaniumCrate.registerRecipes(MatterOverdriveBlocks.tritaniumCrate);
         addShapedRecipe(new ItemStack(MatterOverdriveBlocks.inscriber), "IDI", "TPT", "RMR", 'M', MatterOverdriveItems.machine_casing, 'D', MatterOverdriveItems.dilithium_crystal, 'T', MatterOverdriveItems.tritanium_plate, 'P', Blocks.piston, 'R', Items.redstone, 'I', Items.iron_ingot);
         addShapedRecipe(new ItemStack(MatterOverdriveBlocks.fusionReactorIO), "TGT", "C C", "TGT", 'G', Items.gold_ingot, 'T', MatterOverdriveItems.tritanium_plate, 'C', new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 0));

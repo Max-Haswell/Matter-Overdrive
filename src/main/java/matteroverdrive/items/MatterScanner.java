@@ -393,7 +393,7 @@ public class MatterScanner extends MOBaseItem implements IBlockScanner {
                 //DisplayInfo(player, scanInfo, EnumChatFormatting.GREEN);
                 return true;
             } else if (world.getTileEntity(x, y, z) instanceof IScannable) {
-                ((IScannable) world.getBlock(x, y, z)).onScan(world, x, y, z, player, scanner);
+                ((IScannable) world.getTileEntity(x, y, z)).onScan(world, x, y, z, player, scanner);
                 return true;
             }
         }

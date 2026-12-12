@@ -359,12 +359,12 @@ public abstract class EnergyWeapon extends MOItemEnergyContainer implements IWea
         ItemStack energy_module = WeaponHelper.getModuleAtSlot(Reference.MODULE_BATTERY, weapon);
         if (energy_module != null && MOEnergyHelper.isEnergyContainerItem(energy_module)) {
             IEnergyContainerItem e = ((IEnergyContainerItem) energy_module.getItem());
-            int energy = e.extractEnergy(energy_module, maxReceive, simulate);
+            int energy = e.extractEnergy(energy_module, maxExtract, simulate);
             if (!simulate)
                 WeaponHelper.setModuleAtSlot(Reference.MODULE_BATTERY, weapon, energy_module);
             return energy;
         } else {
-            return super.extractEnergy(weapon, maxReceive, simulate);
+            return super.extractEnergy(weapon, maxExtract, simulate);
         }
     }
 
