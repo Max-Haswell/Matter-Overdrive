@@ -241,6 +241,7 @@ task verifyReleaseVariants {
 				'assets/mo/textures/blocks/construction_block.png',
 				'assets/mo/textures/blocks/pylon.png',
 				'assets/mo/textures/world/cargo_ship.png',
+				'assets/mo/textures/entities/drone_default.png',
 				'assets/mo/textures/blocks/fusion_reactor_io.png',
 				'assets/mo/textures/blocks/fusion_reactor_coil.png',
 				'assets/mo/textures/blocks/star_map.png',
@@ -271,6 +272,11 @@ task verifyReleaseVariants {
 				'matteroverdrive/data/quest/rewards/TradeRouteAgreementCopyReward.class',
 				'matteroverdrive/entity/EntityVillagerMadScientist.class'
 			]
+			def requiredDroneClassPaths = [
+				'matteroverdrive/entity/EntityDrone.class',
+				'matteroverdrive/client/model/ModelDrone.class',
+				'matteroverdrive/client/render/entity/EntityRendererDrone.class'
+			]
 			def requiredPylonModelPaths = [
 				'assets/mo/models/block/pylon.obj',
 				'assets/mo/models/block/pylon.mtl'
@@ -288,6 +294,18 @@ task verifyReleaseVariants {
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing the cargo-ship quest class: " + classPath)
 				}
+				requiredDroneClassPaths.each { classPath ->
+					if (releaseZip.getEntry(classPath) == null)
+						throw new GradleException("Release is missing a Drone entity/render class: " + classPath)
+				}
+				def droneRegistration = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/MatterOverdrive.class'), 'ISO-8859-1')
+				if (!droneRegistration.contains('EntityDrone') || !droneRegistration.contains('drone'))
+					throw new GradleException('Release does not register the Drone entity and its spawn egg.')
+				def droneRendererRegistration = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/proxy/ClientProxy.class'), 'ISO-8859-1')
+				if (!droneRendererRegistration.contains('EntityRendererDrone') || !droneRendererRegistration.contains('EntityDrone'))
+					throw new GradleException('Release does not register the Drone client renderer.')
 				def cargoQuestRegistry = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/init/MatterOverdriveQuests.class'), 'ISO-8859-1')
 				if (!cargoQuestRegistry.contains('trade_route') || !cargoQuestRegistry.contains('stem_bolts'))
@@ -296,21 +314,22 @@ task verifyReleaseVariants {
 						'matteroverdrive/entity/EntityVillagerMadScientist.class'), 'ISO-8859-1')
 				if (!madScientistDialogClass.contains('addTradeRouteOption'))
 					throw new GradleException('Release is missing the conditional Trade Route dialog option.')
-				def requiredCargoQuestLocaleKeys = [
+				def requiredQuestAndDroneLocaleKeys = [
 					'quest.trade_route.title', 'quest.trade_route.info', 'quest.trade_route.info.2',
 					'quest.trade_route.objective.0', 'quest.trade_route.objective.1', 'quest.trade_route.objective.2',
 					'quest.stem_bolts.title', 'quest.stem_bolts.info.0', 'quest.stem_bolts.objective.0',
 					'dialog.mad_scientist.trade_route_quest.0.question',
 					'dialog.mad_scientist.trade_route_quest.0.line',
 					'dialog.mad_scientist.trade_route_quest.1.question',
-					'dialog.mad_scientist.trade_route_quest.1.line'
+					'dialog.mad_scientist.trade_route_quest.1.line',
+					'entity.drone.name', 'entity.drone.claimed', 'entity.drone.following', 'entity.drone.parked'
 				]
 				['en_US', 'ru_RU'].each { locale ->
 					def localeText = new String(readReleaseEntry(releaseZip,
 							"assets/mo/lang/${locale}.lang"), 'UTF-8')
-					requiredCargoQuestLocaleKeys.each { key ->
+					requiredQuestAndDroneLocaleKeys.each { key ->
 						if (!localeText.readLines().any { line -> line.startsWith(key + '=') })
-							throw new GradleException("Release ${locale} localization is missing Cargo Ship quest key: " + key)
+							throw new GradleException("Release ${locale} localization is missing a required quest/Drone key: " + key)
 					}
 				}
 				requiredPylonClassPaths.each { classPath ->

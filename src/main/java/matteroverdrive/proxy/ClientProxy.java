@@ -9,12 +9,14 @@ import cpw.mods.fml.common.network.simpleimpl.MessageContext;
 import matteroverdrive.MatterOverdrive;
 import matteroverdrive.client.RenderHandler;
 import matteroverdrive.client.render.HoloIcons;
+import matteroverdrive.client.render.entity.EntityRendererDrone;
 import matteroverdrive.client.render.block.RendererBlockPylon;
 import matteroverdrive.client.render.tileentity.TileEntityRendererDimensionalPylon;
 import matteroverdrive.client.render.IInventoryRender;
 import matteroverdrive.client.resources.data.WeaponMetadataSection;
 import matteroverdrive.client.resources.data.WeaponMetadataSectionSerializer;
 import matteroverdrive.compat.MatterOverdriveCompat;
+import matteroverdrive.entity.EntityDrone;
 import matteroverdrive.gui.GuiAndroidHud;
 import matteroverdrive.gui.GuiQuestHud;
 import matteroverdrive.handler.KeyHandler;
@@ -97,6 +99,7 @@ public class ClientProxy extends CommonProxy {
                 new TileEntityRendererDimensionalPylon());
         renderHandler.registerItemRenderers();
         renderHandler.registerEntityRenderers();
+        RenderingRegistry.registerEntityRenderingHandler(EntityDrone.class, new EntityRendererDrone());
         renderHandler.registerBioticStatRenderers();
         /**
         renderHandler.registerBionicPartRenderers();

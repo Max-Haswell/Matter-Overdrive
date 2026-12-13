@@ -249,6 +249,10 @@ entity.mad_scientist.name=Безумный учёный
 entity.mad_scientist.junkie.name=Безумный учёный-наркоман
 entity.ranged_rogue_android.name=Дальнобойный андроид-разбойник
 entity.mutant_scientist.name=Учёный-мутант
+entity.drone.name=Дрон-компаньон
+entity.drone.claimed=Дрон привязан к вам. Щёлкните по нему ещё раз, чтобы припарковать или вызвать его.
+entity.drone.following=Дрон следует за вами.
+entity.drone.parked=Дрон припаркован.
 
 # Блоки и механизмы
 tile.decorative.stripes.name=Жёлтые полосы

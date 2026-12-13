@@ -65,6 +65,47 @@ public class TileEntityMachineDimensionalPylon extends MOTileEntityMachineMatter
             synchronizeWithController();
         }
         super.updateEntity();
+        if (worldObj != null && worldObj.isRemote && isControllerIdentity()) {
+            spawnPylonSparkTrace();
+        }
+    }
+
+    /** A lightweight 1.7.10 particle substitute for the CE-only additive lightning renderer. */
+    private void spawnPylonSparkTrace() {
+        if (!isActive() || (worldObj.getWorldTime() & 1L) != 0L) {
+            return;
+        }
+
+        float dimensionalValue = getDimensionalValue();
+        if (dimensionalValue <= 0.0F || worldObj.rand.nextInt(10) >= dimensionalValue) {
+            return;
+        }
+
+        float chargeFraction = Math.max(0.0F, Math.min(1.0F, getCharge() / (float) MAX_CHARGE));
+        float red = (191.0F + (230.0F - 191.0F) * chargeFraction) / 255.0F;
+        float green = (228.0F + (80.0F - 228.0F) * chargeFraction) / 255.0F;
+        float blue = (230.0F + (20.0F - 230.0F) * chargeFraction) / 255.0F;
+
+        double angle = worldObj.rand.nextDouble() * Math.PI * 2.0D;
+        double radius = 0.25D + worldObj.rand.nextDouble() * 0.45D;
+        double startX = xCoord + 0.5D;
+        double startZ = zCoord + 0.5D;
+        double endX = startX + Math.cos(angle) * radius;
+        double endZ = startZ + Math.sin(angle) * radius;
+        double startY = yCoord + 0.4D + worldObj.rand.nextDouble() * 0.35D;
+        double endY = yCoord + 1.7D + worldObj.rand.nextDouble() * 0.7D;
+
+        for (int segment = 0; segment <= 8; segment++) {
+            double fraction = segment / 8.0D;
+            double jitterX = segment == 0 || segment == 8 ? 0.0D : (worldObj.rand.nextDouble() - 0.5D) * 0.16D;
+            double jitterY = segment == 0 || segment == 8 ? 0.0D : (worldObj.rand.nextDouble() - 0.5D) * 0.16D;
+            double jitterZ = segment == 0 || segment == 8 ? 0.0D : (worldObj.rand.nextDouble() - 0.5D) * 0.16D;
+            worldObj.spawnParticle("reddust",
+                    startX + (endX - startX) * fraction + jitterX,
+                    startY + (endY - startY) * fraction + jitterY,
+                    startZ + (endZ - startZ) * fraction + jitterZ,
+                    red, green, blue);
+        }
     }
 
     @Override

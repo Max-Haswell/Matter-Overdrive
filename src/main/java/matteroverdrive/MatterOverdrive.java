@@ -11,6 +11,7 @@ import matteroverdrive.commands.*;
 import matteroverdrive.compat.MatterOverdriveCompat;
 import matteroverdrive.core.CFG;
 import matteroverdrive.dialog.DialogRegistry;
+import matteroverdrive.entity.EntityDrone;
 import matteroverdrive.entity.player.AndroidPlayer;
 import matteroverdrive.data.quest.logic.QuestLogicBecomeAndroidConversation;
 import matteroverdrive.handler.*;
@@ -164,6 +165,10 @@ public class MatterOverdrive {
         proxy.postInit(event);
         MatterOverdriveCompat.postInit(event);
         MatterOverdriveEntities.register(event);
+        // The legacy helper also registers the creative spawn egg. ID 179 follows
+        // the base mod's entity IDs 171-178 and can still be overridden in config.
+        MatterOverdriveEntities.addEntity(EntityDrone.class, "drone", 0x3e5154, 0xbaa1c4, 179);
+        configHandler.save();
         MatterOverdriveItems.addToDungeons();
         MatterOverdriveItems.addToMODungeons();
 
