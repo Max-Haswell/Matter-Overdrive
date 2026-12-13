@@ -443,11 +443,11 @@ task verifyReleaseVariants {
 						|| !holoSignRendererText.contains('BlockHoloSign')
 						|| !holoSignRendererText.contains('AutoLineSize'))
 					throw new GradleException('Release HoloSign renderer is missing CE formatting or joined-sign behavior.')
-				def anomalyRendererText = new String(readReleaseEntry(releaseZip,
+				def ceAnomalyRendererText = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/client/render/tileentity/TileEntityRendererGravitationalAnomaly.class'), 'ISO-8859-1')
-				if (!anomalyRendererText.contains('org/lwjgl/util/glu/Sphere')
-						|| !anomalyRendererText.contains('gravitational_anomaly_core.png')
-						|| !anomalyRendererText.contains('black.png'))
+				if (!ceAnomalyRendererText.contains('org/lwjgl/util/glu/Sphere')
+						|| !ceAnomalyRendererText.contains('gravitational_anomaly_core.png')
+						|| !ceAnomalyRendererText.contains('black.png'))
 					throw new GradleException('Release anomaly renderer is missing the CE event-horizon/accretion-disk visuals.')
 				def updateCheckerClass = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/client/UpdateChecker.class'), 'ISO-8859-1')
