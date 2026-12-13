@@ -238,6 +238,8 @@ task verifyReleaseVariants {
 				'assets/mo/textures/blocks/fusion_reactor_controller.png',
 				'assets/mo/textures/blocks/gravitational_stabilizer.png',
 				'assets/mo/textures/blocks/android_spawner.png',
+				'assets/mo/textures/blocks/construction_block.png',
+				'assets/mo/textures/blocks/pylon.png',
 				'assets/mo/textures/blocks/fusion_reactor_io.png',
 				'assets/mo/textures/blocks/fusion_reactor_coil.png',
 				'assets/mo/textures/blocks/star_map.png',
@@ -248,7 +250,54 @@ task verifyReleaseVariants {
 				'assets/mo/textures/blocks/molten_tritanium_Still.png', // GTNH-Web-Map requests this case-sensitive compatibility alias.
 				'assets/mo/textures/blocks/molten_tritanium_flowing.png'
 			]
+			def requiredPylonClassPaths = [
+				'matteroverdrive/blocks/BlockPylon.class',
+				'matteroverdrive/client/render/block/RendererBlockPylon.class',
+				'matteroverdrive/client/render/tileentity/TileEntityRendererDimensionalPylon.class',
+				'matteroverdrive/machines/dimensional_pylon/TileEntityMachineDimensionalPylon.class',
+				'matteroverdrive/machines/dimensional_pylon/ComponentPowerGeneration.class',
+				'matteroverdrive/gui/GuiDimensionalPylon.class',
+				'matteroverdrive/world/DimensionalRifts.class'
+			]
+			def requiredPylonModelPaths = [
+				'assets/mo/models/block/pylon.obj',
+				'assets/mo/models/block/pylon.mtl'
+			]
+			def requiredPylonSoundPaths = [
+				'assets/mo/sounds.json',
+				'assets/mo/sounds/blocks/pylon/pylon.ogg',
+				'assets/mo/sounds/blocks/pylon/electric_arc_0.ogg',
+				'assets/mo/sounds/blocks/pylon/electric_arc_1.ogg',
+				'assets/mo/sounds/blocks/pylon/electric_arc_2.ogg',
+				'assets/mo/sounds/blocks/pylon/electric_arc_3.ogg'
+			]
 			[clientZip, serverZip].each { releaseZip ->
+				requiredPylonClassPaths.each { classPath ->
+					if (releaseZip.getEntry(classPath) == null)
+						throw new GradleException("Release is missing Dimensional Pylon class: " + classPath)
+				}
+				requiredPylonModelPaths.each { resourcePath ->
+					if (releaseZip.getEntry(resourcePath) == null)
+						throw new GradleException("Release is missing Dimensional Pylon model resource: " + resourcePath)
+				}
+				requiredPylonSoundPaths.each { resourcePath ->
+					if (releaseZip.getEntry(resourcePath) == null)
+						throw new GradleException("Release is missing Dimensional Pylon sound resource: " + resourcePath)
+				}
+				def pylonSounds = new groovy.json.JsonSlurper().parseText(
+						new String(readReleaseEntry(releaseZip, 'assets/mo/sounds.json'), 'UTF-8'))
+				def pylonHum = pylonSounds['pylon']
+				if (pylonHum == null || !pylonHum.sounds.any { it.name == 'blocks/pylon/pylon' })
+					throw new GradleException('Dimensional Pylon ambience is missing from sounds.json.')
+				def pylonArc = pylonSounds['pylon_arc']
+				def expectedArcSounds = (0..3).collect { index -> "blocks/pylon/electric_arc_${index}" }
+				if (pylonArc == null || !expectedArcSounds.every { soundName ->
+					pylonArc.sounds.any { it.name == soundName }
+				})
+					throw new GradleException('Dimensional Pylon electric arc sounds are missing from sounds.json.')
+				def pylonMaterial = new String(readReleaseEntry(releaseZip, 'assets/mo/models/block/pylon.mtl'), 'UTF-8')
+				if (!pylonMaterial.contains('map_Kd mo:blocks/pylon'))
+					throw new GradleException('Dimensional Pylon model material does not reference its legacy texture path.')
 				requiredTexturePaths.each { resourcePath ->
 					if (releaseZip.getEntry(resourcePath) == null)
 						throw new GradleException("Release is missing required texture: " + resourcePath)

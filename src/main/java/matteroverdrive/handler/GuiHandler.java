@@ -6,6 +6,7 @@ import matteroverdrive.MatterOverdrive;
 import matteroverdrive.container.*;
 import matteroverdrive.gui.*;
 import matteroverdrive.machines.MOTileEntityMachine;
+import matteroverdrive.machines.dimensional_pylon.TileEntityMachineDimensionalPylon;
 import matteroverdrive.machines.analyzer.TileEntityMachineMatterAnalyzer;
 import matteroverdrive.machines.fusionReactorController.TileEntityMachineFusionReactorController;
 import matteroverdrive.machines.transporter.TileEntityMachineTransporter;

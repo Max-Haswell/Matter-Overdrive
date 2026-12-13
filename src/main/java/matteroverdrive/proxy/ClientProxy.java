@@ -1,5 +1,7 @@
 package matteroverdrive.proxy;
 
+import cpw.mods.fml.client.registry.ClientRegistry;
+import cpw.mods.fml.client.registry.RenderingRegistry;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
@@ -7,6 +9,8 @@ import cpw.mods.fml.common.network.simpleimpl.MessageContext;
 import matteroverdrive.MatterOverdrive;
 import matteroverdrive.client.RenderHandler;
 import matteroverdrive.client.render.HoloIcons;
+import matteroverdrive.client.render.block.RendererBlockPylon;
+import matteroverdrive.client.render.tileentity.TileEntityRendererDimensionalPylon;
 import matteroverdrive.client.render.IInventoryRender;
 import matteroverdrive.client.resources.data.WeaponMetadataSection;
 import matteroverdrive.client.resources.data.WeaponMetadataSectionSerializer;
@@ -18,9 +22,11 @@ import matteroverdrive.handler.MouseHandler;
 import matteroverdrive.handler.TooltipHandler;
 import matteroverdrive.handler.weapon.ClientWeaponHandler;
 import matteroverdrive.handler.weapon.CommonWeaponHandler;
+import matteroverdrive.init.MatterOverdriveBlocks;
 import matteroverdrive.init.MatterOverdriveGuides;
 import matteroverdrive.init.MatterOverdriveIcons;
 import matteroverdrive.init.MatterOverdriveItems;
+import matteroverdrive.machines.dimensional_pylon.TileEntityMachineDimensionalPylon;
 import matteroverdrive.starmap.GalaxyClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher;
@@ -83,7 +89,12 @@ public class ClientProxy extends CommonProxy {
         //endregion
         //region Register
         renderHandler.registerBlockRenderers();
+        RendererBlockPylon pylonBlockRenderer = new RendererBlockPylon();
+        RenderingRegistry.registerBlockHandler(pylonBlockRenderer);
+        MatterOverdriveBlocks.pylon.setRenderId(pylonBlockRenderer.getRenderId());
         renderHandler.registerTileEntitySpecialRenderers();
+        ClientRegistry.bindTileEntitySpecialRenderer(TileEntityMachineDimensionalPylon.class,
+                new TileEntityRendererDimensionalPylon());
         renderHandler.registerItemRenderers();
         renderHandler.registerEntityRenderers();
         renderHandler.registerBioticStatRenderers();

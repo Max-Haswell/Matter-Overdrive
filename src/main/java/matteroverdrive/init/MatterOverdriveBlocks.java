@@ -49,6 +49,7 @@ public class MatterOverdriveBlocks {
     public static ForceGlass forceGlass;
     public static BlockIndustrialGlass industrialGlass;
     public static BlockSpacetimeAccelerator spacetimeAccelerator;
+    public static BlockPylon pylon;
     public static BlockFluidMatterPlasma blockMatterPlasma;
     public static BlockFluidFinite blockMoltenTritanium;
     public static BlockBoundingBox boundingBox;
@@ -121,6 +122,7 @@ public class MatterOverdriveBlocks {
         forceGlass = new ForceGlass(Material.glass, "force_glass");
         industrialGlass = new BlockIndustrialGlass("industrial_glass");
         spacetimeAccelerator = new BlockSpacetimeAccelerator(Material.iron, "spacetime_accelerator");
+        pylon = new BlockPylon(Material.iron, "pylon");
         blockMatterPlasma = new BlockFluidMatterPlasma(MatterOverdriveFluids.matterPlasma, Material.water);
         blockMoltenTritanium = (BlockFluidFinite) new BlockFluidFinite(MatterOverdriveFluids.moltenTritanium, Material.lava).setBlockName("molten_tritanium").setBlockTextureName(Reference.MOD_ID + ":" + "molten_tritanium_still");
         blockMatterPlasma.setBlockName("matter_plasma");
@@ -201,6 +203,7 @@ public class MatterOverdriveBlocks {
         forceGlass.register();
         industrialGlass.register();
         spacetimeAccelerator.register();
+        pylon.register();
         GameRegistry.registerBlock(blockMatterPlasma, "matter_plasma");
         GameRegistry.registerBlock(blockMoltenTritanium, "molten_tritanium");
         boundingBox.register();
