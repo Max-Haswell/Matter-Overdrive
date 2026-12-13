@@ -89,7 +89,7 @@ public class BlockDecomposer extends MOMatterEnergyStorageBlock {
         TileEntityMachineDecomposer.MATTER_STORAGE = config.getMachineInt(getUnlocalizedName(), "storage.matter", 1024, String.format("How much matter can the %s hold", getLocalizedName()));
         TileEntityMachineDecomposer.ENERGY_STORAGE = config.getMachineInt(getUnlocalizedName(), "storage.energy", 512000, String.format("How much energy can the %s hold", getLocalizedName()));
         TileEntityMachineDecomposer.DECEOPOSE_SPEED_PER_MATTER = config.getMachineInt(getUnlocalizedName(), "speed.decompose", 80, "The speed in ticks, of decomposing. (per matter)");
-        TileEntityMachineDecomposer.DECOMPOSE_ENERGY_PER_MATTER = config.getMachineInt(getUnlocalizedName(), "cost.decompose", 8000, "Decomposing cost per matter");
+        TileEntityMachineDecomposer.DECOMPOSE_ENERGY_PER_MATTER = config.getMachineInt(getUnlocalizedName(), "cost.decompose", 6000, "Decomposing cost per matter");
 
     }
 
