@@ -24,8 +24,7 @@ public class EntityMeleeRogueAndroidMob extends EntityRogueAndroidMob {
         this.targetTasks.addTask(1, new EntityAIHurtByTarget(this, false));
         this.targetTasks.addTask(2, new EntityAINearestAttackableTarget(this, EntityLivingBase.class, 0, false, true, new AndroidTargetSelector(this)));
 
-        // Set attack damage based on android level.
-        this.getEntityAttribute(SharedMonsterAttributes.attackDamage).setBaseValue(4 + androidLevel);
+        updateAttackDamage();
     }
 
     @Override
@@ -41,9 +40,21 @@ public class EntityMeleeRogueAndroidMob extends EntityRogueAndroidMob {
         this.getEntityAttribute(SharedMonsterAttributes.followRange).setBaseValue(24);
     }
 
+    @Override
+    public void setAndroidLevel(int level) {
+        super.setAndroidLevel(level);
+        updateAttackDamage();
+    }
+
+    @Override
     public void setLegendary(boolean legendary) {
         super.setLegendary(legendary);
-        this.getEntityAttribute(SharedMonsterAttributes.attackDamage).setBaseValue(8);
+        updateAttackDamage();
+    }
+
+    private void updateAttackDamage() {
+        double damage = getIsLegendary() ? 8.0D : 4.0D + getAndroidLevel();
+        this.getEntityAttribute(SharedMonsterAttributes.attackDamage).setBaseValue(damage);
     }
 
     @Override

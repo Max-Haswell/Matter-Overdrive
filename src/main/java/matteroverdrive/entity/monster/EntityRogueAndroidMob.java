@@ -42,7 +42,7 @@ public class EntityRogueAndroidMob extends EntityMob implements IEntityAdditiona
     public EntityRogueAndroidMob(World world) {
         super(world);
         if (!world.isRemote) {
-            androidLevel = (int) (MathHelper.clamp_double(Math.abs(rand.nextGaussian() * (1 + world.difficultySetting.getDifficultyId() * 0.25)), 0, 3));
+            setAndroidLevel((int) (MathHelper.clamp_double(Math.abs(rand.nextGaussian() * (1 + world.difficultySetting.getDifficultyId() * 0.25)), 0, 3)));
             boolean isLegendary = rand.nextDouble() < EntityRogueAndroid.LEGENDARY_SPAWN_CHANCE * androidLevel;
             setLegendary(isLegendary);
             init();
@@ -53,7 +53,7 @@ public class EntityRogueAndroidMob extends EntityMob implements IEntityAdditiona
 
     public EntityRogueAndroidMob(World world, int level, boolean legendary) {
         super(world);
-        androidLevel = level;
+        setAndroidLevel(level);
         setLegendary(legendary);
         init();
     }
@@ -61,6 +61,7 @@ public class EntityRogueAndroidMob extends EntityMob implements IEntityAdditiona
     private void init() {
         if (EntityRogueAndroid.ANDROID_NAMES) {
             String name = getIsLegendary() ? EnumChatFormatting.GOLD + String.format("%s %s ", Reference.UNICODE_LEGENDARY, MOStringHelper.translateToLocal("rarity.legendary")) : "";
+            name += String.format("[%s] ", androidLevel);
             name += names[rand.nextInt(names.length)];
             setCustomNameTag(name);
         }
@@ -115,7 +116,7 @@ public class EntityRogueAndroidMob extends EntityMob implements IEntityAdditiona
     public void readEntityFromNBT(NBTTagCompound nbtTagCompound) {
         super.readEntityFromNBT(nbtTagCompound);
         setLegendary(nbtTagCompound.getBoolean("Legendary"));
-        androidLevel = nbtTagCompound.getByte("Level");
+        setAndroidLevel(nbtTagCompound.getByte("Level"));
         setVisorColor(nbtTagCompound.getInteger("VisorColor"));
         if (nbtTagCompound.hasKey("Team", Constants.NBT.TAG_STRING)) {
             ScorePlayerTeam team = worldObj.getScoreboard().getTeam(nbtTagCompound.getString("Team"));
@@ -302,6 +303,14 @@ public class EntityRogueAndroidMob extends EntityMob implements IEntityAdditiona
         return EntityRogueAndroid.dimensionBlacklist.contains(worldObj.provider.dimensionId);
     }
 
+    public int getAndroidLevel() {
+        return androidLevel;
+    }
+
+    public void setAndroidLevel(int level) {
+        androidLevel = level;
+    }
+
     public void setLegendary(boolean legendary) {
         this.legendary = legendary;
         if (legendary) {
@@ -386,7 +395,7 @@ public class EntityRogueAndroidMob extends EntityMob implements IEntityAdditiona
 
     @Override
     public void readSpawnData(ByteBuf additionalData) {
-        androidLevel = additionalData.readByte();
+        setAndroidLevel(additionalData.readByte());
         setLegendary(additionalData.readBoolean());
         setVisorColor(additionalData.readInt());
         if (additionalData.readBoolean()) {
