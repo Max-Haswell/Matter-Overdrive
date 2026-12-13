@@ -57,7 +57,7 @@ public class ConfigurationHandler {
     public static final String KEY_MATTER_CALCULATION_DEBUG = "matter calculation";
 
     public ConfigurationHandler(File file) {
-        config = new Configuration(file, Reference.VERSION);
+        config = new Configuration(file, Reference.getVersion());
         subscribers = new HashSet<IConfigSubscriber>();
     }
 

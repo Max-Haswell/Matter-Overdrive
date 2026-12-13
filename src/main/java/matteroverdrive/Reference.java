@@ -17,10 +17,28 @@ public class Reference {
     public static final String MOD_DISPLAY_NAME = "Matter Overdrive Megadrive";
     public static final String MOD_URL = "https://github.com/Max-Haswell/Matter-Overdrive-Megadrive/releases";
     public static final String UPDATE_CHECK_URL = MOD_URL + "/latest";
-    // Retained as a fallback for legacy callers; packaged builds use version.properties.
+    // Retained only as a last-resort fallback for legacy callers; use getVersion() at runtime.
     public static final String VERSION = "1.13";
 
     public static String getVersion() {
+        // mcmod.info is the version Forge actually displays to users. Prefer its loaded
+        // ModContainer so the update notice stays correct even if a classloader cannot find
+        // the root-level version.properties resource.
+        try {
+            cpw.mods.fml.common.ModContainer modContainer = Loader.instance().getIndexedModList().get(MOD_ID);
+            if (modContainer != null) {
+                String version = modContainer.getDisplayVersion();
+                if (version == null || version.trim().isEmpty()) {
+                    version = modContainer.getVersion();
+                }
+                if (version != null && !version.trim().isEmpty()) {
+                    return version.trim();
+                }
+            }
+        } catch (RuntimeException ignored) {
+            // During very early startup the Loader may not have indexed mods yet.
+        }
+
         Properties properties = new Properties();
         try (InputStream stream = Reference.class.getResourceAsStream("/version.properties")) {
             if (stream != null) {
