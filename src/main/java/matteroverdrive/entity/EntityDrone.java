@@ -111,8 +111,8 @@ public class EntityDrone extends EntityFlying {
     }
 
     @Override
-    public void fall(float distance, float damageMultiplier) {
-        // The drone is a flying entity and never takes fall damage.
+    public void fall(float distance) {
+        // The legacy flying entity never takes fall damage.
     }
 
     @Override
