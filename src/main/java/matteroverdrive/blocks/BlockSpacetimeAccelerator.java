@@ -83,28 +83,156 @@ public class BlockSpacetimeAccelerator extends MOBlockMachine {
     public IIcon getIcon(int side, int metadata) {
         if (renderPart == PART_BOTTOM) {
             if (side == 0) {
-                return bottomFaceIcon;
+                return mapIconToFace(bottomFaceIcon, side);
             }
-            return side == 4 || side == 5 ? bottomSideEastWestIcon : bottomSideNorthSouthIcon;
+            IIcon icon = side == 4 || side == 5 ? bottomSideEastWestIcon : bottomSideNorthSouthIcon;
+            return mapIconToFace(icon, side);
         }
         if (renderPart == PART_MIDDLE) {
             if (side == 0) {
-                return middleBottomIcon;
+                return mapIconToFace(middleBottomIcon, side);
             }
             if (side == 1) {
-                return middleTopIcon;
+                return mapIconToFace(middleTopIcon, side);
             }
-            return middleSideIcon;
+            return mapIconToFace(middleSideIcon, side);
         }
         if (renderPart == PART_TOP) {
             if (side == 1) {
-                return topFaceIcon;
+                return mapIconToFace(topFaceIcon, side);
             }
-            return side == 4 || side == 5 ? topSideEastWestIcon : topSideNorthSouthIcon;
+            IIcon icon = side == 4 || side == 5 ? topSideEastWestIcon : topSideNorthSouthIcon;
+            return mapIconToFace(icon, side);
         }
 
         // Safe fallback for vanilla callers that do not use the custom renderer.
         return side == 0 || side == 1 ? topBottomIcon : sideIcon;
+    }
+
+    /**
+     * RenderBlocks normally crops an icon's UVs to the block-space bounds. These
+     * sprites are already cropped from the CE texture sheets, so remap each face's
+     * bounds to the full sprite to avoid sampling only its center pixels.
+     */
+    @SideOnly(Side.CLIENT)
+    private IIcon mapIconToFace(IIcon icon, int side) {
+        if (icon == null) {
+            return null;
+        }
+
+        float minX;
+        float maxX;
+        float minY;
+        float maxY;
+        float minZ;
+        float maxZ;
+        if (renderPart == PART_BOTTOM) {
+            minX = 4.0F / 16.0F;
+            maxX = 12.0F / 16.0F;
+            minY = 0.0F;
+            maxY = 8.0F / 16.0F;
+            minZ = 4.0F / 16.0F;
+            maxZ = 12.0F / 16.0F;
+        } else if (renderPart == PART_MIDDLE) {
+            minX = 3.0F / 16.0F;
+            maxX = 13.0F / 16.0F;
+            minY = 8.0F / 16.0F;
+            maxY = 13.0F / 16.0F;
+            minZ = 3.0F / 16.0F;
+            maxZ = 13.0F / 16.0F;
+        } else {
+            minX = 4.0F / 16.0F;
+            maxX = 12.0F / 16.0F;
+            minY = 13.0F / 16.0F;
+            maxY = 1.0F;
+            minZ = 4.0F / 16.0F;
+            maxZ = 12.0F / 16.0F;
+        }
+
+        float minU;
+        float maxU;
+        float minV;
+        float maxV;
+        if (side == 0 || side == 1) {
+            minU = minX;
+            maxU = maxX;
+            minV = minZ;
+            maxV = maxZ;
+        } else if (side == 2 || side == 3) {
+            minU = minX;
+            maxU = maxX;
+            minV = minY;
+            maxV = maxY;
+        } else {
+            minU = minZ;
+            maxU = maxZ;
+            minV = minY;
+            maxV = maxY;
+        }
+
+        return new FaceMappedIcon(icon, minU, maxU, minV, maxV);
+    }
+
+    @SideOnly(Side.CLIENT)
+    private static final class FaceMappedIcon implements IIcon {
+        private final IIcon icon;
+        private final float minU;
+        private final float maxU;
+        private final float minV;
+        private final float maxV;
+
+        private FaceMappedIcon(IIcon icon, float minU, float maxU, float minV, float maxV) {
+            this.icon = icon;
+            this.minU = minU;
+            this.maxU = maxU;
+            this.minV = minV;
+            this.maxV = maxV;
+        }
+
+        @Override
+        public int getIconWidth() {
+            return icon.getIconWidth();
+        }
+
+        @Override
+        public int getIconHeight() {
+            return icon.getIconHeight();
+        }
+
+        @Override
+        public float getMinU() {
+            return icon.getMinU();
+        }
+
+        @Override
+        public float getMaxU() {
+            return icon.getMaxU();
+        }
+
+        @Override
+        public float getInterpolatedU(double u) {
+            return icon.getInterpolatedU((u - minU * 16.0D) / (maxU - minU));
+        }
+
+        @Override
+        public float getMinV() {
+            return icon.getMinV();
+        }
+
+        @Override
+        public float getMaxV() {
+            return icon.getMaxV();
+        }
+
+        @Override
+        public float getInterpolatedV(double v) {
+            return icon.getInterpolatedV((v - minV * 16.0D) / (maxV - minV));
+        }
+
+        @Override
+        public String getIconName() {
+            return icon.getIconName();
+        }
     }
 
     @Override

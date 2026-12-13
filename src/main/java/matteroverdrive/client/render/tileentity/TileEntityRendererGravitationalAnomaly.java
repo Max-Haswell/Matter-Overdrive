@@ -3,6 +3,7 @@ package matteroverdrive.client.render.tileentity;
 import matteroverdrive.Reference;
 import matteroverdrive.tile.TileEntityGravitationalAnomaly;
 import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ResourceLocation;
@@ -90,26 +91,23 @@ public class TileEntityRendererGravitationalAnomaly extends TileEntitySpecialRen
             GL11.glEnable(GL11.GL_BLEND);
             GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
             GL11.glDisable(GL11.GL_LIGHTING);
+            // The quad is two-sided, so the disk remains visible from either side of the camera.
+            GL11.glDisable(GL11.GL_CULL_FACE);
             GL11.glTranslated(x + 0.5D, y + 0.5D, z + 0.5D);
-            GL11.glRotatef((float) (worldTime % 360L), 0.0F, 1.0F, 0.0F);
+            GL11.glRotatef(RenderManager.instance.playerViewY, 0.0F, -1.0F, 0.0F);
+            GL11.glRotatef(RenderManager.instance.playerViewX, 1.0F, 0.0F, 0.0F);
+            // Rotate around the billboard's local normal so the disk still animates in its plane.
+            GL11.glRotatef((float) (worldTime % 360L), 0.0F, 0.0F, 1.0F);
             bindTexture(core);
             // Keep the core texture's blue-gray colors instead of tinting it red.
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
 
             Tessellator tessellator = Tessellator.instance;
             tessellator.startDrawingQuads();
-            tessellator.addVertexWithUV(-radius, 0.0D, -radius, 0.0D, 0.0D);
-            tessellator.addVertexWithUV(-radius, 0.0D, radius, 0.0D, 1.0D);
-            tessellator.addVertexWithUV(radius, 0.0D, radius, 1.0D, 1.0D);
-            tessellator.addVertexWithUV(radius, 0.0D, -radius, 1.0D, 0.0D);
-            tessellator.draw();
-
-            GL11.glRotatef(180.0F, 1.0F, 0.0F, 0.0F);
-            tessellator.startDrawingQuads();
-            tessellator.addVertexWithUV(-radius, 0.0D, -radius, 1.0D, 1.0D);
-            tessellator.addVertexWithUV(-radius, 0.0D, radius, 1.0D, 0.0D);
-            tessellator.addVertexWithUV(radius, 0.0D, radius, 0.0D, 0.0D);
-            tessellator.addVertexWithUV(radius, 0.0D, -radius, 0.0D, 1.0D);
+            tessellator.addVertexWithUV(-radius, -radius, 0.0D, 0.0D, 0.0D);
+            tessellator.addVertexWithUV(radius, -radius, 0.0D, 1.0D, 0.0D);
+            tessellator.addVertexWithUV(radius, radius, 0.0D, 1.0D, 1.0D);
+            tessellator.addVertexWithUV(-radius, radius, 0.0D, 0.0D, 1.0D);
             tessellator.draw();
         } finally {
             GL11.glPopMatrix();
