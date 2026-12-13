@@ -436,6 +436,18 @@ task verifyReleaseVariants {
 						|| !droneRendererRegistration.contains('EntityDrone')
 						|| !droneRendererRegistration.contains('UpdateChecker'))
 					throw new GradleException('Release does not register the Drone renderer and client update checker.')
+				def matterContainerClass = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/items/MatterContainer.class'), 'ISO-8859-1')
+				if (!matterContainerClass.contains('transferFluidToHandler'))
+					throw new GradleException('Release is missing the legacy-compatible Matter Container machine transfer.')
+				def patternMonitorClass = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/tile/TileEntityMachinePatternMonitor.class'), 'ISO-8859-1')
+				if (!patternMonitorClass.contains('getPatternCount') || !patternMonitorClass.contains('Count'))
+					throw new GradleException('Release is missing the synchronized Pattern Monitor pattern count.')
+				def patternMonitorRenderer = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/client/render/tileentity/TileEntityRendererPatternMonitor.class'), 'ISO-8859-1')
+				if (!patternMonitorRenderer.contains('getPatternCount'))
+					throw new GradleException('Pattern Monitor renderer is not using the synchronized pattern count.')
 				def cargoQuestRegistry = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/init/MatterOverdriveQuests.class'), 'ISO-8859-1')
 				if (!cargoQuestRegistry.contains('trade_route') || !cargoQuestRegistry.contains('stem_bolts'))
