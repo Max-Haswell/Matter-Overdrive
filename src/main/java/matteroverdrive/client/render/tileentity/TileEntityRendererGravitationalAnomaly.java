@@ -2,62 +2,117 @@ package matteroverdrive.client.render.tileentity;
 
 import matteroverdrive.Reference;
 import matteroverdrive.tile.TileEntityGravitationalAnomaly;
-import matteroverdrive.util.RenderUtils;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.client.model.AdvancedModelLoader;
-import net.minecraftforge.client.model.IModelCustom;
+import net.minecraft.world.World;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.util.glu.Sphere;
 
-import static org.lwjgl.opengl.GL11.*;
-
+/**
+ * Client-only rendering adaptation of the CE event-horizon and accretion-disk effect.
+ * This changes visuals only; anomaly tick cadence and block/entity guards remain in
+ * the legacy tile entity.
+ */
 public class TileEntityRendererGravitationalAnomaly extends TileEntitySpecialRenderer {
-    public static final ResourceLocation core = new ResourceLocation(Reference.PATH_BLOCKS + "gravitational_anomaly_core.png");
+    public static final ResourceLocation core = new ResourceLocation(
+            Reference.PATH_BLOCKS + "gravitational_anomaly_core.png");
     public static final ResourceLocation black = new ResourceLocation(Reference.PATH_BLOCKS + "black.png");
 
-    private IModelCustom sphere_model;
-
-    public TileEntityRendererGravitationalAnomaly() {
-        sphere_model = AdvancedModelLoader.loadModel(new ResourceLocation(Reference.MODEL_SPHERE));
-    }
+    private final Sphere sphereModel = new Sphere();
 
     @Override
-    public void renderTileEntityAt(TileEntity tileEntity, double x, double y, double z, float ticks) {
-        EntityPlayer player = Minecraft.getMinecraft().thePlayer;
-        long time = Minecraft.getMinecraft().theWorld.getWorldTime();
-        float speed = ((TileEntityGravitationalAnomaly) tileEntity).getBreakStrength();
-        double resonateSpeed = 0.2;
-        double radius = ((TileEntityGravitationalAnomaly) tileEntity).getEventHorizon();
+    public void renderTileEntityAt(TileEntity tileEntity, double x, double y, double z, float partialTicks) {
+        if (!(tileEntity instanceof TileEntityGravitationalAnomaly) || tileEntity.getWorldObj() == null) {
+            return;
+        }
 
-        radius = radius * Math.sin(time * resonateSpeed) * 0.1 + radius * 0.9;
+        TileEntityGravitationalAnomaly anomaly = (TileEntityGravitationalAnomaly) tileEntity;
+        World world = tileEntity.getWorldObj();
+        double eventHorizon = anomaly.getEventHorizon();
+        if (Double.isNaN(eventHorizon) || Double.isInfinite(eventHorizon) || eventHorizon <= 0.0D) {
+            return;
+        }
 
-        glPushMatrix();
-        glDisable(GL_LIGHTING);
+        long worldTime = world.getTotalWorldTime();
+        double animatedRadius = eventHorizon * (Math.sin(worldTime * 0.1D) * 0.1D + 0.9D);
 
-        glTranslated(x + 0.5, y + 0.5, z + 0.5);
-        glScaled(radius, radius, radius);
+        GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
+        GL11.glPushMatrix();
+        try {
+            renderEventHorizon(x, y, z, worldTime, animatedRadius);
+            renderAccretionDisk(x, y, z, worldTime, animatedRadius);
+        } finally {
+            GL11.glPopMatrix();
+            GL11.glPopAttrib();
+        }
+    }
 
-        glDisable(GL_CULL_FACE);
-        bindTexture(black);
-        glColor4d(0, 0, 0, 1);
-        sphere_model.renderAll();
-        glEnable(GL_CULL_FACE);
+    private void renderEventHorizon(double x, double y, double z, long worldTime, double radius) {
+        GL11.glPushMatrix();
+        try {
+            GL11.glTranslated(x + 0.5D, y + 0.5D, z + 0.5D);
+            GL11.glRotatef((float) (worldTime % 360L), 0.0F, 0.0F, 1.0F);
+            bindTexture(black);
+            GL11.glScalef((float) radius, (float) radius, (float) radius);
+            GL11.glColor4f(0.0F, 0.0F, 0.0F, 1.0F);
+            sphereModel.draw(0.33F, 8, 8);
+        } finally {
+            GL11.glPopMatrix();
+        }
 
-        glEnable(GL_BLEND);
-        glScaled(2, 2, 2);
-        glRotated(player.prevRotationYaw + (player.rotationYaw - player.prevRotationYaw) * ticks, 0, -1, 0);
-        glRotated(player.prevRotationPitch + (player.rotationPitch - player.prevRotationPitch) * ticks, 1, 0, 0);
-        glRotated(time * speed, 0, 0, 1);
-        glTranslated(-0.5, -0.5, 0);
-        glColor3d(1, 1, 1);
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-        bindTexture(core);
-        RenderUtils.drawPlane(1);
+        GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT
+                | GL11.GL_TEXTURE_BIT);
+        GL11.glPushMatrix();
+        try {
+            GL11.glEnable(GL11.GL_BLEND);
+            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+            GL11.glDepthMask(false);
+            GL11.glDisable(GL11.GL_LIGHTING);
+            GL11.glTranslated(x + 0.5D, y + 0.5D, z + 0.5D);
+            GL11.glRotatef((float) (worldTime % 360L), 0.0F, 1.0F, 0.0F);
+            bindTexture(black);
+            float outerRadius = (float) radius + 0.5F;
+            GL11.glScalef(outerRadius, outerRadius, outerRadius);
+            GL11.glColor4f(0.0F, 0.0F, 0.2F, 0.8F);
+            sphereModel.draw(0.33F, 8, 8);
+        } finally {
+            GL11.glPopMatrix();
+            GL11.glPopAttrib();
+        }
+    }
 
-        glDisable(GL_BLEND);
-        glEnable(GL_LIGHTING);
-        glPopMatrix();
+    private void renderAccretionDisk(double x, double y, double z, long worldTime, double radius) {
+        GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_TEXTURE_BIT);
+        GL11.glPushMatrix();
+        try {
+            GL11.glEnable(GL11.GL_BLEND);
+            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+            GL11.glDisable(GL11.GL_LIGHTING);
+            GL11.glTranslated(x + 0.5D, y + 0.5D, z + 0.5D);
+            GL11.glRotatef((float) (worldTime % 360L), 0.0F, 1.0F, 0.0F);
+            bindTexture(core);
+            GL11.glColor4f(1.0F, 0.0F, 0.0F, 1.0F);
+
+            Tessellator tessellator = Tessellator.instance;
+            tessellator.startDrawingQuads();
+            tessellator.addVertexWithUV(-radius, 0.0D, -radius, 0.0D, 0.0D);
+            tessellator.addVertexWithUV(-radius, 0.0D, radius, 0.0D, 1.0D);
+            tessellator.addVertexWithUV(radius, 0.0D, radius, 1.0D, 1.0D);
+            tessellator.addVertexWithUV(radius, 0.0D, -radius, 1.0D, 0.0D);
+            tessellator.draw();
+
+            GL11.glRotatef(180.0F, 1.0F, 0.0F, 0.0F);
+            tessellator.startDrawingQuads();
+            tessellator.addVertexWithUV(-radius, 0.0D, -radius, 1.0D, 1.0D);
+            tessellator.addVertexWithUV(-radius, 0.0D, radius, 1.0D, 0.0D);
+            tessellator.addVertexWithUV(radius, 0.0D, radius, 0.0D, 0.0D);
+            tessellator.addVertexWithUV(radius, 0.0D, -radius, 0.0D, 1.0D);
+            tessellator.draw();
+        } finally {
+            GL11.glPopMatrix();
+            GL11.glPopAttrib();
+        }
     }
 }

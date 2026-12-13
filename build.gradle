@@ -364,6 +364,7 @@ task verifyReleaseVariants {
 				'assets/mo/textures/gui/items/minimap_target.png',
 				'assets/mo/textures/items/omni_tool.png',
 				'assets/mo/textures/blocks/gravitational_anomaly_core.png',
+				'assets/mo/textures/blocks/black.png',
 				'assets/mo/textures/blocks/molten_tritanium_still.png',
 				'assets/mo/textures/blocks/molten_tritanium_Still.png', // GTNH-Web-Map requests this case-sensitive compatibility alias.
 				'assets/mo/textures/blocks/molten_tritanium_flowing.png'
@@ -396,6 +397,10 @@ task verifyReleaseVariants {
 			def requiredUpdateCheckerClassPaths = [
 				'matteroverdrive/client/UpdateChecker.class'
 			]
+			def requiredCeVisualPortClassPaths = [
+				'matteroverdrive/client/render/tileentity/TileEntityRendererHoloSign.class',
+				'matteroverdrive/client/render/tileentity/TileEntityRendererGravitationalAnomaly.class'
+			]
 			def requiredPylonModelPaths = [
 				'assets/mo/models/block/pylon.obj',
 				'assets/mo/models/block/pylon.mtl'
@@ -407,6 +412,9 @@ task verifyReleaseVariants {
 				'assets/mo/sounds/blocks/pylon/electric_arc_1.ogg',
 				'assets/mo/sounds/blocks/pylon/electric_arc_2.ogg',
 				'assets/mo/sounds/blocks/pylon/electric_arc_3.ogg'
+			]
+			def requiredCeAudioPaths = [
+				'assets/mo/sounds/gui/button_loud_1.ogg'
 			]
 			[clientZip, serverZip].each { releaseZip ->
 				requiredCargoShipClassPaths.each { classPath ->
@@ -425,6 +433,22 @@ task verifyReleaseVariants {
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing the client update checker: " + classPath)
 				}
+				requiredCeVisualPortClassPaths.each { classPath ->
+					if (releaseZip.getEntry(classPath) == null)
+						throw new GradleException("Release is missing a CE-adapted visual renderer: " + classPath)
+				}
+				def holoSignRendererText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/client/render/tileentity/TileEntityRendererHoloSign.class'), 'ISO-8859-1')
+				if (!holoSignRendererText.contains('EnumChatFormatting')
+						|| !holoSignRendererText.contains('BlockHoloSign')
+						|| !holoSignRendererText.contains('AutoLineSize'))
+					throw new GradleException('Release HoloSign renderer is missing CE formatting or joined-sign behavior.')
+				def anomalyRendererText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/client/render/tileentity/TileEntityRendererGravitationalAnomaly.class'), 'ISO-8859-1')
+				if (!anomalyRendererText.contains('org/lwjgl/util/glu/Sphere')
+						|| !anomalyRendererText.contains('gravitational_anomaly_core.png')
+						|| !anomalyRendererText.contains('black.png'))
+					throw new GradleException('Release anomaly renderer is missing the CE event-horizon/accretion-disk visuals.')
 				def updateCheckerClass = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/client/UpdateChecker.class'), 'ISO-8859-1')
 				if (!updateCheckerClass.contains('Matter-Overdrive-Megadrive/releases/latest')
@@ -488,8 +512,15 @@ task verifyReleaseVariants {
 					if (releaseZip.getEntry(resourcePath) == null)
 						throw new GradleException("Release is missing Dimensional Pylon sound resource: " + resourcePath)
 				}
+				requiredCeAudioPaths.each { resourcePath ->
+					if (releaseZip.getEntry(resourcePath) == null)
+						throw new GradleException("Release is missing a CE audio resource: " + resourcePath)
+				}
 				def pylonSounds = new groovy.json.JsonSlurper().parseText(
 						new String(readReleaseEntry(releaseZip, 'assets/mo/sounds.json'), 'UTF-8'))
+				def loudButtonSounds = pylonSounds['gui.button_loud']
+				if (loudButtonSounds == null || !loudButtonSounds.sounds.any { it.name == 'gui/button_loud_1' })
+					throw new GradleException('The legacy loud GUI sound event references a missing CE sound.')
 				def pylonHum = pylonSounds['pylon']
 				if (pylonHum == null || !pylonHum.sounds.any { it.name == 'blocks/pylon/pylon' })
 					throw new GradleException('Dimensional Pylon ambience is missing from sounds.json.')
