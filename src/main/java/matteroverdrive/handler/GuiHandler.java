@@ -55,6 +55,7 @@ public class GuiHandler implements IGuiHandler {
             registerGui(TileEntityMachineNetworkSwitch.class, GuiNetworkSwitch.class);
             registerGui(TileEntityMachineTransporter.class, GuiTransporter.class);
             registerGui(TileEntityMachineMatterRecycler.class, GuiRecycler.class);
+            registerGui(TileEntityMicrowave.class, GuiMicrowave.class);
             registerGui(TileEntityMachineSpacetimeAccelerator.class, GuiSpacetimeAccelerator.class);
             registerGuiAndContainer(TileEntityMachineFusionReactorController.class, GuiFusionReactor.class, ContainerFusionReactor.class);
             registerGuiAndContainer(TileEntityAndroidStation.class, GuiAndroidStation.class, ContainerAndroidStation.class);

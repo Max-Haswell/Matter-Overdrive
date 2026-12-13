@@ -3,19 +3,22 @@ package matteroverdrive.blocks;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import matteroverdrive.Reference;
-import matteroverdrive.blocks.includes.MOBlock;
+import matteroverdrive.blocks.includes.MOBlockMachine;
 import matteroverdrive.client.render.block.MOBlockRenderer;
+import matteroverdrive.tile.TileEntityMicrowave;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.renderer.texture.IIconRegister;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.IBlockAccess;
+import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 /**
  * Overlay replacement for the legacy microwave block, with inventory bounds
  * matching the appliance's existing world bounds.
  */
-public class BlockMicrowave extends MOBlock {
+public class BlockMicrowave extends MOBlockMachine {
     private static final float PIXEL = 1.0F / 16.0F;
     private static final int ITEM_FACING = 3;
 
@@ -27,6 +30,12 @@ public class BlockMicrowave extends MOBlock {
         setHardness(10.0F);
         setResistance(9.0F);
         setHarvestLevel("pickaxe", 2);
+        setHasGui(true);
+    }
+
+    @Override
+    public TileEntity createNewTileEntity(World world, int metadata) {
+        return new TileEntityMicrowave();
     }
 
     @Override

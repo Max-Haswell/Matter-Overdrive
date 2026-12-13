@@ -429,6 +429,12 @@ task verifyReleaseVariants {
 			def requiredUpdateCheckerClassPaths = [
 				'matteroverdrive/client/UpdateChecker.class'
 			]
+			def requiredMicrowaveClassPaths = [
+				'matteroverdrive/blocks/BlockMicrowave.class',
+				'matteroverdrive/tile/TileEntityMicrowave.class',
+				'matteroverdrive/tile/TileEntityMicrowave$FoodInputSlot.class',
+				'matteroverdrive/gui/GuiMicrowave.class'
+			]
 			def requiredCeVisualPortClassPaths = [
 				'matteroverdrive/client/render/tileentity/TileEntityRendererHoloSign.class',
 				'matteroverdrive/client/render/tileentity/TileEntityRendererGravitationalAnomaly.class',
@@ -482,6 +488,25 @@ task verifyReleaseVariants {
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing the client update checker: " + classPath)
 				}
+				requiredMicrowaveClassPaths.each { classPath ->
+					if (releaseZip.getEntry(classPath) == null)
+						throw new GradleException("Release is missing a CE microwave class: " + classPath)
+				}
+				def microwaveBlockText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/blocks/BlockMicrowave.class'), 'ISO-8859-1')
+				if (!microwaveBlockText.contains('TileEntityMicrowave')
+						|| !microwaveBlockText.contains('setHasGui'))
+					throw new GradleException('Release microwave block is not linked to its GUI machine tile.')
+				def microwaveTileText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/tile/TileEntityMicrowave.class'), 'ISO-8859-1')
+				if (!microwaveTileText.contains('FurnaceRecipes')
+						|| !microwaveTileText.contains('ItemFood')
+						|| !microwaveTileText.contains('PowerUsage'))
+					throw new GradleException('Release microwave is missing furnace-only food processing or energy usage.')
+				def microwaveGuiHandlerText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/handler/GuiHandler.class'), 'ISO-8859-1')
+				if (!microwaveGuiHandlerText.contains('GuiMicrowave'))
+					throw new GradleException('Release GUI handler does not register the microwave screen.')
 				requiredCeVisualPortClassPaths.each { classPath ->
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing a CE-adapted visual renderer: " + classPath)
@@ -576,7 +601,8 @@ task verifyReleaseVariants {
 					'dialog.mad_scientist.trade_route_quest.1.line',
 					'entity.drone.name', 'entity.drone.claimed', 'entity.drone.following', 'entity.drone.parked',
 					'config.client.check_for_updates.name', 'alert.new_update',
-					'info.mo.updater.download', 'info.mo.updater.hover'
+					'info.mo.updater.download', 'info.mo.updater.hover',
+					'gui.microwave.name', 'gui.tooltip.slot.foodfurnace'
 				]
 				['en_US', 'ru_RU'].each { locale ->
 					def localeText = new String(readReleaseEntry(releaseZip,

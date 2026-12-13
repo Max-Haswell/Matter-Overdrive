@@ -179,6 +179,7 @@ public class MatterOverdriveBlocks {
         MatterOverdrive.configHandler.subscribe(solar_panel);
         weapon_station.register();
         microwave.register();
+        MatterOverdrive.configHandler.subscribe(microwave);
         pattern_monitor.register();
         MatterOverdrive.configHandler.subscribe(pattern_monitor);
         network_switch.register();
