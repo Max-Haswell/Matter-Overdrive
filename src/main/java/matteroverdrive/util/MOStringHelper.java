@@ -122,6 +122,7 @@ public class MOStringHelper {
             case PowerUsage:
                 return value < 1;
             case Fail:
+            case MatterUsage:
                 return value < 1;
             default:
                 return value >= 1;

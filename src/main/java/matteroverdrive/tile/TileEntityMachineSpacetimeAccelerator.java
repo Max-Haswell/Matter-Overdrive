@@ -40,7 +40,8 @@ public class TileEntityMachineSpacetimeAccelerator extends MOTileEntityMachineMa
             UpgradeTypes.MatterStorage,
             UpgradeTypes.MatterTransfer,
             UpgradeTypes.Range,
-            UpgradeTypes.Speed);
+            UpgradeTypes.Speed,
+            UpgradeTypes.MatterUsage);
 
     private final TimeTracker timeTracker = new TimeTracker();
     private double matterUsageFraction;
@@ -116,7 +117,7 @@ public class TileEntityMachineSpacetimeAccelerator extends MOTileEntityMachineMa
     }
 
     public double getMatterUsage() {
-        return BASE_MATTER_USAGE;
+        return BASE_MATTER_USAGE * getUpgradeMultiply(UpgradeTypes.MatterUsage);
     }
 
     public int getSpeed() {

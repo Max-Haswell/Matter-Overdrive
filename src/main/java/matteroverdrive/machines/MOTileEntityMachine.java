@@ -207,7 +207,12 @@ public abstract class MOTileEntityMachine extends MOTileEntity implements IMOTil
     @SideOnly(Side.CLIENT)
     protected void manageSound()
     {
-        if(hasSound() && soundVolume() > 0)
+        float effectiveVolume = soundVolume();
+        if (hasSound() && getUpgradeMultiply(UpgradeTypes.Muffler) >= 2.0D) {
+            effectiveVolume = 0.0F;
+        }
+
+        if (hasSound() && effectiveVolume > 0.0F)
         {
             if (isActive() && !isInvalid())
             {
@@ -218,13 +223,13 @@ public abstract class MOTileEntityMachine extends MOTileEntity implements IMOTil
                         soundMultiply = ((MOBlockMachine) getBlockType()).volume;
                     }
                     if (soundMultiply > 0) {
-                        sound = new MachineSound(soundRes, xCoord, yCoord, zCoord, soundVolume() * soundMultiply, 1);
+                        sound = new MachineSound(soundRes, xCoord, yCoord, zCoord, effectiveVolume * soundMultiply, 1);
                         FMLClientHandler.instance().getClient().getSoundHandler().playSound(sound);
                     }
                 }
                 else if (FMLClientHandler.instance().getClient().getSoundHandler().isSoundPlaying(sound))
                 {
-                    sound.setVolume(soundVolume());
+                    sound.setVolume(effectiveVolume);
                 }
                 else
                 {
@@ -235,6 +240,11 @@ public abstract class MOTileEntityMachine extends MOTileEntity implements IMOTil
             {
                 stopSound();
             }
+        }
+        else if (sound != null)
+        {
+            // Installing a muffler must also stop a loop that was already playing.
+            stopSound();
         }
     }
 
@@ -623,8 +633,14 @@ public abstract class MOTileEntityMachine extends MOTileEntity implements IMOTil
     {
         double multiply = 1;
 
+        // CE mufflers are supported by every legacy machine that has a sound loop.
+        boolean affectedByUpgrade = isAffectedByUpgrade(type);
+        if (type == UpgradeTypes.Muffler && hasSound()) {
+            affectedByUpgrade = true;
+        }
+
         //check to see if the machine is affected by this type of Update
-        if (isAffectedByUpgrade(type)) {
+        if (affectedByUpgrade) {
             for (int i = 0; i < inventory.getSizeInventory(); i++) {
                 if (inventory.getSlot(i) instanceof UpgradeSlot) {
                     ItemStack upgradeItem = inventory.getStackInSlot(i);

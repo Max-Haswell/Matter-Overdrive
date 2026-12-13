@@ -156,9 +156,7 @@ public class TileEntityMachineDimensionalPylon extends MOTileEntityMachineMatter
 
     @Override
     public boolean isAffectedByUpgrade(UpgradeTypes type) {
-        // CE only marks its newer Muffler upgrade as supported; that upgrade
-        // type does not exist in the 1.7.10 machine API.
-        return false;
+        return type == UpgradeTypes.Muffler;
     }
 
     @Override

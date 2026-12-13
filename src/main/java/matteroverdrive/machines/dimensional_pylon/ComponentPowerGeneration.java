@@ -194,6 +194,9 @@ public class ComponentPowerGeneration implements IMachineComponent<TileEntityMac
     }
 
     private void playElectricArcSound(World world, double x, double y, double z) {
+        if (machine.getUpgradeMultiply(UpgradeTypes.Muffler) >= 2.0D) {
+            return;
+        }
         world.playSoundEffect(x, y, z, Reference.MOD_ID + ":pylon_arc", 0.8F,
                 0.8F + random.nextFloat() * 0.4F);
     }

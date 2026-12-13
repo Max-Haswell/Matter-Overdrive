@@ -126,7 +126,7 @@ public class MatterOverdriveItems {
         romulan_ale = new RomulanAle("romulan_ale");
         me_conversion_matrix = new MOBaseItem("me_conversion_matrix");
         isolinear_circuit = new IsolinearCircuit("isolinear_circuit");
-        item_upgrade = new ItemUpgrade("upgrade");
+        item_upgrade = new ItemUpgradeCE("upgrade");
         h_compensator = new MOBaseItem("h_compensator");
         integration_matrix = new MOBaseItem("integration_matrix");
         machine_casing = new MOBaseItem("machine_casing");

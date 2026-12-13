@@ -117,6 +117,7 @@ item.upgrade.range.name=Улучшение «Дальность»
 item.upgrade.power_storage.name=Улучшение «Хранимая мощность»
 item.upgrade.hyper_speed.name=Улучшение «Гипер-скорость»
 item.upgrade.matter_storage.name=Улучшение «Хранимая материя»
+item.upgrade.muffler.name=Улучшение «Тишина»
 item.weapon_module_color.name=Модуль «Цвет»
 item.weapon_module_barrel.damage.name=Дилитиевая фокусирующая матрица
 item.weapon_module_barrel.fire.name=Зажигательный фильтр
@@ -341,6 +342,9 @@ upgradetype.Fail.name=Неудача
 upgradetype.Range.name=Дальность
 upgradetype.PowerStorage.name=Мощность хранения
 upgradetype.MatterStorage.name=Хранилище материи
+upgradetype.MatterUsage.name=Потребление материи
+upgradetype.Muffler.name=Шумоподавление
+upgradetype.Muffler.description=Глушит весь шум, исходящий от машины.
 
 # Характеристики оружия
 weaponstat.0.name=Урон

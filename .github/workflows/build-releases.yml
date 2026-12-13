@@ -54,6 +54,9 @@ jobs:
       - name: Validate CE matter subtype item
         run: python3 scripts/verify-matter-item.py
 
+      - name: Validate CE machine-upgrade extensions
+        run: python3 scripts/verify-upgrade-extensions.py
+
       - name: Check out the source branch for the version commit
         if: ${{ github.ref_type == 'branch' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
         shell: bash

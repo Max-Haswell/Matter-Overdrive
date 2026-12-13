@@ -390,6 +390,17 @@ task verifyReleaseVariants {
 				'assets/mo/textures/items/unknown.png',
 				'assets/mo/textures/items/origin.png'
 			]
+			def requiredUpgradePortClassPaths = [
+				'matteroverdrive/api/inventory/UpgradeTypes.class',
+				'matteroverdrive/data/inventory/UpgradeSlot.class',
+				'matteroverdrive/handler/SoundHandler.class',
+				'matteroverdrive/items/ItemUpgradeCE.class',
+				'matteroverdrive/machines/MOTileEntityMachine.class',
+				'matteroverdrive/tile/TileEntityMachineSpacetimeAccelerator.class'
+			]
+			def requiredUpgradePortTexturePaths = [
+				'assets/mo/textures/items/upgrade_muffler.png'
+			]
 			def requiredPylonClassPaths = [
 				'matteroverdrive/blocks/BlockPylon.class',
 				'matteroverdrive/client/render/block/RendererBlockPylon.class',
@@ -482,6 +493,20 @@ task verifyReleaseVariants {
 				requiredMatterItemTexturePaths.each { resourcePath ->
 					if (releaseZip.getEntry(resourcePath) == null)
 						throw new GradleException("Release is missing a matter subtype icon: " + resourcePath)
+				}
+				requiredUpgradePortClassPaths.each { classPath ->
+					if (releaseZip.getEntry(classPath) == null)
+						throw new GradleException("Release is missing a CE upgrade-extension class: " + classPath)
+				}
+				requiredUpgradePortTexturePaths.each { resourcePath ->
+					if (releaseZip.getEntry(resourcePath) == null)
+						throw new GradleException("Release is missing the CE muffler upgrade icon: " + resourcePath)
+				}
+				def itemUpgradeClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/items/ItemUpgradeCE.class'), 'ISO-8859-1')
+				['MatterUsage', 'Muffler', 'upgrade_muffler'].each { token ->
+					if (!itemUpgradeClassText.contains(token))
+						throw new GradleException("Release item upgrade class is missing CE extension data: " + token)
 				}
 				def matterItemClassText = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/items/MatterItem.class'), 'ISO-8859-1')
