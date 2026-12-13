@@ -52,6 +52,7 @@ public class ConfigurationHandler {
     public static final String KEY_GRAVITATIONAL_ANOMALY_VANILLA_FLUIDS = "gravitational anomaly vanilla fluids";
     public static final String KEY_GRAVITATIONAL_ANOMALY_FORGE_FLUIDS = "gravitational anomaly forge fluids";
     public static final String KEY_ANDROID_ENERGY_WATCH_ID = "android energy watch id";
+    public static final String KEY_CHECK_FOR_UPDATES = "check for updates";
     public static final String KEY_MATTER_REGISTRATION_DEBUG = "matter registation";
     public static final String KEY_MATTER_CALCULATION_DEBUG = "matter calculation";
 
@@ -80,6 +81,9 @@ public class ConfigurationHandler {
         category = config.getCategory(CATEGORY_CLIENT);
         updateCategoryLang(category);
         category.setComment("Options for the " + Reference.MOD_DISPLAY_NAME + " client");
+        Property updateCheck = config.get(CATEGORY_CLIENT, KEY_CHECK_FOR_UPDATES, true,
+                "Check GitHub for a newer release when the client starts.");
+        updateCheck.setLanguageKey("config.client.check_for_updates.name");
 
         category = config.getCategory(CATEGORY_SERVER);
         updateCategoryLang(category);

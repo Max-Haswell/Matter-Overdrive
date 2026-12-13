@@ -277,6 +277,9 @@ task verifyReleaseVariants {
 				'matteroverdrive/client/model/ModelDrone.class',
 				'matteroverdrive/client/render/entity/EntityRendererDrone.class'
 			]
+			def requiredUpdateCheckerClassPaths = [
+				'matteroverdrive/client/UpdateChecker.class'
+			]
 			def requiredPylonModelPaths = [
 				'assets/mo/models/block/pylon.obj',
 				'assets/mo/models/block/pylon.mtl'
@@ -302,10 +305,21 @@ task verifyReleaseVariants {
 						'matteroverdrive/MatterOverdrive.class'), 'ISO-8859-1')
 				if (!droneRegistration.contains('EntityDrone') || !droneRegistration.contains('drone'))
 					throw new GradleException('Release does not register the Drone entity and its spawn egg.')
+				requiredUpdateCheckerClassPaths.each { classPath ->
+					if (releaseZip.getEntry(classPath) == null)
+						throw new GradleException("Release is missing the client update checker: " + classPath)
+				}
+				def updateCheckerClass = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/client/UpdateChecker.class'), 'ISO-8859-1')
+				if (!updateCheckerClass.contains('Matter-Overdrive-Megadrive/releases/latest')
+						|| !updateCheckerClass.contains('Matter-Overdrive-Megadrive/releases'))
+					throw new GradleException('Release update checker does not target the Megadrive releases page.')
 				def droneRendererRegistration = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/proxy/ClientProxy.class'), 'ISO-8859-1')
-				if (!droneRendererRegistration.contains('EntityRendererDrone') || !droneRendererRegistration.contains('EntityDrone'))
-					throw new GradleException('Release does not register the Drone client renderer.')
+				if (!droneRendererRegistration.contains('EntityRendererDrone')
+						|| !droneRendererRegistration.contains('EntityDrone')
+						|| !droneRendererRegistration.contains('UpdateChecker'))
+					throw new GradleException('Release does not register the Drone renderer and client update checker.')
 				def cargoQuestRegistry = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/init/MatterOverdriveQuests.class'), 'ISO-8859-1')
 				if (!cargoQuestRegistry.contains('trade_route') || !cargoQuestRegistry.contains('stem_bolts'))
@@ -314,7 +328,7 @@ task verifyReleaseVariants {
 						'matteroverdrive/entity/EntityVillagerMadScientist.class'), 'ISO-8859-1')
 				if (!madScientistDialogClass.contains('addTradeRouteOption'))
 					throw new GradleException('Release is missing the conditional Trade Route dialog option.')
-				def requiredQuestAndDroneLocaleKeys = [
+				def requiredQuestDroneAndUpdateLocaleKeys = [
 					'quest.trade_route.title', 'quest.trade_route.info', 'quest.trade_route.info.2',
 					'quest.trade_route.objective.0', 'quest.trade_route.objective.1', 'quest.trade_route.objective.2',
 					'quest.stem_bolts.title', 'quest.stem_bolts.info.0', 'quest.stem_bolts.objective.0',
@@ -322,14 +336,15 @@ task verifyReleaseVariants {
 					'dialog.mad_scientist.trade_route_quest.0.line',
 					'dialog.mad_scientist.trade_route_quest.1.question',
 					'dialog.mad_scientist.trade_route_quest.1.line',
-					'entity.drone.name', 'entity.drone.claimed', 'entity.drone.following', 'entity.drone.parked'
+					'entity.drone.name', 'entity.drone.claimed', 'entity.drone.following', 'entity.drone.parked',
+					'config.client.check_for_updates.name'
 				]
 				['en_US', 'ru_RU'].each { locale ->
 					def localeText = new String(readReleaseEntry(releaseZip,
 							"assets/mo/lang/${locale}.lang"), 'UTF-8')
-					requiredQuestAndDroneLocaleKeys.each { key ->
+					requiredQuestDroneAndUpdateLocaleKeys.each { key ->
 						if (!localeText.readLines().any { line -> line.startsWith(key + '=') })
-							throw new GradleException("Release ${locale} localization is missing a required quest/Drone key: " + key)
+							throw new GradleException("Release ${locale} localization is missing a required quest/Drone/update key: " + key)
 					}
 				}
 				requiredPylonClassPaths.each { classPath ->
@@ -411,8 +426,10 @@ task verifyReleaseVariants {
 					throw new GradleException('Release metadata has the wrong author list: ' + modMetadata.authorList)
 				if (modMetadata.credits != 'simeonradivoev, Ionaru, jonab03, kotmatross28729')
 					throw new GradleException('Release metadata has the wrong author credits: ' + modMetadata.credits)
-				if (modMetadata.url != 'https://github.com/Max-Haswell/Matter-Overdrive/releases')
+				if (modMetadata.url != 'https://github.com/Max-Haswell/Matter-Overdrive-Megadrive/releases')
 					throw new GradleException('Release metadata has the wrong project URL: ' + modMetadata.url)
+				if (modMetadata.updateUrl != 'https://github.com/Max-Haswell/Matter-Overdrive-Megadrive/releases')
+					throw new GradleException('Release metadata has the wrong update URL: ' + modMetadata.updateUrl)
 				if (modMetadata.description != 'Мод, который живёт в материи и энергии. P.S. Наша версия отличается тем, что в неё портированы все функции и блоки из самой последней версии мода, а также решены десятки ошибок.')
 					throw new GradleException('Release metadata has the wrong description: ' + modMetadata.description)
 				if (modMetadata.version != project.ext.modReleaseVersion.toString())

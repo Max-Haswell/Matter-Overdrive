@@ -617,6 +617,7 @@ config.matter_registry.new_items.name=New
 config.matter_registry.item_blacklist.name=Blacklist
 config.spawn_ores.name=Spawn Ores
 config.client.name=Client Options
+config.client.check_for_updates.name=Check for updates
 config.server.name=Server Options
 config.starmap.name=Star Map Options
 config.ore_gen_blacklist.name=Ore Dimension Blacklist

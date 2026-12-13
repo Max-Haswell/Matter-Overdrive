@@ -8,6 +8,7 @@ import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.network.simpleimpl.MessageContext;
 import matteroverdrive.MatterOverdrive;
 import matteroverdrive.client.RenderHandler;
+import matteroverdrive.client.UpdateChecker;
 import matteroverdrive.client.render.HoloIcons;
 import matteroverdrive.client.render.entity.EntityRendererDrone;
 import matteroverdrive.client.render.block.RendererBlockPylon;
@@ -114,6 +115,7 @@ public class ClientProxy extends CommonProxy {
     }
 
     private void registerSubscribtions() {
+        FMLCommonHandler.instance().bus().register(UpdateChecker.instance());
         FMLCommonHandler.instance().bus().register(keyHandler);
         FMLCommonHandler.instance().bus().register(mouseHandler);
         MinecraftForge.EVENT_BUS.register(GalaxyClient.getInstance());

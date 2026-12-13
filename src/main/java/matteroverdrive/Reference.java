@@ -15,7 +15,8 @@ public class Reference {
     // Keep the legacy config-file name stable while publishing the corrected user-facing identity.
     public static final String MOD_NAME = "Matter Megadrive";
     public static final String MOD_DISPLAY_NAME = "Matter Overdrive Megadrive";
-    public static final String MOD_URL = "https://github.com/Max-Haswell/Matter-Overdrive/releases";
+    public static final String MOD_URL = "https://github.com/Max-Haswell/Matter-Overdrive-Megadrive/releases";
+    public static final String UPDATE_CHECK_URL = MOD_URL + "/latest";
     // Retained as a fallback for legacy callers; packaged builds use version.properties.
     public static final String VERSION = "1.13";
 

@@ -567,6 +567,7 @@ config.matter_registry.new_items.name=Новые предметы
 config.matter_registry.item_blacklist.name=Чёрный список предметов
 config.spawn_ores.name=Генерация руд
 config.client.name=Настройки клиента
+config.client.check_for_updates.name=Проверять наличие обновлений
 config.server.name=Настройки сервера
 config.starmap.name=Настройки звёздной карты
 config.ore_gen_blacklist.name=Чёрный список генерации руд
