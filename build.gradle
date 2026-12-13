@@ -48,7 +48,122 @@ archivesBaseName = "MatterOverdrive"
 
 // FML reads the internal mod version from version.properties and the Forge mod-list
 // display version from mcmod.info. Keep both in sync with the public release version.
+// Forge 1.7.10's OBJ loader only accepts four-corner faces. Validate the Pylon model
+// before resources or release archives are assembled, and reuse the same check on the
+// packaged client/server models below.
+def pylonObjResourcePath = 'assets/mo/models/block/pylon.obj'
+def pylonObjSourceFile = file("src/main/resources/${pylonObjResourcePath}")
+def validateForgeQuadObj = { String modelPath, String modelText ->
+	def positions = []
+	def textureCoordinates = []
+	def normals = []
+	int faceCount = 0
+
+	def parseCoordinates = { List<String> parts, int expectedCount, String kind, int lineNumber ->
+		if (parts.size() != expectedCount + 1)
+			throw new GradleException("Invalid OBJ ${kind} at ${modelPath}:${lineNumber}")
+		def coordinates = []
+		parts[1..expectedCount].each { String rawValue ->
+			double value
+			try {
+				value = Double.parseDouble(rawValue)
+			} catch (NumberFormatException ignored) {
+				throw new GradleException("Invalid OBJ ${kind} at ${modelPath}:${lineNumber}")
+			}
+			if (Double.isNaN(value) || Double.isInfinite(value))
+				throw new GradleException("Non-finite OBJ ${kind} at ${modelPath}:${lineNumber}")
+			coordinates.add(value)
+		}
+		return coordinates
+	}
+	def resolveObjIndex = { String rawIndex, int availableCount, String kind, int lineNumber ->
+		int index
+		try {
+			index = Integer.parseInt(rawIndex)
+		} catch (NumberFormatException ignored) {
+			throw new GradleException("Invalid OBJ ${kind} index at ${modelPath}:${lineNumber}")
+		}
+		if (index == 0)
+			throw new GradleException("OBJ ${kind} index cannot be zero at ${modelPath}:${lineNumber}")
+		int resolvedIndex = index > 0 ? index : availableCount + index + 1
+		if (resolvedIndex < 1 || resolvedIndex > availableCount)
+			throw new GradleException("OBJ ${kind} index is out of range at ${modelPath}:${lineNumber}")
+		return resolvedIndex
+	}
+
+	modelText.readLines().eachWithIndex { String rawLine, int lineIndex ->
+		String trimmedLine = rawLine.trim()
+		if (!trimmedLine.isEmpty() && !trimmedLine.startsWith('#')) {
+			def parts = trimmedLine.tokenize()
+			def commentIndex = parts.findIndexOf { String part -> part.startsWith('#') }
+			if (commentIndex >= 0)
+				parts = parts.subList(0, commentIndex)
+			if (!parts.isEmpty()) {
+				int lineNumber = lineIndex + 1
+				switch (parts[0]) {
+					case 'v':
+						positions.add(parseCoordinates(parts, 3, 'vertex', lineNumber))
+						break
+					case 'vt':
+						if (parts.size() < 2 || parts.size() > 4)
+							throw new GradleException("Invalid OBJ texture coordinate at ${modelPath}:${lineNumber}")
+						def coordinates = []
+						parts[1..(parts.size() - 1)].each { String rawValue ->
+							double value
+							try {
+								value = Double.parseDouble(rawValue)
+							} catch (NumberFormatException ignored) {
+								throw new GradleException("Invalid OBJ texture coordinate at ${modelPath}:${lineNumber}")
+							}
+							if (Double.isNaN(value) || Double.isInfinite(value))
+								throw new GradleException("Non-finite OBJ texture coordinate at ${modelPath}:${lineNumber}")
+							coordinates.add(value)
+						}
+						textureCoordinates.add(coordinates)
+						break
+					case 'vn':
+						normals.add(parseCoordinates(parts, 3, 'normal', lineNumber))
+						break
+					case 'f':
+						if (parts.size() != 5)
+							throw new GradleException("OBJ face must be a quad: ${modelPath}:${lineNumber}")
+						def facePositionIndices = []
+						def facePositions = []
+						parts[1..4].each { String corner ->
+							def indices = corner.split('/', -1)
+							if (indices.length != 3 || indices[0].isEmpty() || indices[1].isEmpty() || indices[2].isEmpty())
+								throw new GradleException("OBJ face must reference position/UV/normal: ${modelPath}:${lineNumber}")
+							int positionIndex = resolveObjIndex(indices[0], positions.size(), 'vertex', lineNumber)
+							resolveObjIndex(indices[1], textureCoordinates.size(), 'texture coordinate', lineNumber)
+							resolveObjIndex(indices[2], normals.size(), 'normal', lineNumber)
+							facePositionIndices.add(positionIndex)
+							facePositions.add(positions[positionIndex - 1])
+						}
+						if (facePositionIndices.toSet().size() != 4 || facePositions.toSet().size() != 4)
+							throw new GradleException("OBJ face must have four distinct vertices: ${modelPath}:${lineNumber}")
+						faceCount++
+						break
+				}
+			}
+		}
+	}
+	if (faceCount == 0)
+		throw new GradleException("OBJ model contains no faces: ${modelPath}")
+	return faceCount
+}
+
+task verifyPylonObj {
+	group = 'verification'
+	description = 'Verifies that the Dimensional Pylon OBJ uses Forge-compatible quad faces and valid indices.'
+	inputs.file pylonObjSourceFile
+	doLast {
+		int faceCount = validateForgeQuadObj(pylonObjResourcePath, pylonObjSourceFile.getText('UTF-8'))
+		logger.lifecycle("Validated ${faceCount} Forge-compatible Pylon OBJ quads.")
+	}
+}
+
 processResources {
+	dependsOn verifyPylonObj
 	inputs.property 'modReleaseVersion', project.ext.modReleaseVersion
 	filesMatching('version.properties') {
 		expand modReleaseVersion: project.ext.modReleaseVersion
@@ -167,6 +282,7 @@ def configureReleaseJar = { Jar archive, String flavor ->
 
 // The default jar task is the client build. It intentionally excludes src/server/java.
 jar {
+	dependsOn verifyPylonObj
 	configureReleaseJar(delegate, 'client')
 	from(zipTree(baseModJar)) {
 		// Use the overlay's checked-in English file instead of the bundled upstream copy.
@@ -181,7 +297,7 @@ compileServerJava {
 }
 
 task serverReleaseJar(type: Jar) {
-	dependsOn compileJava, compileServerJava
+	dependsOn compileJava, compileServerJava, verifyPylonObj
 	configureReleaseJar(delegate, 'server')
 	from sourceSets.server.output
 	from sourceSets.main.output
@@ -355,6 +471,7 @@ task verifyReleaseVariants {
 					if (releaseZip.getEntry(resourcePath) == null)
 						throw new GradleException("Release is missing Dimensional Pylon model resource: " + resourcePath)
 				}
+				validateForgeQuadObj(pylonObjResourcePath, new String(readReleaseEntry(releaseZip, pylonObjResourcePath), 'UTF-8'))
 				requiredPylonSoundPaths.each { resourcePath ->
 					if (releaseZip.getEntry(resourcePath) == null)
 						throw new GradleException("Release is missing Dimensional Pylon sound resource: " + resourcePath)
