@@ -97,6 +97,7 @@ public class MatterOverdrive {
         FMLCommonHandler.instance().bus().register(tickHandler);
         FMLCommonHandler.instance().bus().register(playerEventHandler);
         MinecraftForge.EVENT_BUS.register(playerEventHandler);
+        MinecraftForge.EVENT_BUS.register(new AndroidFoodHandler());
         MinecraftForge.EVENT_BUS.register(new QuestInteractionEventHandler());
         MinecraftForge.EVENT_BUS.register(bucketHandler);
         MinecraftForge.EVENT_BUS.register(blockHandler);

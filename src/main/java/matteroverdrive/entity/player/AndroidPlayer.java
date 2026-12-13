@@ -92,6 +92,7 @@ public class AndroidPlayer implements IEnergyStorage, IAndroid
     public final static int MINIMAP_SEND_TIMEOUT = 20*2;
     public static boolean TRANSFORMATION_DEATH = true;
     public static boolean REMOVE_POTION_EFFECTS = true;
+    private static final String ANDROID_FOOD_STATS_NBT = "AndroidFoodStats";
     public final static AttributeModifier outOfPowerSpeedModifier = new AttributeModifier(UUID.fromString("ec778ddc-9711-498b-b9aa-8e5adc436e00"), "Android Out of Power", -0.5, 2).setSaved(false);
     private static List<IBionicStat> wheelStats = new ArrayList<>();
     private static Map<Integer,MinimapEntityInfo> entityInfoMap = new HashMap<>();
@@ -106,6 +107,7 @@ public class AndroidPlayer implements IEnergyStorage, IAndroid
     NBTTagCompound effects;
     int maxEnergy;
     boolean isAndroid;
+    private NBTTagCompound androidFoodStats;
 
     public AndroidPlayer(EntityPlayer player)
     {
@@ -197,6 +199,9 @@ public class AndroidPlayer implements IEnergyStorage, IAndroid
         }
         if (dataTypes.contains(DataType.DATA)) {
             prop.setBoolean("isAndroid", isAndroid);
+            if (isAndroid && androidFoodStats != null) {
+                prop.setTag(ANDROID_FOOD_STATS_NBT, (NBTTagCompound) androidFoodStats.copy());
+            }
         }
         if (dataTypes.contains(DataType.STATS)) {
             prop.setTag("Stats", unlocked);
@@ -233,6 +238,10 @@ public class AndroidPlayer implements IEnergyStorage, IAndroid
             }
             if (dataTypes.contains(DataType.DATA)) {
                 this.isAndroid = prop.getBoolean("isAndroid");
+                androidFoodStats = null;
+                if (this.isAndroid && prop.hasKey(ANDROID_FOOD_STATS_NBT, Constants.NBT.TAG_COMPOUND)) {
+                    androidFoodStats = (NBTTagCompound) prop.getCompoundTag(ANDROID_FOOD_STATS_NBT).copy();
+                }
                 initFlag = true;
             }
             if (dataTypes.contains(DataType.STATS)) {
@@ -418,6 +427,15 @@ public class AndroidPlayer implements IEnergyStorage, IAndroid
 
     public void setAndroid(boolean isAndroid)
     {
+        if (!player.worldObj.isRemote && this.isAndroid != isAndroid) {
+            if (isAndroid) {
+                snapshotAndroidFoodStats();
+            } else {
+                restoreAndroidFoodStats();
+                androidFoodStats = null;
+            }
+        }
+
         this.isAndroid = isAndroid;
         sync(EnumSet.allOf(DataType.class));
         if (isAndroid) {
@@ -427,6 +445,38 @@ public class AndroidPlayer implements IEnergyStorage, IAndroid
         else {
             clearAllStatAttributeModifiers();
             clearAllEquipmentAttributeModifiers();
+        }
+    }
+
+    /**
+     * Vanilla FoodStats keeps consuming exhaustion and advances its starvation timer even when
+     * the hunger HUD is hidden. Keep the food and saturation values as a snapshot while transformed;
+     * an empty hunger bar must not accumulate the timer that causes starvation damage.
+     */
+    private void snapshotAndroidFoodStats()
+    {
+        NBTTagCompound foodStats = new NBTTagCompound();
+        player.getFoodStats().writeNBT(foodStats);
+        if (foodStats.getInteger("foodLevel") <= 0) {
+            foodStats.setInteger("foodTickTimer", 0);
+        }
+        androidFoodStats = foodStats;
+        player.getFoodStats().readNBT(androidFoodStats);
+    }
+
+    private void restoreAndroidFoodStats()
+    {
+        if (androidFoodStats == null) {
+            // Backwards compatibility for Androids saved before the food snapshot was introduced.
+            snapshotAndroidFoodStats();
+        } else {
+            NBTTagCompound currentFoodStats = new NBTTagCompound();
+            player.getFoodStats().writeNBT(currentFoodStats);
+            int foodTimer = androidFoodStats.getInteger("foodLevel") <= 0
+                    ? 0
+                    : currentFoodStats.getInteger("foodTickTimer");
+            androidFoodStats.setInteger("foodTickTimer", foodTimer);
+            player.getFoodStats().readNBT(androidFoodStats);
         }
     }
 
@@ -526,6 +576,8 @@ public class AndroidPlayer implements IEnergyStorage, IAndroid
         {
             if (isAndroid())
             {
+                restoreAndroidFoodStats();
+
                 if (getEnergyStored() > 0) {
                     manageHasPower();
                     managePotionEffects();
@@ -565,6 +617,12 @@ public class AndroidPlayer implements IEnergyStorage, IAndroid
                     }
                 }
             }
+        }
+
+        if (side.isServer() && isAndroid()) {
+            // Keep intentional changes made by Android abilities (notably Zero Calories); on the
+            // next tick, restore food/exhaustion but carry forward any natural-healing timer.
+            snapshotAndroidFoodStats();
         }
     }
 
@@ -966,6 +1024,11 @@ public class AndroidPlayer implements IEnergyStorage, IAndroid
     {
         if (!event.isCanceled())
         {
+            if (isAndroid() && "starve".equals(event.source.getDamageType())) {
+                event.setCanceled(true);
+                return;
+            }
+
             if (HURT_GLITCHING && event.ammount > 0)
             {
                 effects.setInteger("GlitchTime", modify(10, AndroidAttributes.attributeGlitchTime));
