@@ -41,6 +41,7 @@ public class MatterOverdriveItems {
     public static MOBaseItem creative_battery;
     public static MatterDust matter_dust;
     public static MatterDust matter_dust_refined;
+    public static MatterItem matterItem;
     public static IsolinearCircuit isolinear_circuit;
     public static MOBaseItem h_compensator;
     public static MOBaseItem integration_matrix;
@@ -113,6 +114,7 @@ public class MatterOverdriveItems {
 
         matter_dust = new MatterDust("matter_dust", false);
         matter_dust_refined = new MatterDust("matter_dust_refined", true);
+        matterItem = new MatterItem("matter");
         matter_scanner = new MatterScanner("matter_scanner");
         battery = new Battery("battery", 1 << 19, Reference.COLOR_MATTER, 400, 800);
         creative_battery = new CreativeBattery("creative_battery", 1 << 24, Reference.COLOR_HOLO_RED, 8192, 8192);
@@ -195,6 +197,7 @@ public class MatterOverdriveItems {
 
         matter_dust_refined.register();
         matter_dust.register();
+        matterItem.register();
         creative_battery.register();
         me_conversion_matrix.register();
         matter_scanner.register();

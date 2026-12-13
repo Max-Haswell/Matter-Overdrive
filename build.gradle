@@ -381,6 +381,15 @@ task verifyReleaseVariants {
 				'assets/mo/textures/blocks/molten_tritanium_Still.png', // GTNH-Web-Map requests this case-sensitive compatibility alias.
 				'assets/mo/textures/blocks/molten_tritanium_flowing.png'
 			]
+			def requiredMatterItemClassPaths = [
+				'matteroverdrive/items/MatterItem.class',
+				'matteroverdrive/items/MatterItem$MatterType.class'
+			]
+			def requiredMatterItemTexturePaths = [
+				'assets/mo/textures/items/2527.png',
+				'assets/mo/textures/items/unknown.png',
+				'assets/mo/textures/items/origin.png'
+			]
 			def requiredPylonClassPaths = [
 				'matteroverdrive/blocks/BlockPylon.class',
 				'matteroverdrive/client/render/block/RendererBlockPylon.class',
@@ -466,6 +475,25 @@ task verifyReleaseVariants {
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing a CE-adapted visual renderer: " + classPath)
 				}
+				requiredMatterItemClassPaths.each { classPath ->
+					if (releaseZip.getEntry(classPath) == null)
+						throw new GradleException("Release is missing the CE matter subtype item class: " + classPath)
+				}
+				requiredMatterItemTexturePaths.each { resourcePath ->
+					if (releaseZip.getEntry(resourcePath) == null)
+						throw new GradleException("Release is missing a matter subtype icon: " + resourcePath)
+				}
+				def matterItemClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/items/MatterItem.class'), 'ISO-8859-1')
+				['antimatter', 'darkmatter', 'redmatter', '2527', 'unknown', 'origin'].each { token ->
+					if (!matterItemClassText.contains(token))
+						throw new GradleException("Release matter item is missing CE subtype data: " + token)
+				}
+				def matterItemRegistryText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/init/MatterOverdriveItems.class'), 'ISO-8859-1')
+				if (!matterItemRegistryText.contains('matteroverdrive/items/MatterItem')
+						|| !matterItemRegistryText.contains('matter'))
+					throw new GradleException('Release does not register the CE matter subtype item.')
 				def holoSignRendererText = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/client/render/tileentity/TileEntityRendererHoloSign.class'), 'ISO-8859-1')
 				if (!holoSignRendererText.contains('EnumChatFormatting')
@@ -512,7 +540,8 @@ task verifyReleaseVariants {
 						'matteroverdrive/entity/EntityVillagerMadScientist.class'), 'ISO-8859-1')
 				if (!madScientistDialogClass.contains('addTradeRouteOption'))
 					throw new GradleException('Release is missing the conditional Trade Route dialog option.')
-				def requiredQuestDroneAndUpdateLocaleKeys = [
+				def requiredReleaseLocaleKeys = [
+					'item.matter.antimatter.name', 'item.matter.darkmatter.name', 'item.matter.redmatter.name',
 					'quest.trade_route.title', 'quest.trade_route.info', 'quest.trade_route.info.2',
 					'quest.trade_route.objective.0', 'quest.trade_route.objective.1', 'quest.trade_route.objective.2',
 					'quest.stem_bolts.title', 'quest.stem_bolts.info.0', 'quest.stem_bolts.objective.0',
@@ -527,9 +556,9 @@ task verifyReleaseVariants {
 				['en_US', 'ru_RU'].each { locale ->
 					def localeText = new String(readReleaseEntry(releaseZip,
 							"assets/mo/lang/${locale}.lang"), 'UTF-8')
-					requiredQuestDroneAndUpdateLocaleKeys.each { key ->
+					requiredReleaseLocaleKeys.each { key ->
 						if (!localeText.readLines().any { line -> line.startsWith(key + '=') })
-							throw new GradleException("Release ${locale} localization is missing a required quest/Drone/update key: " + key)
+							throw new GradleException("Release ${locale} localization is missing a required item/quest/Drone/update key: " + key)
 					}
 				}
 				requiredPylonClassPaths.each { classPath ->
