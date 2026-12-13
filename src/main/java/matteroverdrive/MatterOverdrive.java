@@ -12,6 +12,7 @@ import matteroverdrive.compat.MatterOverdriveCompat;
 import matteroverdrive.core.CFG;
 import matteroverdrive.dialog.DialogRegistry;
 import matteroverdrive.entity.player.AndroidPlayer;
+import matteroverdrive.data.quest.logic.QuestLogicBecomeAndroidConversation;
 import matteroverdrive.handler.*;
 import matteroverdrive.handler.quest.Quests;
 import matteroverdrive.imc.MOIMCHandler;
@@ -139,6 +140,9 @@ public class MatterOverdrive {
         MatterOverdriveBioticStats.register(event);
         MatterOverdriveBioticStats.registerAll(configHandler, MatterOverdrive.statRegistry);
         MatterOverdriveQuests.init(event);
+        if (MatterOverdriveQuests.punyHumans != null) {
+            MatterOverdriveQuests.punyHumans.setQuestLogic(new QuestLogicBecomeAndroidConversation().setTalkToComplete(true));
+        }
         MatterOverdriveQuests.register(event, quests);
         MatterOverdriveDialogs.init(event, configHandler, dialogRegistry);
 
