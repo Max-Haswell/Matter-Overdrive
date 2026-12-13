@@ -213,9 +213,8 @@ public final class UpdateChecker {
     }
 
     private static void showUpdateNotice(Minecraft minecraft, String latestVersion) {
-        IChatComponent modNameLink = createReleaseLink(new ChatComponentText(Reference.MOD_DISPLAY_NAME));
         IChatComponent downloadUrlLink = createReleaseLink(new ChatComponentText(Reference.MOD_URL));
-        IChatComponent message = new ChatComponentTranslation("alert.new_update", modNameLink,
+        IChatComponent message = new ChatComponentTranslation("alert.new_update", Reference.MOD_DISPLAY_NAME,
                 displayVersion(latestVersion), displayVersion(Reference.getVersion()));
         message.setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD));
         message.appendSibling(new ChatComponentText(" "));

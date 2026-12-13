@@ -93,7 +93,8 @@ public class TileEntityRendererGravitationalAnomaly extends TileEntitySpecialRen
             GL11.glTranslated(x + 0.5D, y + 0.5D, z + 0.5D);
             GL11.glRotatef((float) (worldTime % 360L), 0.0F, 1.0F, 0.0F);
             bindTexture(core);
-            GL11.glColor4f(1.0F, 0.0F, 0.0F, 1.0F);
+            // Keep the core texture's blue-gray colors instead of tinting it red.
+            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
 
             Tessellator tessellator = Tessellator.instance;
             tessellator.startDrawingQuads();
