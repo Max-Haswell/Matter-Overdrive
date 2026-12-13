@@ -312,6 +312,10 @@ dialog.mad_scientist.undo.line=Why would you want to do that? The only way is by
 dialog.mad_scientist.undo.question=How do I reverse it!
 dialog.mad_scientist.whatDidYouDo.line=You are now an Android! You will no longer need food, sleep or oxygen. You can upgrade yourself with wonderful abilities in an Android Station and you will be able to see and do things you never imagined.
 dialog.mad_scientist.whatDidYouDo.question=What did you do to me?
+dialog.mad_scientist.trade_route_quest.0.question=Do you know anything about this trade route agreement?
+dialog.mad_scientist.trade_route_quest.0.line=It can't be! I thought it was lost when he died. I can't thank you enough for this. Here, take this...
+dialog.mad_scientist.trade_route_quest.1.question=I noticed the price. What are you trading?
+dialog.mad_scientist.trade_route_quest.1.line=What do you mean? It's nothing really, just some self-sealing stem bolts.
 dialog.mad_scientist.junkie.main.line=Hey there buddy [§6burp§r].;What's going on buddy.;
 dialog.mad_scientist.junkie.cocktail_quest.question=You said something about a cocktail?
 dialog.mad_scientist.junkie.cocktail_quest.question.accept=§aHell Yes!
@@ -763,6 +767,15 @@ quest.gmo.title=G.M.O.
 quest.gmo.info=Replicating vegetables? That's just absurd!/n/They taste awful; all that replicated food feels like eating plastic./n/No, we need something different. I just got my new biolistic particle delivery system, and I can't wait to test it. I see all these pathetic villagers planting crops, crawling in the dirt like animals. I need to get my hands on some crop gene sequences. The problem is these brainless villagers won't let me anywhere near their crops. Can you use my Data Pad and scan some for me? I'm sure I can give you something in return. I had some old android parts lying around.
 quest.gmo.objective.0=Scan $scanAmount/$maxScanAmount $block with the Scientist's Data Pad.
 quest.gmo.objective.1=Now scan $scanAmount/$maxScanAmount $block.
+quest.trade_route.title=Trading Routes
+quest.trade_route.info=I know the Orion sector is not the safest place to travel, but where is safe these days? I still can't understand how the Edux missed such a potential flaw. What were they thinking? Were they really that selfish?/n/I've lost many friends travelling through the Orion sector, but the pay is just too good to turn down./n/The crew will drop the cargo in the nearest village. I might even join them, but first I have to take care of something I promised a friend.
+quest.trade_route.info.2=As you open the captain's chest, you find a $itemName, signed with a digital seal establishing a trade route between Ticonderoga and the Overworld. You don't fully understand the language, but the price is unmistakable: a ridiculous amount of emeralds, even for a trade route. What kind of trade could require so many emeralds? Maybe you should ask one of the scientists on the planet.
+quest.trade_route.objective.0=Find and open the captain's chest.
+quest.trade_route.objective.1=Read the $itemName.
+quest.trade_route.objective.2=Talk to a $target.
+quest.stem_bolts.title=Self-Sealing Stem Bolts
+quest.stem_bolts.info.0=After speaking with the Mad Scientist, you are left with an uneasy feeling. The scientist was keeping something from you./n/You felt it ever since finding the trade route agreement, so you made a copy before handing it over. You may have missed something.
+quest.stem_bolts.objective.0=Read the $itemName.
 
 # GUI labels: android spawner, contracts, and data pad
 gui.android_spawner.kill_all=Kill All

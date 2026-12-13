@@ -240,6 +240,7 @@ task verifyReleaseVariants {
 				'assets/mo/textures/blocks/android_spawner.png',
 				'assets/mo/textures/blocks/construction_block.png',
 				'assets/mo/textures/blocks/pylon.png',
+				'assets/mo/textures/world/cargo_ship.png',
 				'assets/mo/textures/blocks/fusion_reactor_io.png',
 				'assets/mo/textures/blocks/fusion_reactor_coil.png',
 				'assets/mo/textures/blocks/star_map.png',
@@ -259,6 +260,17 @@ task verifyReleaseVariants {
 				'matteroverdrive/gui/GuiDimensionalPylon.class',
 				'matteroverdrive/world/DimensionalRifts.class'
 			]
+			def requiredCargoShipClassPaths = [
+				'matteroverdrive/world/MOWorldGenCargoShip.class',
+				'matteroverdrive/world/MOWorldGenCargoShip$Worker.class',
+				'matteroverdrive/data/quest/logic/QuestLogicTradeRoute.class',
+				'matteroverdrive/handler/QuestInteractionEventHandler.class',
+				'matteroverdrive/init/MatterOverdriveQuests.class',
+				'matteroverdrive/init/MatterOverdriveTradeRouteDialogs.class',
+				'matteroverdrive/data/quest/rewards/FailedPigQuestReward.class',
+				'matteroverdrive/data/quest/rewards/TradeRouteAgreementCopyReward.class',
+				'matteroverdrive/entity/EntityVillagerMadScientist.class'
+			]
 			def requiredPylonModelPaths = [
 				'assets/mo/models/block/pylon.obj',
 				'assets/mo/models/block/pylon.mtl'
@@ -272,6 +284,35 @@ task verifyReleaseVariants {
 				'assets/mo/sounds/blocks/pylon/electric_arc_3.ogg'
 			]
 			[clientZip, serverZip].each { releaseZip ->
+				requiredCargoShipClassPaths.each { classPath ->
+					if (releaseZip.getEntry(classPath) == null)
+						throw new GradleException("Release is missing the cargo-ship quest class: " + classPath)
+				}
+				def cargoQuestRegistry = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/init/MatterOverdriveQuests.class'), 'ISO-8859-1')
+				if (!cargoQuestRegistry.contains('trade_route') || !cargoQuestRegistry.contains('stem_bolts'))
+					throw new GradleException('Release quest registry does not contain both Cargo Ship quest IDs.')
+				def madScientistDialogClass = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/entity/EntityVillagerMadScientist.class'), 'ISO-8859-1')
+				if (!madScientistDialogClass.contains('addTradeRouteOption'))
+					throw new GradleException('Release is missing the conditional Trade Route dialog option.')
+				def requiredCargoQuestLocaleKeys = [
+					'quest.trade_route.title', 'quest.trade_route.info', 'quest.trade_route.info.2',
+					'quest.trade_route.objective.0', 'quest.trade_route.objective.1', 'quest.trade_route.objective.2',
+					'quest.stem_bolts.title', 'quest.stem_bolts.info.0', 'quest.stem_bolts.objective.0',
+					'dialog.mad_scientist.trade_route_quest.0.question',
+					'dialog.mad_scientist.trade_route_quest.0.line',
+					'dialog.mad_scientist.trade_route_quest.1.question',
+					'dialog.mad_scientist.trade_route_quest.1.line'
+				]
+				['en_US', 'ru_RU'].each { locale ->
+					def localeText = new String(readReleaseEntry(releaseZip,
+							"assets/mo/lang/${locale}.lang"), 'UTF-8')
+					requiredCargoQuestLocaleKeys.each { key ->
+						if (!localeText.readLines().any { line -> line.startsWith(key + '=') })
+							throw new GradleException("Release ${locale} localization is missing Cargo Ship quest key: " + key)
+					}
+				}
 				requiredPylonClassPaths.each { classPath ->
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing Dimensional Pylon class: " + classPath)

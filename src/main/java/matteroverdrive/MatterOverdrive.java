@@ -96,6 +96,7 @@ public class MatterOverdrive {
         FMLCommonHandler.instance().bus().register(tickHandler);
         FMLCommonHandler.instance().bus().register(playerEventHandler);
         MinecraftForge.EVENT_BUS.register(playerEventHandler);
+        MinecraftForge.EVENT_BUS.register(new QuestInteractionEventHandler());
         MinecraftForge.EVENT_BUS.register(bucketHandler);
         MinecraftForge.EVENT_BUS.register(blockHandler);
         MatterOverdriveFluids.init(event);
@@ -145,6 +146,7 @@ public class MatterOverdrive {
         }
         MatterOverdriveQuests.register(event, quests);
         MatterOverdriveDialogs.init(event, configHandler, dialogRegistry);
+        MatterOverdriveTradeRouteDialogs.init(dialogRegistry);
 
         MatterOverdriveRecipes.registerBlockRecipes(event);
         MatterOverdriveRecipes.registerItemRecipes(event);
