@@ -92,24 +92,30 @@ public class MatterOverdriveRecipes {
      */
     private static void registerColoredDecorativeRecipes() {
         for (int color = 0; color < DYE_ORE_NAMES.length; color++) {
-            addRecipe(new ShapedOreRecipe(
-                    new ItemStack(MatterOverdriveBlocks.getDecorative_tritanium_plate_colored, 8, color),
-                    "###", "#D#", "###",
-                    '#', MatterOverdriveBlocks.decorative_tritanium_plate,
-                    'D', getDyeOreIngredients(color)));
-            addRecipe(new ShapedOreRecipe(
-                    new ItemStack(MatterOverdriveBlocks.decorative_floor_tile_colored, 32, color),
-                    "#P#", "#D#", "#P#",
-                    '#', Blocks.clay,
-                    'P', MatterOverdriveItems.tritanium_ingot,
-                    'D', getDyeOreIngredients(color)));
-            addRecipe(new ShapedOreRecipe(
-                    new ItemStack(MatterOverdriveBlocks.decorative_floor_tiles_colored, 32, color),
-                    "#P#", "#D#", "###",
-                    '#', Blocks.clay,
-                    'P', MatterOverdriveItems.tritanium_plate,
-                    'D', getDyeOreIngredients(color)));
+            for (ItemStack dyeIngredient : getDyeOreIngredients(color)) {
+                registerColoredDecorativeRecipeSet(color, dyeIngredient);
+            }
         }
+    }
+
+    private static void registerColoredDecorativeRecipeSet(int color, ItemStack dyeIngredient) {
+        addRecipe(new ShapedOreRecipe(
+                new ItemStack(MatterOverdriveBlocks.getDecorative_tritanium_plate_colored, 8, color),
+                "###", "#D#", "###",
+                '#', MatterOverdriveBlocks.decorative_tritanium_plate,
+                'D', dyeIngredient));
+        addRecipe(new ShapedOreRecipe(
+                new ItemStack(MatterOverdriveBlocks.decorative_floor_tile_colored, 32, color),
+                "#P#", "#D#", "#P#",
+                '#', Blocks.clay,
+                'P', MatterOverdriveItems.tritanium_ingot,
+                'D', dyeIngredient));
+        addRecipe(new ShapedOreRecipe(
+                new ItemStack(MatterOverdriveBlocks.decorative_floor_tiles_colored, 32, color),
+                "#P#", "#D#", "###",
+                '#', Blocks.clay,
+                'P', MatterOverdriveItems.tritanium_plate,
+                'D', dyeIngredient));
     }
 
     private static ArrayList<ItemStack> getDyeOreIngredients(int color) {
@@ -117,15 +123,27 @@ public class MatterOverdriveRecipes {
         for (String oreName : DYE_ORE_NAMES[color]) {
             for (ItemStack oreStack : OreDictionary.getOres(oreName)) {
                 if (oreStack != null) {
-                    ingredients.add(oreStack.copy());
+                    addUniqueDyeIngredient(ingredients, oreStack);
                 }
             }
         }
 
         // Keep the recipes available even when a modpack has not populated the
         // optional dye OreDictionary entry (or only uses the legacy alias).
-        ingredients.add(new ItemStack(Items.dye, 1, color));
+        addUniqueDyeIngredient(ingredients, new ItemStack(Items.dye, 1, color));
         return ingredients;
+    }
+
+    private static void addUniqueDyeIngredient(ArrayList<ItemStack> ingredients, ItemStack candidate) {
+        for (ItemStack ingredient : ingredients) {
+            if (ItemStack.areItemStacksEqual(ingredient, candidate)) {
+                return;
+            }
+        }
+
+        ItemStack singleItem = candidate.copy();
+        singleItem.stackSize = 1;
+        ingredients.add(singleItem);
     }
 
     public static void registerItemRecipes(FMLInitializationEvent event) {
