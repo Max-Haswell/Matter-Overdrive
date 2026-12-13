@@ -36,6 +36,7 @@ import matteroverdrive.init.MatterOverdriveBioticStats;
 import matteroverdrive.items.SpacetimeEqualizer;
 import matteroverdrive.machines.MachineNBTCategory;
 import matteroverdrive.util.MOLog;
+import matteroverdrive.util.MOStringHelper;
 import matteroverdrive.util.MatterHelper;
 import matteroverdrive.util.TimeTracker;
 import matteroverdrive.util.math.MOMathHelper;
@@ -830,11 +831,11 @@ public class TileEntityGravitationalAnomaly extends MOTileEntity
 	public void addInfo(World world, double x, double y, double z, List<String> infos)
 	{
 		DecimalFormat format = new DecimalFormat("#.##");
-		infos.add("Mass: " + this.mass);
-		infos.add("Range: " + format.format(this.getMaxRange()));
-		infos.add("Brake Range: " + format.format(this.getBlockBreakRange()));
-		infos.add("Horizon: " + format.format(this.getEventHorizon()));
-		infos.add("Brake Lvl: " + format.format(this.getBreakStrength()));
+		infos.add(MOStringHelper.translateToLocal("info.gravitational_anomaly.mass") + ": " + this.mass);
+		infos.add(MOStringHelper.translateToLocal("info.gravitational_anomaly.range") + ": " + format.format(this.getMaxRange()));
+		infos.add(MOStringHelper.translateToLocal("info.gravitational_anomaly.break_range") + ": " + format.format(this.getBlockBreakRange()));
+		infos.add(MOStringHelper.translateToLocal("info.gravitational_anomaly.horizon") + ": " + format.format(this.getEventHorizon()));
+		infos.add(MOStringHelper.translateToLocal("info.gravitational_anomaly.break_strength") + ": " + format.format(this.getBreakStrength()));
 	}
 
 	@Override

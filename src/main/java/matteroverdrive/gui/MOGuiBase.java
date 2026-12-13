@@ -32,6 +32,8 @@ import java.util.List;
 public abstract class MOGuiBase extends GuiContainer implements IButtonHandler, ITextHandler, IListHandler, GuiElementList {
     private static final int MAX_TOOLTIP_LINE_WIDTH = 300;
 
+    private final int contentXSize;
+
     public static final SoundHandler guiSoundManager = FMLClientHandler.instance().getClient().getSoundHandler();
     protected int currentPage = -1;
     protected int mouseX = 0;
@@ -60,10 +62,11 @@ public abstract class MOGuiBase extends GuiContainer implements IButtonHandler, 
         super(container);
         background = new ScaleTexture(new ResourceLocation(Reference.PATH_ELEMENTS + "base_gui_hotbar.png"), 92, 77);
         background.setOffsets(57, 34, 42, 34);
-        this.xSize = width;
+        this.contentXSize = width;
+        this.xSize = contentXSize;
         this.ySize = height;
-        sidePannel = new SidePannel(this, xSize - 12, 33, ySize - 34);
-        closeButton = new CloseButton(this, this, xSize - 17, 6, "close");
+        sidePannel = new SidePannel(this, contentXSize - 12, 33, ySize - 34);
+        closeButton = new CloseButton(this, this, contentXSize - 17, 6, "close");
         this.texW = 224;
         this.texH = 176;
         super.width = width;
@@ -78,8 +81,23 @@ public abstract class MOGuiBase extends GuiContainer implements IButtonHandler, 
     }
     //endregion
 
+    private void updateSidePanelGuiWidth() {
+        if (sidePannel == null || !sidePannel.isOpenable()) {
+            return;
+        }
+
+        // The closed tab extends four pixels past the canvas; the open panel extends 41.
+        int overflow = sidePannel.IsOpen() ? 41 : 4;
+        int adjustedXSize = contentXSize + overflow;
+        if (this.xSize != adjustedXSize) {
+            this.xSize = adjustedXSize;
+            this.guiLeft = (this.width - this.xSize) / 2;
+        }
+    }
+
     @Override
     public void initGui() {
+        updateSidePanelGuiWidth();
         super.initGui();
         this.elements.clear();
         for (ElementBaseGroup page : pages) {
@@ -101,6 +119,9 @@ public abstract class MOGuiBase extends GuiContainer implements IButtonHandler, 
     //region Main Draw Methods
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTick) {
+        updateSidePanelGuiWidth();
+        this.mouseX = mouseX - this.guiLeft;
+        this.mouseY = mouseY - this.guiTop;
         this.updateElementInformation();
         super.drawScreen(mouseX, mouseY, partialTick);
         if (this.tooltips && this.mc.thePlayer.inventory.getItemStack() == null) {
@@ -119,7 +140,7 @@ public abstract class MOGuiBase extends GuiContainer implements IButtonHandler, 
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         //RenderUtils.drawSizeableBackground(guiLeft, guiTop, xSize, ySize, texW, texH, texture, this.zLevel, 57);
         if (background != null) {
-            background.render(guiLeft, guiTop, xSize, ySize);
+            background.render(guiLeft, guiTop, contentXSize, ySize);
         }
 
         mouseX = x - guiLeft;
