@@ -554,8 +554,8 @@ task.store_pattern.state.FINISHED.description=Шаблон предмета ус
 task.replicate_pattern.state.WAITING.description=Поиск доступных репликаторов.
 
 # Информация
-info.mo.updater.download=скачать
-info.mo.updater.hover=Нажмите, чтобы загрузить последнюю версию.
+info.mo.updater.download=Скачать: %s
+info.mo.updater.hover=Нажмите, чтобы открыть страницу релизов Matter Overdrive Megadrive.
 
 # Настройки
 config.machine_options.name=Машины
@@ -590,7 +590,7 @@ alert.no_access_default=Доступ к $0 запрещён.
 alert.not_android=Биологическое существо обнаружено! Доступ закрыт!
 alert.no_rights.break=Только владелец может сломать $0.
 alert.no_rights.dismantle=Только владелец может демонтировать $0.
-alert.new_update=Доступна новая версия!
+alert.new_update=Доступна новая версия %1$s: %2$s (у вас %3$s).
 alert.starmap.ship_arrive=§3%1$s §rприбыл на §3%2$s§r!
 alert.starmap.on_build=§3%1$s §rбыл построен на §3%2$s§r!
 

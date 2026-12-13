@@ -364,7 +364,19 @@ task verifyReleaseVariants {
 				'assets/mo/textures/gui/items/minimap_target.png',
 				'assets/mo/textures/items/omni_tool.png',
 				'assets/mo/textures/blocks/gravitational_anomaly_core.png',
+				'assets/mo/textures/blocks/gravitational_anomaly.png',
 				'assets/mo/textures/blocks/black.png',
+				'assets/mo/textures/blocks/spacetime_accelerator_sides.png',
+				'assets/mo/textures/blocks/spacetime_accelerator_top_bottom.png',
+				'assets/mo/textures/blocks/spacetime_accelerator_bottom_sides_ns.png',
+				'assets/mo/textures/blocks/spacetime_accelerator_bottom_sides_ew.png',
+				'assets/mo/textures/blocks/spacetime_accelerator_bottom_face.png',
+				'assets/mo/textures/blocks/spacetime_accelerator_middle_sides.png',
+				'assets/mo/textures/blocks/spacetime_accelerator_middle_top.png',
+				'assets/mo/textures/blocks/spacetime_accelerator_middle_bottom.png',
+				'assets/mo/textures/blocks/spacetime_accelerator_top_sides_ns.png',
+				'assets/mo/textures/blocks/spacetime_accelerator_top_sides_ew.png',
+				'assets/mo/textures/blocks/spacetime_accelerator_top_face.png',
 				'assets/mo/textures/blocks/molten_tritanium_still.png',
 				'assets/mo/textures/blocks/molten_tritanium_Still.png', // GTNH-Web-Map requests this case-sensitive compatibility alias.
 				'assets/mo/textures/blocks/molten_tritanium_flowing.png'
@@ -399,7 +411,9 @@ task verifyReleaseVariants {
 			]
 			def requiredCeVisualPortClassPaths = [
 				'matteroverdrive/client/render/tileentity/TileEntityRendererHoloSign.class',
-				'matteroverdrive/client/render/tileentity/TileEntityRendererGravitationalAnomaly.class'
+				'matteroverdrive/client/render/tileentity/TileEntityRendererGravitationalAnomaly.class',
+				'matteroverdrive/blocks/BlockSpacetimeAccelerator.class',
+				'matteroverdrive/client/render/block/RendererBlockSpacetimeAccelerator.class'
 			]
 			def requiredPylonModelPaths = [
 				'assets/mo/models/block/pylon.obj',
@@ -454,12 +468,15 @@ task verifyReleaseVariants {
 				if (!updateCheckerClass.contains('Matter-Overdrive-Megadrive/releases/latest')
 						|| !updateCheckerClass.contains('Matter-Overdrive-Megadrive/releases'))
 					throw new GradleException('Release update checker does not target the Megadrive releases page.')
-				def droneRendererRegistration = new String(readReleaseEntry(releaseZip,
+				def clientRendererRegistration = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/proxy/ClientProxy.class'), 'ISO-8859-1')
-				if (!droneRendererRegistration.contains('EntityRendererDrone')
-						|| !droneRendererRegistration.contains('EntityDrone')
-						|| !droneRendererRegistration.contains('UpdateChecker'))
+				if (!clientRendererRegistration.contains('EntityRendererDrone')
+						|| !clientRendererRegistration.contains('EntityDrone')
+						|| !clientRendererRegistration.contains('UpdateChecker'))
 					throw new GradleException('Release does not register the Drone renderer and client update checker.')
+				if (!clientRendererRegistration.contains('RendererBlockSpacetimeAccelerator')
+						|| !clientRendererRegistration.contains('spacetimeAccelerator'))
+					throw new GradleException('Release does not register the Spacetime Accelerator cuboid renderer.')
 				def matterContainerClass = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/items/MatterContainer.class'), 'ISO-8859-1')
 				if (!matterContainerClass.contains('transferFluidToHandler'))
@@ -489,7 +506,8 @@ task verifyReleaseVariants {
 					'dialog.mad_scientist.trade_route_quest.1.question',
 					'dialog.mad_scientist.trade_route_quest.1.line',
 					'entity.drone.name', 'entity.drone.claimed', 'entity.drone.following', 'entity.drone.parked',
-					'config.client.check_for_updates.name'
+					'config.client.check_for_updates.name', 'alert.new_update',
+					'info.mo.updater.download', 'info.mo.updater.hover'
 				]
 				['en_US', 'ru_RU'].each { locale ->
 					def localeText = new String(readReleaseEntry(releaseZip,

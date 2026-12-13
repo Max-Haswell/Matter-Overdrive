@@ -11,6 +11,7 @@ import matteroverdrive.util.MOLog;
 import net.minecraft.client.Minecraft;
 import net.minecraft.event.ClickEvent;
 import net.minecraft.event.HoverEvent;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChatStyle;
@@ -44,6 +45,14 @@ public final class UpdateChecker {
             return;
         }
 
+        Minecraft minecraft = Minecraft.getMinecraft();
+        if (!isInReadyWorld(minecraft)) {
+            return;
+        }
+
+        // Wait until the player has actually joined a world. In singleplayer, also
+        // wait for the integrated server loop to be running; remote-server clients
+        // reach this point only after the login/world hand-off has completed.
         if (!checkStarted) {
             checkStarted = true;
             if (MatterOverdrive.configHandler.getBool(ConfigurationHandler.KEY_CHECK_FOR_UPDATES,
@@ -52,12 +61,23 @@ public final class UpdateChecker {
             }
         }
 
-        Minecraft minecraft = Minecraft.getMinecraft();
         String version = pendingVersion;
-        if (version != null && minecraft.thePlayer != null && minecraft.theWorld != null) {
+        if (version != null) {
             pendingVersion = null;
             showUpdateNotice(minecraft, version);
         }
+    }
+
+    private static boolean isInReadyWorld(Minecraft minecraft) {
+        if (minecraft.thePlayer == null || minecraft.theWorld == null) {
+            return false;
+        }
+
+        if (minecraft.isSingleplayer()) {
+            MinecraftServer integratedServer = minecraft.getIntegratedServer();
+            return integratedServer != null && integratedServer.isServerRunning();
+        }
+        return true;
     }
 
     private void startBackgroundCheck() {
@@ -193,19 +213,34 @@ public final class UpdateChecker {
     }
 
     private static void showUpdateNotice(Minecraft minecraft, String latestVersion) {
-        IChatComponent message = new ChatComponentTranslation("alert.new_update");
+        IChatComponent modNameLink = createReleaseLink(new ChatComponentText(Reference.MOD_DISPLAY_NAME));
+        IChatComponent downloadUrlLink = createReleaseLink(new ChatComponentText(Reference.MOD_URL));
+        IChatComponent message = new ChatComponentTranslation("alert.new_update", modNameLink,
+                displayVersion(latestVersion), displayVersion(Reference.getVersion()));
         message.setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD));
-        message.appendSibling(new ChatComponentText(" " + latestVersion + " "));
+        message.appendSibling(new ChatComponentText(" "));
+        message.appendSibling(new ChatComponentTranslation("info.mo.updater.download", downloadUrlLink));
+        minecraft.thePlayer.addChatMessage(message);
+    }
 
-        IChatComponent downloadLink = new ChatComponentTranslation("info.mo.updater.download");
+    private static IChatComponent createReleaseLink(IChatComponent text) {
         ChatStyle linkStyle = new ChatStyle();
         linkStyle.setColor(EnumChatFormatting.AQUA);
         linkStyle.setUnderlined(Boolean.TRUE);
         linkStyle.setChatClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, Reference.MOD_URL));
         linkStyle.setChatHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
                 new ChatComponentTranslation("info.mo.updater.hover")));
-        downloadLink.setChatStyle(linkStyle);
-        message.appendSibling(downloadLink);
-        minecraft.thePlayer.addChatMessage(message);
+        text.setChatStyle(linkStyle);
+        return text;
+    }
+
+    private static String displayVersion(String version) {
+        if (version == null || version.isEmpty()) {
+            return "v";
+        }
+        if (version.charAt(0) == 'v' || version.charAt(0) == 'V') {
+            return "v" + version.substring(1);
+        }
+        return "v" + version;
     }
 }

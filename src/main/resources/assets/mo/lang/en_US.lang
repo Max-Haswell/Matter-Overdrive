@@ -603,8 +603,8 @@ task.store_pattern.state.FINISHED.description=Item Pattern Successfully Stored.
 
 task.replicate_pattern.state.WAITING.description=Searching for Available Replicators.
 
-info.mo.updater.download=download
-info.mo.updater.hover=Click to download the latest version.
+info.mo.updater.download=Download: %s
+info.mo.updater.hover=Click to open the Matter Overdrive Megadrive releases page.
 
 ##########################################################################################################
 # Config
@@ -642,7 +642,7 @@ alert.no_access_default=Access denied to $0
 alert.not_android=Biological Entity Detected! Access Denied!
 alert.no_rights.break=Only the owner can break the $0
 alert.no_rights.dismantle=Only the owner can dismantle the $0
-alert.new_update=A new version is available!
+alert.new_update=A new version of %1$s is available: %2$s (you have %3$s).
 alert.starmap.ship_arrive=§3%1$s §rhas arrived at §3%2$s§r!
 alert.starmap.on_build=§3%1$s §rwas built at §3%2$s§r!
 

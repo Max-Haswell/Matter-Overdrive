@@ -12,6 +12,7 @@ import matteroverdrive.client.UpdateChecker;
 import matteroverdrive.client.render.HoloIcons;
 import matteroverdrive.client.render.entity.EntityRendererDrone;
 import matteroverdrive.client.render.block.RendererBlockPylon;
+import matteroverdrive.client.render.block.RendererBlockSpacetimeAccelerator;
 import matteroverdrive.client.render.tileentity.TileEntityRendererDimensionalPylon;
 import matteroverdrive.client.render.IInventoryRender;
 import matteroverdrive.client.resources.data.WeaponMetadataSection;
@@ -95,6 +96,9 @@ public class ClientProxy extends CommonProxy {
         RendererBlockPylon pylonBlockRenderer = new RendererBlockPylon();
         RenderingRegistry.registerBlockHandler(pylonBlockRenderer);
         MatterOverdriveBlocks.pylon.setRenderId(pylonBlockRenderer.getRenderId());
+        RendererBlockSpacetimeAccelerator spacetimeAcceleratorRenderer = new RendererBlockSpacetimeAccelerator();
+        RenderingRegistry.registerBlockHandler(spacetimeAcceleratorRenderer);
+        MatterOverdriveBlocks.spacetimeAccelerator.setRenderId(spacetimeAcceleratorRenderer.getRenderId());
         renderHandler.registerTileEntitySpecialRenderers();
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityMachineDimensionalPylon.class,
                 new TileEntityRendererDimensionalPylon());
