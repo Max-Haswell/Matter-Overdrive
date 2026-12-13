@@ -41,8 +41,8 @@ tasks.withType(JavaCompile).all {
 	targetCompatibility = JavaVersion.VERSION_1_8
 }
 
-version = "1.7.10-0.4.2-hotfix33"
-ext.modReleaseVersion = "1.35"
+version = "1.7.10-0.4.2-hotfix34"
+ext.modReleaseVersion = "1.36"
 group = "matteroverdrive"
 archivesBaseName = "MatterOverdrive"
 
