@@ -11,6 +11,7 @@ import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.IRecipe;
+import net.minecraftforge.oredict.OreDictionary;
 import net.minecraftforge.oredict.RecipeSorter;
 import net.minecraftforge.oredict.ShapedOreRecipe;
 import net.minecraftforge.oredict.ShapelessOreRecipe;
@@ -21,6 +22,14 @@ import java.util.List;
 public class MatterOverdriveRecipes {
     public static final List<IRecipe> recipes = new ArrayList<>();
 
+    // The 1.12 recipe data uses the modern LightGray name; legacy Forge commonly
+    // registers this dye as Silver, so accept both OreDictionary aliases.
+    private static final String[][] DYE_ORE_NAMES = {
+            {"dyeBlack"}, {"dyeRed"}, {"dyeGreen"}, {"dyeBrown"},
+            {"dyeBlue"}, {"dyePurple"}, {"dyeCyan"}, {"dyeLightGray", "dyeSilver"},
+            {"dyeGray"}, {"dyePink"}, {"dyeLime"}, {"dyeYellow"},
+            {"dyeLightBlue"}, {"dyeMagenta"}, {"dyeOrange"}, {"dyeWhite"}
+    };
 
     public static void registerBlockRecipes(FMLInitializationEvent event) {
         RecipeSorter.register("mo:energy_pack_recipe", EnergyPackRecipe.class, RecipeSorter.Category.SHAPELESS, "");
@@ -72,6 +81,51 @@ public class MatterOverdriveRecipes {
         addShapedRecipe(new ItemStack(MatterOverdriveBlocks.decorative_white_plate, 8), "#W#", "###", "#W#", '#', MatterOverdriveBlocks.decorative_tritanium_plate, 'W', Blocks.wool);
         addShapedRecipe(new ItemStack(MatterOverdriveBlocks.decorative_coils, 9), "###", "#C#", "###", '#', MatterOverdriveBlocks.decorative_tritanium_plate, 'C', MatterOverdriveItems.s_magnet);
         addShapedRecipe(new ItemStack(MatterOverdriveBlocks.decorative_stripes, 8), "#B#", "###", "#Y#", '#', MatterOverdriveBlocks.decorative_tritanium_plate, 'B', new ItemStack(Items.dye), 'Y', new ItemStack(Items.dye, 11));
+        addRecipe(new ShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.decorative_tritanium_lamp, 2),
+                "###", "#G#", "GGG", '#', MatterOverdriveBlocks.decorative_tritanium_plate, 'G', "dustGlowstone"));
+        registerColoredDecorativeRecipes();
+    }
+
+    /**
+     * Ports the CE dye recipes for the existing legacy metadata blocks without
+     * registering a second set of block IDs. Metadata follows vanilla dye order.
+     */
+    private static void registerColoredDecorativeRecipes() {
+        for (int color = 0; color < DYE_ORE_NAMES.length; color++) {
+            addRecipe(new ShapedOreRecipe(
+                    new ItemStack(MatterOverdriveBlocks.getDecorative_tritanium_plate_colored, 8, color),
+                    "###", "#D#", "###",
+                    '#', MatterOverdriveBlocks.decorative_tritanium_plate,
+                    'D', getDyeOreIngredients(color)));
+            addRecipe(new ShapedOreRecipe(
+                    new ItemStack(MatterOverdriveBlocks.decorative_floor_tile_colored, 32, color),
+                    "#P#", "#D#", "#P#",
+                    '#', Blocks.clay,
+                    'P', MatterOverdriveItems.tritanium_ingot,
+                    'D', getDyeOreIngredients(color)));
+            addRecipe(new ShapedOreRecipe(
+                    new ItemStack(MatterOverdriveBlocks.decorative_floor_tiles_colored, 32, color),
+                    "#P#", "#D#", "###",
+                    '#', Blocks.clay,
+                    'P', MatterOverdriveItems.tritanium_plate,
+                    'D', getDyeOreIngredients(color)));
+        }
+    }
+
+    private static ArrayList<ItemStack> getDyeOreIngredients(int color) {
+        ArrayList<ItemStack> ingredients = new ArrayList<>();
+        for (String oreName : DYE_ORE_NAMES[color]) {
+            for (ItemStack oreStack : OreDictionary.getOres(oreName)) {
+                if (oreStack != null) {
+                    ingredients.add(oreStack.copy());
+                }
+            }
+        }
+
+        // Keep the recipes available even when a modpack has not populated the
+        // optional dye OreDictionary entry (or only uses the legacy alias).
+        ingredients.add(new ItemStack(Items.dye, 1, color));
+        return ingredients;
     }
 
     public static void registerItemRecipes(FMLInitializationEvent event) {

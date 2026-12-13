@@ -430,10 +430,25 @@ task verifyReleaseVariants {
 			def requiredCeAudioPaths = [
 				'assets/mo/sounds/gui/button_loud_1.ogg'
 			]
+			def requiredDecorativeRecipeTokens = [
+				'decorative_tritanium_lamp',
+				'getDecorative_tritanium_plate_colored',
+				'decorative_floor_tile_colored',
+				'decorative_floor_tiles_colored',
+				'dyeBlack', 'dyeRed', 'dyeGreen', 'dyeBrown', 'dyeBlue', 'dyePurple', 'dyeCyan',
+				'dyeLightGray', 'dyeSilver', 'dyeGray', 'dyePink', 'dyeLime', 'dyeYellow',
+				'dyeLightBlue', 'dyeMagenta', 'dyeOrange', 'dyeWhite'
+			]
 			[clientZip, serverZip].each { releaseZip ->
 				requiredCargoShipClassPaths.each { classPath ->
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing the cargo-ship quest class: " + classPath)
+				}
+				def decorativeRecipeClass = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/init/MatterOverdriveRecipes.class'), 'ISO-8859-1')
+				requiredDecorativeRecipeTokens.each { token ->
+					if (!decorativeRecipeClass.contains(token))
+						throw new GradleException("Release is missing CE decorative recipe registration data: " + token)
 				}
 				requiredDroneClassPaths.each { classPath ->
 					if (releaseZip.getEntry(classPath) == null)
