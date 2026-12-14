@@ -35,6 +35,8 @@ public class ConfigurationHandler {
     public static final String CATEGORY_ANDROID_HUD = CATEGORY_CLIENT + "." + "android_hud";
     public static final String CATEGORY_STARMAP = "starmap";
     public static final String CATEGORY_SERVER = "server";
+    public static final String CATEGORY_WEAPON = "weapon values";
+    public static final String KEY_WEAPON_ENERGY_PACK_VALUE = "energy pack value";
     public static final String CATEGORY_ENCHANTMENTS = "enchantments";
     public static final String CATEGORY_ENTITIES = "entities";
     public static final String CATEGORY_ANDROID_PLAYER = CATEGORY_ENTITIES + "." + "android_player";
@@ -88,6 +90,10 @@ public class ConfigurationHandler {
         category = config.getCategory(CATEGORY_SERVER);
         updateCategoryLang(category);
         category.setComment("Options for the " + Reference.MOD_DISPLAY_NAME + " server");
+
+        category = config.getCategory(CATEGORY_WEAPON);
+        category.setComment("Configurable weapon values.");
+        updateCategoryLang(category);
 
         category = config.getCategory(CATEGORY_ENTITIES);
         updateCategoryLang(category);
@@ -224,10 +230,11 @@ public class ConfigurationHandler {
 
     @SubscribeEvent
     public void onConfigChanged(ConfigChangedEvent.OnConfigChangedEvent eventArgs) {
-        if (eventArgs.modID.equals(Reference.MOD_ID)) {
-            config.save();
+        if (!Reference.MOD_ID.equals(eventArgs.modID)) {
+            return;
         }
 
+        config.save();
         for (IConfigSubscriber subscriber : subscribers) {
             subscriber.onConfigChanged(this);
         }
@@ -239,6 +246,7 @@ public class ConfigurationHandler {
         list.add(new ConfigElement<ConfigCategory>(getCategory(ConfigurationHandler.CATEGORY_WORLD_GEN)));
         list.add(new ConfigElement<ConfigCategory>(getCategory(ConfigurationHandler.CATEGORY_MATTER_NETWORK)));
         list.add(new ConfigElement<ConfigCategory>(getCategory(ConfigurationHandler.CATEGORY_MACHINES)));
+        list.add(new ConfigElement<ConfigCategory>(getCategory(ConfigurationHandler.CATEGORY_WEAPON)));
         list.add(new ConfigElement<ConfigCategory>(getCategory(ConfigurationHandler.CATEGORY_MATTER)));
         list.add(new ConfigElement<ConfigCategory>(getCategory(ConfigurationHandler.CATEGORY_STARMAP)));
         list.add(new ConfigElement<ConfigCategory>(getCategory(ConfigurationHandler.CATEGORY_ABILITIES)));

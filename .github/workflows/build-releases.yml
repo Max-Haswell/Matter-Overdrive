@@ -78,6 +78,9 @@ jobs:
       - name: Validate CE android biotic ability ports
         run: python3 scripts/verify-biotic-stat-ports.py
 
+      - name: Validate Energy Pack configuration and config-event dispatch
+        run: python3 scripts/verify-energy-pack-config-port.py
+
       - name: Check out the source branch for the version commit
         if: ${{ github.ref_type == 'branch' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
         shell: bash
