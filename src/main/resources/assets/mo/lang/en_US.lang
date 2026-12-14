@@ -626,6 +626,13 @@ info.mo.updater.hover=Click to open the Matter Overdrive Megadrive releases page
 # Config
 config.machine_options.name=Machines
 config.world_gen.name=World Generation
+config.world_gen.generate_house.name=Generate Mad Scientist Village House
+config.world_gen.android_house_spawn_chance.name=Android House Selection Weight (0-100)
+config.world_gen.sand_pit_spawn_chance.name=Sand Pit Selection Weight (0-100)
+config.world_gen.crashed_ship_spawn_chance.name=Crashed Space Ship Selection Weight (0-100)
+config.world_gen.underwater_base_spawn_chance.name=Underwater Base Selection Weight (0-100)
+config.world_gen.cargo_ship_spawn_chance.name=Cargo Ship Selection Weight (0-100)
+config.structure_gen_blacklist.name=Structure Dimension Blacklist
 config.matter_network.name=Matter Network
 config.matter_registry.name=Matter Registry
 config.matter_registry.item_overrides.name=Override

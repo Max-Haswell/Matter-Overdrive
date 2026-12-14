@@ -34,6 +34,7 @@ public class MOWorldGen implements IWorldGenerator, IConfigSubscriber {
     public List<WeightedRandomMOWorldGenBuilding> buildings;
     public Queue<MOWorldGenBuilding.WorldGenBuildingWorker> worldGenBuildingQueue;
     HashSet<Integer> oreDimentionsBlacklist;
+    private final Set<Integer> structureDimensionBlacklist = new HashSet<Integer>();
 
     boolean generateTritanium;
     boolean generateDilithium;
@@ -157,7 +158,8 @@ public class MOWorldGen implements IWorldGenerator, IConfigSubscriber {
     }
 
     private void startGenerateBuildings(World world, Random random, int chunkX, int chunkZ, IChunkProvider chunkGenerator, IChunkProvider chunkProvider) {
-        if (generateBuildings && random.nextDouble() < BUILDING_SPAWN_CHANCE) {
+        if (generateBuildings && !structureDimensionBlacklist.contains(world.provider.dimensionId)
+                && random.nextDouble() < BUILDING_SPAWN_CHANCE) {
             int XCoord = chunkX * 16 + random.nextInt(16);
             int ZCoord = chunkZ * 16 + random.nextInt(16);
             int YCoord = world.getHeightValue(XCoord, ZCoord) - 2;
@@ -188,7 +190,11 @@ public class MOWorldGen implements IWorldGenerator, IConfigSubscriber {
     }
 
     public WeightedRandomMOWorldGenBuilding getRandomBuilding(World world, int x, int y, int z, Random random) {
-        return getBuilding(random, world, x, y, z, buildings, random.nextInt(getTotalBuildingsWeight(random, world, x, y, z, buildings)));
+        int totalWeight = getTotalBuildingsWeight(random, world, x, y, z, buildings);
+        if (totalWeight <= 0) {
+            return null;
+        }
+        return getBuilding(random, world, x, y, z, buildings, random.nextInt(totalWeight));
     }
 
     public int getTotalBuildingsWeight(Random random, World world, int x, int y, int z, Collection p_76272_0_) {
@@ -239,6 +245,58 @@ public class MOWorldGen implements IWorldGenerator, IConfigSubscriber {
             this.oreDimentionsBlacklist.add(oreDimentionBlacklist[i]);
         }
         generateBuildings = config.getBool("generate buildings", ConfigurationHandler.CATEGORY_WORLD_GEN, true, "Should Matter Overdrive Megadrive buildings generate (ImageGen)?");
+
+        Property houseProperty = config.config.get(ConfigurationHandler.CATEGORY_WORLD_GEN, ConfigurationHandler.KEY_HOUSE, true);
+        houseProperty.setComment("Should the Matter Overdrive Mad Scientist village house generate?");
+        houseProperty.setLanguageKey("config.world_gen.generate_house.name");
+        MadScientistHouse.generateBuilding = houseProperty.getBoolean(true);
+
+        updateBuildingWeight(config, "android_house", ConfigurationHandler.KEY_ANDROID_HOUSE_SPAWN_CHANCE,
+                20, "config.world_gen.android_house_spawn_chance.name", "Android House");
+        updateBuildingWeight(config, "sand_pit_house", ConfigurationHandler.KEY_SAND_PIT_SPAWN_CHANCE,
+                100, "config.world_gen.sand_pit_spawn_chance.name", "Sand Pit");
+        updateBuildingWeight(config, "crashed_ship", ConfigurationHandler.KEY_CRASHED_SHIP_SPAWN_CHANCE,
+                60, "config.world_gen.crashed_ship_spawn_chance.name", "Crashed Space Ship");
+        updateBuildingWeight(config, "underwater_base", ConfigurationHandler.KEY_UNDERWATER_BASE_SPAWN_CHANCE,
+                20, "config.world_gen.underwater_base_spawn_chance.name", "Underwater Base");
+        updateBuildingWeight(config, "cargo_ship", ConfigurationHandler.KEY_CARGO_SHIP_SPAWN_CHANCE,
+                5, "config.world_gen.cargo_ship_spawn_chance.name", "Cargo Ship");
+
+        structureDimensionBlacklist.clear();
+        Property structureBlacklist = config.config.get(ConfigurationHandler.CATEGORY_WORLD_GEN,
+                ConfigurationHandler.KEY_STRUCTURE_GEN_BLACKLIST, new int[0]);
+        structureBlacklist.setComment("Dimensions where Matter Overdrive structures should not spawn. "
+                + "The empty default preserves the legacy all-dimension behavior.");
+        structureBlacklist.setLanguageKey("config.structure_gen_blacklist.name");
+        for (int dimensionId : structureBlacklist.getIntList()) {
+            structureDimensionBlacklist.add(dimensionId);
+        }
+    }
+
+    private void updateBuildingWeight(ConfigurationHandler configurationHandler, String buildingName, String propertyKey,
+                                      int defaultWeight, String languageKey, String displayName) {
+        Property property = configurationHandler.config.get(ConfigurationHandler.CATEGORY_WORLD_GEN,
+                propertyKey, defaultWeight);
+        property.setComment(displayName + " selection weight (0-100), applied after the existing per-chunk "
+                + "structure-generation roll. This is not a per-chunk spawn chance.");
+        property.setMinValue(0);
+        property.setMaxValue(100);
+        property.setLanguageKey(languageKey);
+
+        int storedWeight = property.getInt(defaultWeight);
+        int weight = Math.max(0, Math.min(100, storedWeight));
+        if (weight != storedWeight) {
+            property.set(weight);
+        }
+
+        for (int i = 0; i < buildings.size(); i++) {
+            WeightedRandomMOWorldGenBuilding building = buildings.get(i);
+            if (buildingName.equals(building.worldGenBuilding.getName())) {
+                // Replace the immutable weighted entry without changing selector order or building state.
+                buildings.set(i, new WeightedRandomMOWorldGenBuilding(building.worldGenBuilding, weight));
+                return;
+            }
+        }
     }
 
     private void loadAnomalySpawnBaseY(ConfigurationHandler configurationHandler) {

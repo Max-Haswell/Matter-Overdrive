@@ -82,7 +82,7 @@ public class TileEntityMachinePatternStorage extends MOTileEntityMachineEnergy i
         input_slot = inventory.AddSlot(new DatabaseSlot(true));
 
         for (int i = 0; i < pattern_storage_slots.length; i++) {
-            pattern_storage_slots[i] = inventory.AddSlot(new PatternStorageSlot(false));
+            pattern_storage_slots[i] = inventory.AddSlot(new PatternStorageSlot(false, this, i));
         }
 
         super.RegisterSlots(inventory);
@@ -283,6 +283,20 @@ public class TileEntityMachinePatternStorage extends MOTileEntityMachineEnergy i
             patternsDrives[i] = getStackInSlot(pattern_storage_slots[i]);
         }
         return patternsDrives;
+    }
+
+    /**
+     * Legacy adapter for a replaced Pattern Storage drive. The 1.7.10 Matter
+     * Network has no CE database-event bus; open monitors keep using their
+     * existing ten-tick content snapshot while this tile is force-synced.
+     */
+    public void onPatternStorageChange(int storageId) {
+        if (pattern_storage_slots == null || storageId < 0 || storageId >= pattern_storage_slots.length) {
+            return;
+        }
+        if (worldObj != null && !worldObj.isRemote) {
+            forceSync();
+        }
     }
     //endregion
 

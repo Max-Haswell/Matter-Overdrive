@@ -81,6 +81,9 @@ jobs:
       - name: Validate CE world-structure ports on the legacy API
         run: python3 scripts/verify-worldgen-structure-ports.py
 
+      - name: Validate legacy-compatible structure worldgen configuration
+        run: python3 scripts/verify-worldgen-config-ports.py
+
       - name: Validate CE gravitational-anomaly world generation
         run: python3 scripts/verify-anomaly-worldgen-ports.py
 
@@ -89,6 +92,9 @@ jobs:
 
       - name: Validate CE Matter Network, decomposer, and wrench adapters
         run: python3 scripts/verify-ce-matter-network-decomposer-wrench.py
+
+      - name: Validate legacy Pattern Storage slot-change synchronization
+        run: python3 scripts/verify-pattern-storage-change-port.py
 
       - name: Validate CE machine-upgrade extensions
         run: python3 scripts/verify-upgrade-extensions.py

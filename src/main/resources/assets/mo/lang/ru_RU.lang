@@ -576,6 +576,13 @@ info.mo.updater.hover=Нажмите, чтобы открыть страницу
 # Настройки
 config.machine_options.name=Машины
 config.world_gen.name=Генерация мира
+config.world_gen.generate_house.name=Генерировать дом безумного учёного в деревне
+config.world_gen.android_house_spawn_chance.name=Вес выбора дома андроидов (0–100)
+config.world_gen.sand_pit_spawn_chance.name=Вес выбора песчаной ямы (0–100)
+config.world_gen.crashed_ship_spawn_chance.name=Вес выбора разбитого космического корабля (0–100)
+config.world_gen.underwater_base_spawn_chance.name=Вес выбора подводной базы (0–100)
+config.world_gen.cargo_ship_spawn_chance.name=Вес выбора грузового корабля (0–100)
+config.structure_gen_blacklist.name=Чёрный список измерений для структур
 config.matter_network.name=Материальная сеть
 config.matter_registry.name=Материальный реестр
 config.matter_registry.item_overrides.name=Переопределения предметов
