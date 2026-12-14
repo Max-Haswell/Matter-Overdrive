@@ -1,6 +1,7 @@
 package matteroverdrive.handler;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import matteroverdrive.api.events.MOEventDialogConstruct;
 import matteroverdrive.entity.player.MOExtendedProperties;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 
@@ -12,6 +13,20 @@ public final class QuestInteractionEventHandler {
             return;
         }
 
+        MOExtendedProperties extendedProperties = MOExtendedProperties.get(event.entityPlayer);
+        if (extendedProperties != null) {
+            extendedProperties.onEvent(event);
+        }
+    }
+
+    @SubscribeEvent
+    public void onDialogConstruct(MOEventDialogConstruct event) {
+        if (event.entityPlayer == null) {
+            return;
+        }
+
+        // Dialog options are assembled on both sides; active conversation quests
+        // add their conditional options to the local main message on each side.
         MOExtendedProperties extendedProperties = MOExtendedProperties.get(event.entityPlayer);
         if (extendedProperties != null) {
             extendedProperties.onEvent(event);

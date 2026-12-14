@@ -61,7 +61,8 @@ public class MatterOverdriveQuests {
     /** Resolves the legacy numeric-registry dialog after both quest and dialog initialization. */
     public static void configureTradeRouteConversation() {
         if (tradeRouteConversation != null) {
-            tradeRouteConversation.setTargetMessage(MatterOverdriveTradeRouteDialogs.tradeRouteQuestEnd);
+            tradeRouteConversation.setTargetMessage(MatterOverdriveTradeRouteDialogs.tradeRouteQuestEnd)
+                    .setGivenOptions(MatterOverdriveTradeRouteDialogs.tradeRouteQuestStart);
         }
     }
 

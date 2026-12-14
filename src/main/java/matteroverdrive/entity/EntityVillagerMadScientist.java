@@ -7,9 +7,9 @@ import matteroverdrive.api.dialog.IDialogMessage;
 import matteroverdrive.api.dialog.IDialogNpc;
 import matteroverdrive.api.dialog.IDialogQuestGiver;
 import matteroverdrive.api.dialog.IDialogRegistry;
+import matteroverdrive.api.events.MOEventDialogConstruct;
 import matteroverdrive.api.quest.QuestStack;
 import matteroverdrive.client.render.conversation.DialogShot;
-import matteroverdrive.data.quest.logic.QuestLogicTradeRoute;
 import matteroverdrive.dialog.*;
 import matteroverdrive.entity.monster.EntityMutantScientist;
 import matteroverdrive.entity.player.AndroidPlayer;
@@ -18,7 +18,6 @@ import matteroverdrive.entity.tasks.EntityAITalkToPlayer;
 import matteroverdrive.entity.tasks.EntityAIWatchDialogPlayer;
 import matteroverdrive.init.MatterOverdriveDialogs;
 import matteroverdrive.init.MatterOverdriveQuests;
-import matteroverdrive.init.MatterOverdriveTradeRouteDialogs;
 import matteroverdrive.network.packet.server.PacketManageConversation;
 import matteroverdrive.util.MOStringHelper;
 import net.minecraft.entity.EntityAgeable;
@@ -33,6 +32,7 @@ import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.village.MerchantRecipeList;
 import net.minecraft.world.World;
+import net.minecraftforge.common.MinecraftForge;
 
 public class EntityVillagerMadScientist extends EntityVillager implements IDialogNpc, IDialogQuestGiver {
     private static DialogMessageQuestOnObjectivesCompleted convertMe;
@@ -162,7 +162,11 @@ public class EntityVillagerMadScientist extends EntityVillager implements IDialo
     public void setDialogPlayer(EntityPlayer player) {
         dialogPlayer = player;
         if (player != null) {
-            startMessage = assembleStartingMessage(player);
+            MOEventDialogConstruct.Pre pre = new MOEventDialogConstruct.Pre(this, player, startMessage);
+            if (!MinecraftForge.EVENT_BUS.post(pre)) {
+                startMessage = assembleStartingMessage(player);
+                MinecraftForge.EVENT_BUS.post(new MOEventDialogConstruct.Post(this, player, startMessage));
+            }
         } else {
             startMessage = null;
         }
@@ -172,7 +176,6 @@ public class EntityVillagerMadScientist extends EntityVillager implements IDialo
         if (getJunkie()) {
             DialogMessage mainJunkieMessage = new DialogMessageRandom().loadMessageFromLocalization("dialog.mad_scientist.junkie.main.line");
             MatterOverdrive.dialogFactory.addOnlyVisibleOptions(player, this, mainJunkieMessage, canYouConvert, MatterOverdriveDialogs.trade, cocktailOfAscension, cocktailOfAscensionComplete, MatterOverdriveDialogs.quitMessage);
-            addTradeRouteOption(mainJunkieMessage, player);
             return mainJunkieMessage;
         } else {
             if (AndroidPlayer.get(player).isAndroid()) {
@@ -181,36 +184,13 @@ public class EntityVillagerMadScientist extends EntityVillager implements IDialo
                 mainAndroidMessage.addOption(whatDidYouDo);
                 mainAndroidMessage.addOption(MatterOverdriveDialogs.trade);
                 mainAndroidMessage.addOption(MatterOverdriveDialogs.quitMessage);
-                addTradeRouteOption(mainAndroidMessage, player);
                 return mainAndroidMessage;
             } else {
                 DialogMessage mainHumanMessage = new DialogMessageRandom();
                 mainHumanMessage.loadMessageFromLocalization("dialog.mad_scientist.main.line.human");
                 mainHumanMessage.addOption(canYouConvert);
                 mainHumanMessage.addOption(MatterOverdriveDialogs.quitMessage);
-                addTradeRouteOption(mainHumanMessage, player);
                 return mainHumanMessage;
-            }
-        }
-    }
-
-    private void addTradeRouteOption(DialogMessage mainMessage, EntityPlayer player) {
-        if (MatterOverdriveTradeRouteDialogs.tradeRouteQuestStart == null
-                || MatterOverdriveQuests.tradeRoute == null) {
-            return;
-        }
-
-        MOExtendedProperties extendedProperties = MOExtendedProperties.get(player);
-        if (extendedProperties == null) {
-            return;
-        }
-
-        for (QuestStack questStack : extendedProperties.getQuestData().getActiveQuests()) {
-            if (questStack.getQuest() == MatterOverdriveQuests.tradeRoute
-                    && MatterOverdriveQuests.tradeRoute.getCurrentObjective(questStack)
-                    == QuestLogicTradeRoute.TALK_TO_SCIENTIST) {
-                mainMessage.addOption(MatterOverdriveTradeRouteDialogs.tradeRouteQuestStart);
-                return;
             }
         }
     }

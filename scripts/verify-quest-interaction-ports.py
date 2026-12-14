@@ -80,19 +80,67 @@ def main() -> int:
             "Legacy block interaction objective",
         )
 
+        conversation_event = read("api/events/MOEventDialogConstruct.java")
+        require(
+            conversation_event,
+            (
+                "extends PlayerEvent",
+                "public final IDialogNpc npc;",
+                "public final IDialogMessage mainMessage;",
+                "public static class Pre extends MOEventDialogConstruct",
+                "public boolean isCancelable()",
+                "public static class Post extends MOEventDialogConstruct",
+            ),
+            "Legacy dialog-construction event API",
+        )
+
+        scientist = read("entity/EntityVillagerMadScientist.java")
+        require(
+            scientist,
+            (
+                "new MOEventDialogConstruct.Pre(this, player, startMessage)",
+                "MinecraftForge.EVENT_BUS.post(pre)",
+                "startMessage = assembleStartingMessage(player);",
+                "new MOEventDialogConstruct.Post(this, player, startMessage)",
+            ),
+            "Legacy dialog construction event dispatch",
+        )
+        if "addTradeRouteOption(" in scientist:
+            raise ValueError("Trade Route options must be injected by the active conversation quest, not duplicated in the NPC.")
+
+        conversation_handler = read("handler/QuestInteractionEventHandler.java")
+        require(
+            conversation_handler,
+            (
+                "onDialogConstruct(MOEventDialogConstruct event)",
+                "MOExtendedProperties.get(event.entityPlayer)",
+                "extendedProperties.onEvent(event);",
+            ),
+            "Legacy client/server dialog quest dispatch",
+        )
+
         conversation = read("data/quest/logic/QuestLogicConversation.java")
         require(
             conversation,
             (
                 "extends AbstractQuestLogic",
+                "event instanceof MOEventDialogConstruct.Post",
                 "event instanceof MOEventDialogInteract",
                 "npcType.isInstance(dialogEvent.npc.getEntity())",
                 "dialogEvent.dialogMessage != targetMessage",
                 'getTag(questStack).getBoolean("Completed")',
                 "setTargetMessage(IDialogMessage targetMessage)",
+                "setGivenOptions(IDialogMessage... givenOptions)",
+                "private void addGivenOptions(",
+                "event.entityPlayer != entityPlayer",
+                "npcType.isInstance(event.npc.getEntity())",
+                "isObjectiveCompleted(questStack, entityPlayer, 0)",
+                "event.mainMessage instanceof DialogMessage",
+                "mainMessage.addOption(option);",
+                "PacketConversationInteract resolves the legacy registry entry on the",
                 'getTag(questStack).setBoolean(TALKED_TAG, true)',
             ),
-            "Legacy conversation objective",
+            "Legacy conversation objective and conditional options",
         )
 
         entity_reward = read("data/quest/rewards/EntityReward.java")
@@ -122,6 +170,14 @@ def main() -> int:
                 'new QuestStackReward(new QuestStack(stemBolts)).setCopyNBT("Pos", "PosDimension")',
             ),
             "Trade Route quest wiring",
+        )
+        require(
+            quest_registry,
+            (
+                "tradeRouteConversation.setTargetMessage(MatterOverdriveTradeRouteDialogs.tradeRouteQuestEnd)",
+                ".setGivenOptions(MatterOverdriveTradeRouteDialogs.tradeRouteQuestStart)",
+            ),
+            "Trade Route conditional conversation option",
         )
         require(
             read("MatterOverdrive.java"),

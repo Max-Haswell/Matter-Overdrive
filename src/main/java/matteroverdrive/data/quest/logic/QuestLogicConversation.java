@@ -2,9 +2,11 @@ package matteroverdrive.data.quest.logic;
 
 import cpw.mods.fml.common.eventhandler.Event;
 import matteroverdrive.api.dialog.IDialogMessage;
+import matteroverdrive.api.events.MOEventDialogConstruct;
 import matteroverdrive.api.events.MOEventDialogInteract;
 import matteroverdrive.api.quest.IQuestReward;
 import matteroverdrive.api.quest.QuestStack;
+import matteroverdrive.dialog.DialogMessage;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.StatCollector;
@@ -13,14 +15,15 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Adapts CE's conversation objective to the legacy dialog API, whose server
- * event exposes the selected message but not the newer dialog-option event.
+ * Adapts CE conversation objectives and conditional options to the legacy
+ * numeric dialog registry and Forge 1.7.10 event API.
  */
 public class QuestLogicConversation extends AbstractQuestLogic {
     private static final String TALKED_TAG = "talked";
 
     private Class<? extends EntityLiving> npcType;
     private IDialogMessage targetMessage;
+    private IDialogMessage[] givenOptions;
 
     public QuestLogicConversation() {
     }
@@ -32,6 +35,11 @@ public class QuestLogicConversation extends AbstractQuestLogic {
 
     public QuestLogicConversation setTargetMessage(IDialogMessage targetMessage) {
         this.targetMessage = targetMessage;
+        return this;
+    }
+
+    public QuestLogicConversation setGivenOptions(IDialogMessage... givenOptions) {
+        this.givenOptions = givenOptions == null ? null : givenOptions.clone();
         return this;
     }
 
@@ -82,12 +90,19 @@ public class QuestLogicConversation extends AbstractQuestLogic {
 
     @Override
     public boolean onEvent(QuestStack questStack, Event event, EntityPlayer entityPlayer) {
+        if (event instanceof MOEventDialogConstruct.Post) {
+            addGivenOptions(questStack, (MOEventDialogConstruct.Post) event, entityPlayer);
+            return false;
+        }
+
         if (!(event instanceof MOEventDialogInteract) || entityPlayer == null || entityPlayer.worldObj == null
                 || entityPlayer.worldObj.isRemote || targetMessage == null || npcType == null
                 || isObjectiveCompleted(questStack, entityPlayer, 0)) {
             return false;
         }
 
+        // PacketConversationInteract resolves the legacy registry entry on the
+        // server; DialogMessage then posts this event for the selected option.
         MOEventDialogInteract dialogEvent = (MOEventDialogInteract) event;
         if (dialogEvent.npc == null || dialogEvent.npc.getEntity() == null
                 || !npcType.isInstance(dialogEvent.npc.getEntity())
@@ -101,6 +116,24 @@ public class QuestLogicConversation extends AbstractQuestLogic {
             questStack.markComplited(entityPlayer, false);
         }
         return true;
+    }
+
+    private void addGivenOptions(QuestStack questStack, MOEventDialogConstruct.Post event,
+                                EntityPlayer entityPlayer) {
+        if (givenOptions == null || givenOptions.length == 0 || entityPlayer == null || npcType == null
+                || event.entityPlayer != entityPlayer || event.npc == null || event.npc.getEntity() == null
+                || !npcType.isInstance(event.npc.getEntity())
+                || isObjectiveCompleted(questStack, entityPlayer, 0)
+                || !(event.mainMessage instanceof DialogMessage)) {
+            return;
+        }
+
+        DialogMessage mainMessage = (DialogMessage) event.mainMessage;
+        for (IDialogMessage option : givenOptions) {
+            if (option != null) {
+                mainMessage.addOption(option);
+            }
+        }
     }
 
     @Override
