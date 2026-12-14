@@ -444,6 +444,9 @@ task verifyReleaseVariants {
 			]
 			def requiredDroneClassPaths = [
 				'matteroverdrive/entity/EntityDrone.class',
+				'matteroverdrive/entity/DroneFlightPathfinder.class',
+				'matteroverdrive/entity/DroneFlightPathfinder$Position.class',
+				'matteroverdrive/entity/DroneFlightPathfinder$SearchNode.class',
 				'matteroverdrive/client/model/ModelDrone.class',
 				'matteroverdrive/client/render/entity/EntityRendererDrone.class'
 			]
@@ -572,7 +575,7 @@ task verifyReleaseVariants {
 				}
 				requiredDroneClassPaths.each { classPath ->
 					if (releaseZip.getEntry(classPath) == null)
-						throw new GradleException("Release is missing a Drone entity/render class: " + classPath)
+						throw new GradleException("Release is missing a Drone entity/path/render class: " + classPath)
 				}
 				def droneClassText = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/entity/EntityDrone.class'), 'ISO-8859-1')
@@ -581,6 +584,12 @@ task verifyReleaseVariants {
 						|| !droneClassText.contains('DroneFollowing')
 						|| !droneClassText.contains('magicCrit'))
 					throw new GradleException('Release Drone is missing owner NBT migration or CE particle data.')
+				def dronePathfinderClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/entity/DroneFlightPathfinder.class'), 'ISO-8859-1')
+				if (!dronePathfinderClassText.contains('blockExists')
+						|| !dronePathfinderClassText.contains('isAirBlock')
+						|| !dronePathfinderClassText.contains('PriorityQueue'))
+					throw new GradleException('Release Drone is missing the bounded legacy flight-path search.')
 				def droneRegistration = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/MatterOverdrive.class'), 'ISO-8859-1')
 				if (!droneRegistration.contains('EntityDrone') || !droneRegistration.contains('drone'))

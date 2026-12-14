@@ -1,5 +1,6 @@
 package matteroverdrive.entity;
 
+import java.util.List;
 import java.util.UUID;
 
 import net.minecraft.entity.EntityFlying;
@@ -25,8 +26,17 @@ public class EntityDrone extends EntityFlying implements IEntityOwnable {
     private static final double FOLLOW_START_DISTANCE_SQ = 25.0D;
     private static final double FOLLOW_STOP_DISTANCE_SQ = 9.0D;
     private static final double TELEPORT_DISTANCE_SQ = 256.0D;
+    private static final double PATH_RECALCULATE_DISTANCE_SQ = 1.0D;
+    private static final double WAYPOINT_REACHED_DISTANCE_SQ = 0.36D;
+    private static final int PATH_RECALCULATE_TICKS = 10;
 
     private boolean movingToOwner;
+    private List<Vec3> flightPath;
+    private int pathIndex;
+    private int pathRecalculationCooldown;
+    private double lastPathTargetX;
+    private double lastPathTargetY;
+    private double lastPathTargetZ;
 
     public EntityDrone(World world) {
         super(world);
@@ -65,7 +75,7 @@ public class EntityDrone extends EntityFlying implements IEntityOwnable {
         if (!worldObj.isRemote) {
             boolean following = !isFollowing();
             dataWatcher.updateObject(FOLLOWING_WATCHER_ID, Byte.valueOf(following ? (byte) 1 : (byte) 0));
-            movingToOwner = false;
+            stopFollowing();
             player.addChatMessage(new ChatComponentTranslation(
                     following ? "entity.drone.following" : "entity.drone.parked"));
         }
@@ -93,21 +103,19 @@ public class EntityDrone extends EntityFlying implements IEntityOwnable {
         }
 
         if (!isFollowing()) {
-            movingToOwner = false;
-            dampMotion(0.7D);
+            stopFollowing();
             return;
         }
 
         EntityPlayer owner = getOwner();
         if (owner == null || !owner.isEntityAlive()) {
-            movingToOwner = false;
-            dampMotion(0.8D);
+            stopFollowing();
             return;
         }
 
         double ownerDistanceSq = getDistanceSqToEntity(owner);
         if (ownerDistanceSq > TELEPORT_DISTANCE_SQ && teleportNear(owner)) {
-            movingToOwner = false;
+            stopFollowing();
             return;
         }
 
@@ -115,24 +123,43 @@ public class EntityDrone extends EntityFlying implements IEntityOwnable {
         double targetX = owner.posX + Math.sin(yaw) * 1.25D;
         double targetY = owner.posY + owner.height * 0.7D;
         double targetZ = owner.posZ - Math.cos(yaw) * 1.25D;
-        double dx = targetX - posX;
-        double dy = targetY - posY;
-        double dz = targetZ - posZ;
-        double distanceSq = dx * dx + dy * dy + dz * dz;
-
         if (!movingToOwner && ownerDistanceSq < FOLLOW_START_DISTANCE_SQ) {
-            dampMotion(0.65D);
+            stopFollowing();
             return;
         }
         if (movingToOwner && ownerDistanceSq <= FOLLOW_STOP_DISTANCE_SQ) {
+            stopFollowing();
+            return;
+        }
+
+        updateFlightPath(targetX, targetY, targetZ);
+        if (flightPath == null || pathIndex >= flightPath.size()) {
             movingToOwner = false;
             dampMotion(0.65D);
             return;
         }
 
+        Vec3 waypoint = flightPath.get(pathIndex);
+        double dx = waypoint.xCoord - posX;
+        double dy = waypoint.yCoord - posY;
+        double dz = waypoint.zCoord - posZ;
+        double distanceSq = dx * dx + dy * dy + dz * dz;
+        if (distanceSq <= WAYPOINT_REACHED_DISTANCE_SQ) {
+            pathIndex++;
+            if (pathIndex >= flightPath.size()) {
+                movingToOwner = false;
+                dampMotion(0.65D);
+                return;
+            }
+            waypoint = flightPath.get(pathIndex);
+            dx = waypoint.xCoord - posX;
+            dy = waypoint.yCoord - posY;
+            dz = waypoint.zCoord - posZ;
+            distanceSq = dx * dx + dy * dy + dz * dz;
+        }
+
         if (distanceSq <= 1.0E-6D) {
-            movingToOwner = false;
-            dampMotion(0.65D);
+            stopFollowing();
             return;
         }
 
@@ -244,6 +271,7 @@ public class EntityDrone extends EntityFlying implements IEntityOwnable {
         } else {
             dataWatcher.updateObject(OWNER_UUID_WATCHER_ID, ownerId.toString());
         }
+        stopFollowing();
     }
 
     @Override
@@ -280,7 +308,9 @@ public class EntityDrone extends EntityFlying implements IEntityOwnable {
 
     private void setOwner(EntityPlayer player) {
         dataWatcher.updateObject(OWNER_WATCHER_ID, player.getCommandSenderName());
-        setOwnerId(player.getUniqueID());
+        UUID ownerId = player.getUniqueID();
+        dataWatcher.updateObject(OWNER_UUID_WATCHER_ID, ownerId == null ? "" : ownerId.toString());
+        stopFollowing();
     }
 
     public boolean isOwner(EntityLivingBase entity) {
@@ -324,6 +354,41 @@ public class EntityDrone extends EntityFlying implements IEntityOwnable {
 
     public boolean isFollowing() {
         return dataWatcher.getWatchableObjectByte(FOLLOWING_WATCHER_ID) != 0;
+    }
+
+    private void updateFlightPath(double targetX, double targetY, double targetZ) {
+        if (pathRecalculationCooldown > 0) {
+            pathRecalculationCooldown--;
+        }
+
+        double targetDeltaX = targetX - lastPathTargetX;
+        double targetDeltaY = targetY - lastPathTargetY;
+        double targetDeltaZ = targetZ - lastPathTargetZ;
+        double targetChangeSq = targetDeltaX * targetDeltaX + targetDeltaY * targetDeltaY
+                + targetDeltaZ * targetDeltaZ;
+        boolean targetMoved = targetChangeSq > PATH_RECALCULATE_DISTANCE_SQ;
+        boolean pathExhausted = flightPath != null && !flightPath.isEmpty()
+                && pathIndex >= flightPath.size();
+        if (pathExhausted || targetMoved || pathRecalculationCooldown == 0) {
+            int startX = MathHelper.floor_double(posX);
+            int startY = MathHelper.floor_double(posY);
+            int startZ = MathHelper.floor_double(posZ);
+            flightPath = DroneFlightPathfinder.findPath(worldObj, startX, startY, startZ,
+                    targetX, targetY, targetZ);
+            pathIndex = 0;
+            lastPathTargetX = targetX;
+            lastPathTargetY = targetY;
+            lastPathTargetZ = targetZ;
+            pathRecalculationCooldown = PATH_RECALCULATE_TICKS;
+        }
+    }
+
+    private void stopFollowing() {
+        movingToOwner = false;
+        flightPath = null;
+        pathIndex = 0;
+        pathRecalculationCooldown = 0;
+        dampMotion(0.65D);
     }
 
     private void dampMotion(double damping) {

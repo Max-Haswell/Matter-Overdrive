@@ -40,6 +40,13 @@ def main() -> int:
                 "FOLLOW_START_DISTANCE_SQ = 25.0D",
                 "FOLLOW_STOP_DISTANCE_SQ = 9.0D",
                 "movingToOwner",
+                "private static final double PATH_RECALCULATE_DISTANCE_SQ = 1.0D;",
+                "private static final double WAYPOINT_REACHED_DISTANCE_SQ = 0.36D;",
+                "DroneFlightPathfinder.findPath(worldObj, startX, startY, startZ,",
+                "flightPath.get(pathIndex)",
+                "pathRecalculationCooldown = PATH_RECALCULATE_TICKS;",
+                "pathExhausted = flightPath != null && !flightPath.isEmpty()",
+                "stopFollowing();",
                 "setOwner(player);",
                 'worldObj.spawnParticle("magicCrit"',
                 "public boolean canBePushed()",
@@ -61,12 +68,33 @@ def main() -> int:
             if modern_api in drone:
                 raise ValueError(f"Drone overlay contains post-1.7 API reference {modern_api!r}.")
 
+        pathfinder = (JAVA / "entity/DroneFlightPathfinder.java").read_text(encoding="utf-8")
+        require(
+            pathfinder,
+            (
+                "private static final int SEARCH_RADIUS = 16;",
+                "private static final int MAX_EXPANDED_NODES = 2048;",
+                "world.blockExists(position.x, position.y, position.z)",
+                "world.isAirBlock(position.x, position.y, position.z)",
+                "world.blockExists(x, y, z)",
+                "world.isAirBlock(x, y, z)",
+                "int steps = Math.max(1, (int) Math.ceil(Math.max(Math.abs(deltaX),",
+                "PriorityQueue<SearchNode>",
+                "return Collections.emptyList();",
+            ),
+            "Bounded, loaded-chunk-only legacy flight path search",
+        )
+        for modern_api in ("BlockPos", "net.minecraft.util.math", "PathNavigate", "PathFinder"):
+            if modern_api in pathfinder:
+                raise ValueError(f"Drone pathfinder contains incompatible API reference {modern_api!r}.")
+
         release_guard = (ROOT / "build.gradle").read_text(encoding="utf-8")
         require(
             release_guard,
             (
                 "matteroverdrive/entity/EntityDrone.class",
                 "Release Drone is missing owner NBT migration or CE particle data.",
+                "matteroverdrive/entity/DroneFlightPathfinder.class",
             ),
             "Drone client/server release verification",
         )
@@ -74,7 +102,7 @@ def main() -> int:
         print(str(error), file=sys.stderr)
         return 1
 
-    print("CE Drone UUID ownership and legacy NBT migration checks passed.")
+    print("CE Drone UUID ownership, legacy migration, and bounded flight path checks passed.")
     return 0
 
 
