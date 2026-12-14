@@ -30,5 +30,6 @@ public class GuiSpacetimeAccelerator extends MOGuiMachine<TileEntityMachineSpace
     protected void drawGuiContainerBackgroundLayer(float partialTick, int mouseX, int mouseY) {
         super.drawGuiContainerBackgroundLayer(partialTick, mouseX, mouseY);
         energy.setEnergyRequiredPerTick(-machine.getEnergyUsage());
+        matterStored.setDrainPerTick(-machine.getMatterUsage());
     }
 }
