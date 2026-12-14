@@ -442,7 +442,11 @@ task verifyReleaseVariants {
 			def requiredLegacySmallCePortClassPaths = [
 				'matteroverdrive/data/WeightedRandomItemStack.class',
 				'matteroverdrive/api/starmap/PlanetStatType.class',
-				'matteroverdrive/util/MOStringHelper.class'
+				'matteroverdrive/util/MOStringHelper.class',
+				'matteroverdrive/gui/element/ElementTaskList.class',
+				'matteroverdrive/gui/element/ElementTextList.class',
+				'matteroverdrive/gui/element/list/ListElementQuest.class',
+				'matteroverdrive/starmap/data/SpaceBody.class'
 			]
 			def requiredWeaponBarrelClassPaths = [
 				'matteroverdrive/items/weapon/module/WeaponModuleBarrel.class',
@@ -590,6 +594,24 @@ task verifyReleaseVariants {
 						'matteroverdrive/data/WeightedRandomItemStack.class'), 'ISO-8859-1')
 				if (!weightedItemStackClassText.contains('getStack'))
 					throw new GradleException('Release weighted item-stack adapter is missing its legacy stack accessor.')
+				def spaceBodyClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/starmap/data/SpaceBody.class'), 'ISO-8859-1')
+				['getName', 'setName', 'getSpaceBodyName', 'setSpaceBodyName', 'Name'].each { token ->
+					if (!spaceBodyClassText.contains(token))
+						throw new GradleException("Release SpaceBody is missing a legacy or additive CE name contract: " + token)
+				}
+				def taskListClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/gui/element/ElementTaskList.class'), 'ISO-8859-1')
+				if (!taskListClassText.contains('handleElementButtonClick') || !taskListClassText.contains('DropTask'))
+					throw new GradleException('Release task list is missing the remove-task callback.')
+				def textListClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/gui/element/ElementTextList.class'), 'ISO-8859-1')
+				if (!textListClassText.contains('MOGuiBase') || !textListClassText.contains('getFontRenderer'))
+					throw new GradleException('Release text list is not linked to the owning GUI font renderer.')
+				def questListClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/gui/element/list/ListElementQuest.class'), 'ISO-8859-1')
+				if (!questListClassText.contains('MOElementListBox') || !questListClassText.contains('getFontRenderer'))
+					throw new GradleException('Release quest list is not linked to the list-box font renderer.')
 				def craftObjectiveClassText = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/data/quest/logic/QuestLogicCraft.class'), 'ISO-8859-1')
 				if (!craftObjectiveClassText.contains('ItemCraftedEvent')
