@@ -416,6 +416,10 @@ task verifyReleaseVariants {
 				'matteroverdrive/world/MOWorldGenCargoShip.class',
 				'matteroverdrive/world/MOWorldGenCargoShip$Worker.class',
 				'matteroverdrive/data/quest/logic/QuestLogicTradeRoute.class',
+				'matteroverdrive/data/quest/logic/QuestLogicConversation.class',
+				'matteroverdrive/api/events/MOEventDialogConstruct.class',
+				'matteroverdrive/api/events/MOEventDialogConstruct$Pre.class',
+				'matteroverdrive/api/events/MOEventDialogConstruct$Post.class',
 				'matteroverdrive/handler/QuestInteractionEventHandler.class',
 				'matteroverdrive/init/MatterOverdriveQuests.class',
 				'matteroverdrive/init/MatterOverdriveTradeRouteDialogs.class',
@@ -674,8 +678,24 @@ task verifyReleaseVariants {
 					throw new GradleException('Release quest registry does not contain both Cargo Ship quest IDs.')
 				def madScientistDialogClass = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/entity/EntityVillagerMadScientist.class'), 'ISO-8859-1')
-				if (!madScientistDialogClass.contains('addTradeRouteOption'))
-					throw new GradleException('Release is missing the conditional Trade Route dialog option.')
+				if (!madScientistDialogClass.contains('MOEventDialogConstruct$Pre')
+						|| !madScientistDialogClass.contains('MOEventDialogConstruct$Post'))
+					throw new GradleException('Release Mad Scientist does not publish both dialog-construction events.')
+				def conversationLogicClass = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/data/quest/logic/QuestLogicConversation.class'), 'ISO-8859-1')
+				if (!conversationLogicClass.contains('MOEventDialogConstruct$Post')
+						|| !conversationLogicClass.contains('DialogMessage')
+						|| !conversationLogicClass.contains('isObjectiveCompleted')
+						|| !conversationLogicClass.contains('addOption'))
+					throw new GradleException('Release is missing conditional Trade Route dialog-option injection in the active conversation logic.')
+				def conversationHandlerClass = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/handler/QuestInteractionEventHandler.class'), 'ISO-8859-1')
+				if (!conversationHandlerClass.contains('MOEventDialogConstruct')
+						|| !conversationHandlerClass.contains('onDialogConstruct'))
+					throw new GradleException('Release does not dispatch dialog-construction events to active quests.')
+				if (!cargoQuestRegistry.contains('tradeRouteQuestStart')
+						|| !cargoQuestRegistry.contains('tradeRouteQuestEnd'))
+					throw new GradleException('Release does not bind the Trade Route start/end options to its conversation logic.')
 				def requiredReleaseLocaleKeys = [
 					'item.matter.antimatter.name', 'item.matter.darkmatter.name', 'item.matter.redmatter.name',
 					'item.weapon_module_barrel.doomsday.name', 'item.weapon_module_barrel.block.name',

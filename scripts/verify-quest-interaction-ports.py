@@ -196,6 +196,21 @@ def main() -> int:
             "Cargo Ship position serialization",
         )
 
+        release_verifier = (ROOT / "build.gradle").read_text(encoding="utf-8")
+        require(
+            release_verifier,
+            (
+                "matteroverdrive/api/events/MOEventDialogConstruct$Pre.class",
+                "matteroverdrive/api/events/MOEventDialogConstruct$Post.class",
+                "matteroverdrive/data/quest/logic/QuestLogicConversation.class",
+                "Release Mad Scientist does not publish both dialog-construction events.",
+                "Release does not dispatch dialog-construction events to active quests.",
+            ),
+            "Client/server release dialog quest verification",
+        )
+        if "contains('addTradeRouteOption')" in release_verifier:
+            raise ValueError("Release verification still requires the retired NPC-only Trade Route option path.")
+
         nbt_parser = read("data/quest/QuestNbtParser.java")
         require(
             nbt_parser,
