@@ -3,8 +3,8 @@ package matteroverdrive.blocks;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import matteroverdrive.Reference;
+import matteroverdrive.api.wrench.IWrenchable;
 import matteroverdrive.blocks.includes.MOBlockContainer;
-import matteroverdrive.init.MatterOverdriveBlocks;
 import matteroverdrive.machines.dimensional_pylon.TileEntityMachineDimensionalPylon;
 import matteroverdrive.util.MachineHelper;
 import net.minecraft.block.material.Material;
@@ -22,10 +22,10 @@ import net.minecraft.world.World;
  * Legacy block wrapper for the CE Dimensional Pylon.
  *
  * Metadata stores the three multiblock render states: standalone, controller,
- * and hidden structure member. A 1.7.10 wrench calls rotateBlock(), which is
- * used here to attempt the documented 2 x 3 x 2 structure formation.
+ * and hidden structure member. The 1.7.10 wrench callback and rotateBlock()
+ * both delegate to the existing 2 x 3 x 2 structure formation routine.
  */
-public class BlockPylon extends MOBlockContainer {
+public class BlockPylon extends MOBlockContainer implements IWrenchable {
     public static final int TYPE_NORMAL = 0;
     public static final int TYPE_MAIN = 1;
     public static final int TYPE_DUMMY = 2;
@@ -109,6 +109,15 @@ public class BlockPylon extends MOBlockContainer {
 
     @Override
     public boolean rotateBlock(World world, int x, int y, int z, ForgeDirection axis) {
+        TileEntity tile = world.getTileEntity(x, y, z);
+        return tile instanceof TileEntityMachineDimensionalPylon
+                && ((TileEntityMachineDimensionalPylon) tile).tryFormStructure(world, x, y, z);
+    }
+
+    @Override
+    public boolean onWrenchHit(ItemStack stack, EntityPlayer player, World world,
+                               int x, int y, int z, int side,
+                               float hitX, float hitY, float hitZ) {
         TileEntity tile = world.getTileEntity(x, y, z);
         return tile instanceof TileEntityMachineDimensionalPylon
                 && ((TileEntityMachineDimensionalPylon) tile).tryFormStructure(world, x, y, z);
