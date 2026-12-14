@@ -1,0 +1,7 @@
+<entry stylesheet="mo:info/styles/guide.css">
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Industrial Glass</title>
+        <text class="matter-text text-block">Industrial Glass is a transparent building block reinforced with Tritanium. Its recipe produces four blocks.</text>
+        <recipe item="[block name=industrial_glass]" style="text-align:center"></recipe>
+    </page>
+</entry>

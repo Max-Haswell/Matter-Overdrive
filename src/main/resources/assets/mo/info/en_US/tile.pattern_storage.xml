@@ -1,0 +1,11 @@
+<entry stylesheet="mo:info/styles/guide.css">
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Pattern Storage</title>
+        <text class="matter-text text-block">The Pattern Storage links stored patterns to a Matter Network. It has six slots for Pattern Drives. Connect the network from the back, insert drives, and use a Matter Scanner in the input slot to add scanned patterns.</text>
+        <recipe item="[block name=pattern_storage]" style="text-align:center"></recipe>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Energy Use</title>
+        <text class="matter-text text-block">The storage can hold 512,000 RF. It requires 1,000 RF per tick at its base load; demand increases with the combined capacity of the installed Pattern Drives. The machine pauses its network work when it cannot meet the current energy cost.</text>
+    </page>
+</entry>

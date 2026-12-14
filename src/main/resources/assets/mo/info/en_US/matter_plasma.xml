@@ -1,0 +1,7 @@
+<entry stylesheet="mo:info/styles/guide.css">
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Matter Plasma</title>
+        <text class="matter-text text-block">Matter Plasma is stored in the Matter Container. In this legacy edition, one container transfers exactly 32 mB when used on a compatible fluid handler; partial transfers and other fluids are not accepted.</text>
+        <text class="matter-text text-block">Use the filled container to add Matter Plasma to a compatible tank, or an empty one to collect it.</text>
+    </page>
+</entry>

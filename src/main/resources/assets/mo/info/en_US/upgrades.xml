@@ -1,0 +1,55 @@
+<entry stylesheet="mo:info/styles/guide.css">
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Machine Upgrades</title>
+        <text class="matter-text text-block">Matter Overdrive machines accept different upgrade types. A machine only uses upgrades that it supports; consult its guide or interface for available slots.</text>
+        <recipe item="[item name=upgrade]" style="text-align:center"></recipe>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Speed Upgrade</title>
+        <text class="matter-text text-block">Reduces the work interval of compatible machines. On the Space-Time Accelerator, this upgrade also increases matter consumption.</text>
+        <recipe item="[item name=upgrade damage=1]" style="float:left"></recipe>
+        <details item="[item name=upgrade damage=1]" style="margin-left:16px;margin-top:8px"></details>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Power Upgrade</title>
+        <text class="matter-text text-block">Changes the energy usage of compatible machines.</text>
+        <recipe item="[item name=upgrade damage=2]" style="float:left"></recipe>
+        <details item="[item name=upgrade damage=2]" style="margin-left:16px;margin-top:8px"></details>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Fail-Safe Upgrade</title>
+        <text class="matter-text text-block">Reduces failure and byproduct chances in compatible machines. On the Space-Time Accelerator, this upgrade also increases matter consumption.</text>
+        <recipe item="[item name=upgrade damage=3]" style="float:left"></recipe>
+        <details item="[item name=upgrade damage=3]" style="margin-left:16px;margin-top:8px"></details>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Range Upgrade</title>
+        <text class="matter-text text-block">Increases the operating range of compatible machines, such as the Transporter and Charging Station. On the Space-Time Accelerator, it also increases matter consumption.</text>
+        <recipe item="[item name=upgrade damage=4]" style="float:left"></recipe>
+        <details item="[item name=upgrade damage=4]" style="margin-left:16px;margin-top:8px"></details>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Power Storage Upgrade</title>
+        <text class="matter-text text-block">Increases the energy capacity of compatible machines.</text>
+        <recipe item="[item name=upgrade damage=5]" style="float:left"></recipe>
+        <details item="[item name=upgrade damage=5]" style="margin-left:16px;margin-top:8px"></details>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Hyper Speed Upgrade</title>
+        <text class="matter-text text-block">An advanced speed upgrade. On the Space-Time Accelerator, it also increases matter consumption.</text>
+        <recipe item="[item name=upgrade damage=6]" style="float:left"></recipe>
+        <details item="[item name=upgrade damage=6]" style="margin-left:16px;margin-top:8px"></details>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Matter Storage Upgrade</title>
+        <text class="matter-text text-block">Increases the matter capacity of compatible machines.</text>
+        <recipe item="[item name=upgrade damage=7]" style="float:left"></recipe>
+        <details item="[item name=upgrade damage=7]" style="margin-left:16px;margin-top:8px"></details>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Muffler Upgrade</title>
+        <text class="matter-text text-block">Suppresses sound from compatible machines. The legacy metadata values 0 through 7 keep their original meanings; Muffler is metadata 8.</text>
+        <recipe item="[item name=upgrade damage=8]" style="float:left"></recipe>
+        <details item="[item name=upgrade damage=8]" style="margin-left:16px;margin-top:8px"></details>
+    </page>
+</entry>

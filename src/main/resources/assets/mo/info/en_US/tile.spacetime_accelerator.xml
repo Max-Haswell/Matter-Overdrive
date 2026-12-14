@@ -1,0 +1,8 @@
+<entry stylesheet="mo:info/styles/guide.css">
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Space-Time Accelerator</title>
+        <text class="matter-text text-block">When powered and supplied with matter, the accelerator advances random block ticks in a small horizontal area around itself. It does not call arbitrary machine TileEntity updates a second time.</text>
+        <text class="matter-text text-block">The base cycle uses 64 RF per active tick and 0.2 matter per acceleration cycle. Speed and Range upgrades affect its operation; Speed, Fail-Safe, Range, and Hyper Speed upgrades also increase its matter-use multiplier.</text>
+        <recipe item="[block name=spacetime_accelerator]" style="text-align:center"></recipe>
+    </page>
+</entry>

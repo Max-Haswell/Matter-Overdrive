@@ -1,0 +1,55 @@
+<entry stylesheet="mo:info/styles/guide.css">
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Улучшения машин</title>
+        <text class="matter-text text-block">Машины Matter Overdrive поддерживают разные типы улучшений. Машина использует только поддерживаемые ею улучшения; доступные слоты указаны в её справке или интерфейсе.</text>
+        <recipe item="[item name=upgrade]" style="text-align:center"></recipe>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Улучшение скорости</title>
+        <text class="matter-text text-block">Сокращает интервал обработки совместимых машин. В пространственно-временном ускорителе это улучшение также увеличивает расход материи.</text>
+        <recipe item="[item name=upgrade damage=1]" style="float:left"></recipe>
+        <details item="[item name=upgrade damage=1]" style="margin-left:16px;margin-top:8px"></details>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Улучшение мощности</title>
+        <text class="matter-text text-block">Меняет энергопотребление совместимых машин.</text>
+        <recipe item="[item name=upgrade damage=2]" style="float:left"></recipe>
+        <details item="[item name=upgrade damage=2]" style="margin-left:16px;margin-top:8px"></details>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Защитное улучшение</title>
+        <text class="matter-text text-block">Снижает вероятность сбоев и появления побочных продуктов у совместимых машин. В пространственно-временном ускорителе оно также увеличивает расход материи.</text>
+        <recipe item="[item name=upgrade damage=3]" style="float:left"></recipe>
+        <details item="[item name=upgrade damage=3]" style="margin-left:16px;margin-top:8px"></details>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Улучшение радиуса</title>
+        <text class="matter-text text-block">Увеличивает рабочий радиус совместимых машин, например транспортёра и зарядной станции. В пространственно-временном ускорителе оно также увеличивает расход материи.</text>
+        <recipe item="[item name=upgrade damage=4]" style="float:left"></recipe>
+        <details item="[item name=upgrade damage=4]" style="margin-left:16px;margin-top:8px"></details>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Улучшение хранилища энергии</title>
+        <text class="matter-text text-block">Увеличивает ёмкость хранилища энергии совместимых машин.</text>
+        <recipe item="[item name=upgrade damage=5]" style="float:left"></recipe>
+        <details item="[item name=upgrade damage=5]" style="margin-left:16px;margin-top:8px"></details>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Гиперскорость</title>
+        <text class="matter-text text-block">Продвинутое улучшение скорости. В пространственно-временном ускорителе оно также увеличивает расход материи.</text>
+        <recipe item="[item name=upgrade damage=6]" style="float:left"></recipe>
+        <details item="[item name=upgrade damage=6]" style="margin-left:16px;margin-top:8px"></details>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Улучшение хранилища материи</title>
+        <text class="matter-text text-block">Увеличивает ёмкость хранилища материи совместимых машин.</text>
+        <recipe item="[item name=upgrade damage=7]" style="float:left"></recipe>
+        <details item="[item name=upgrade damage=7]" style="margin-left:16px;margin-top:8px"></details>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Глушитель</title>
+        <text class="matter-text text-block">Подавляет звук совместимых машин. Существующие значения metadata от 0 до 7 сохраняют прежние значения; глушитель использует metadata 8.</text>
+        <recipe item="[item name=upgrade damage=8]" style="float:left"></recipe>
+        <details item="[item name=upgrade damage=8]" style="margin-left:16px;margin-top:8px"></details>
+    </page>
+</entry>

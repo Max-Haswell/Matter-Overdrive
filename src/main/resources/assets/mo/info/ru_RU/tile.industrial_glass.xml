@@ -1,0 +1,7 @@
+<entry stylesheet="mo:info/styles/guide.css">
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Индустриальное стекло</title>
+        <text class="matter-text text-block">Индустриальное стекло — прозрачный строительный блок, усиленный тританом. По рецепту получается четыре блока.</text>
+        <recipe item="[block name=industrial_glass]" style="text-align:center"></recipe>
+    </page>
+</entry>

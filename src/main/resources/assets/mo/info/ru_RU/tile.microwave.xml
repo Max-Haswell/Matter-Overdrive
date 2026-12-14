@@ -1,0 +1,7 @@
+<entry stylesheet="mo:info/styles/guide.css">
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Микроволновая печь</title>
+        <text class="matter-text text-block">Печь обрабатывает пищу, для которой уже есть результат в списке рецептов ванильной печи Minecraft. Во время готовки расходуется энергия, а результат помещается в выходной слот. Для продолжения работы в нём должно быть достаточно места.</text>
+        <text class="matter-text text-block">Печь не добавляет собственных рецептов Matter Overdrive. Предметы можно передавать через входной и выходной слоты вручную или автоматически.</text>
+    </page>
+</entry>

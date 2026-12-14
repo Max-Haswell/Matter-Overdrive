@@ -1,0 +1,7 @@
+<entry stylesheet="mo:info/styles/guide.css">
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Модуль рикошета</title>
+        <text class="matter-text text-block">Установите модуль в слот Other совместимого оружия. Плазменные снаряды могут отражаться от твёрдых граней блоков и продолжать полёт по новой траектории. Каждый рикошет расходует часть оставшейся дальности снаряда.</text>
+        <recipe item="[item name=weapon_module_ricochet]" style="float:left"></recipe>
+    </page>
+</entry>

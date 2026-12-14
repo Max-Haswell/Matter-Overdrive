@@ -1,0 +1,23 @@
+<entry stylesheet="mo:info/styles/guide.css">
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Голографические прицелы</title>
+        <text class="matter-text text-block">Установите голографический прицел в слот прицела на оружейной станции. Доступны четыре варианта: обычный, широкий, малый и точечный. Все варианты имеют одинаковые модификаторы зума и точности.</text>
+        <text class="matter-text text-block">Прицел даёт модификатор зума 0,3. Модификатор точности равен 0,8 без зума и 0,6 при увеличении; итоговые характеристики видны в описании оружия.</text>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Обычный прицел</title>
+        <recipe item="[item name=weapon_module_holo_sights damage=0]" style="text-align:center"></recipe>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Широкий прицел</title>
+        <recipe item="[item name=weapon_module_holo_sights damage=1]" style="text-align:center"></recipe>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Малый прицел</title>
+        <recipe item="[item name=weapon_module_holo_sights damage=2]" style="text-align:center"></recipe>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Точечный прицел</title>
+        <recipe item="[item name=weapon_module_holo_sights damage=3]" style="text-align:center"></recipe>
+    </page>
+</entry>

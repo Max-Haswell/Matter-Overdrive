@@ -1,0 +1,8 @@
+<entry stylesheet="mo:info/styles/guide.css">
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Пространственно-временной ускоритель</title>
+        <text class="matter-text text-block">При наличии энергии и материи ускоритель ускоряет случайные тики блоков в небольшой горизонтальной области вокруг себя. Он не вызывает повторно обновления произвольных TileEntity машин.</text>
+        <text class="matter-text text-block">Базовая работа расходует 64 RF за активный тик и 0,2 материи за цикл ускорения. Улучшения скорости и радиуса меняют его работу; улучшения скорости, безопасности, радиуса и гиперскорости также увеличивают множитель расхода материи.</text>
+        <recipe item="[block name=spacetime_accelerator]" style="text-align:center"></recipe>
+    </page>
+</entry>

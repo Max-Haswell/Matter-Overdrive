@@ -1,0 +1,8 @@
+<entry stylesheet="mo:info/styles/guide.css">
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Pattern Monitor</title>
+        <text class="matter-text text-block">The Pattern Monitor lets you inspect and send stored item or block patterns to a Replicator over the Matter Network. Its hologram displays the total pattern count from connected storage.</text>
+        <text class="matter-text text-block">Pattern changes are synchronized to an open monitor interface, while the hologram count is updated independently of the GUI.</text>
+        <recipe item="[block name=pattern_monitor]" style="text-align:center"></recipe>
+    </page>
+</entry>

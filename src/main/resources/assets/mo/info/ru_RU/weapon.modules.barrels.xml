@@ -1,0 +1,42 @@
+<entry stylesheet="mo:info/styles/guide.css">
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Стволы оружия</title>
+        <text class="matter-text text-block">Стволы устанавливаются в слот ствола на оружейной станции. Эффекты и побочные действия указаны в описаниях модулей. Ствол Doomsday предназначен для энергетического оружия, а V.E.N.O.M. — только для Омни-инструмента.</text>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Дилитиевый фокусирующий модуль</title>
+        <text class="matter-text text-block">Повышает урон оружия, уменьшая расход боеприпасов и особый эффект. Несовместим с Омни-инструментом.</text>
+        <recipe item="[item name=weapon_module_barrel damage=0]" style="float:left"></recipe>
+        <details item="[item name=weapon_module_barrel damage=0]" style="margin-left:16px;margin-top:8px"></details>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Зажигательный фильтр</title>
+        <text class="matter-text text-block">Добавляет оружию огненный эффект, изменяя обычный урон и расход боеприпасов. Несовместим с Омни-инструментом.</text>
+        <recipe item="[item name=weapon_module_barrel damage=1]" style="float:left"></recipe>
+        <details item="[item name=weapon_module_barrel damage=1]" style="margin-left:16px;margin-top:8px"></details>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Импульсный барабан</title>
+        <text class="matter-text text-block">Добавляет взрывной эффект попаданиям. Модуль меняет скорострельность и расход боеприпасов; точные характеристики показаны в описании предмета. Несовместим с Омни-инструментом.</text>
+        <recipe item="[item name=weapon_module_barrel damage=2]" style="float:left"></recipe>
+        <details item="[item name=weapon_module_barrel damage=2]" style="margin-left:16px;margin-top:8px"></details>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Регенеративный преобразователь</title>
+        <text class="matter-text text-block">Преобразует часть эффекта оружия в лечение. Предназначен для фазера; итоговые характеристики смотрите в описании оружия.</text>
+        <recipe item="[item name=weapon_module_barrel damage=3]" style="float:left"></recipe>
+        <details item="[item name=weapon_module_barrel damage=3]" style="margin-left:16px;margin-top:8px"></details>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Doomsday</title>
+        <text class="matter-text text-block">Doomsday сочетает взрывной эффект с повышенной скорострельностью и расходом боеприпасов. На фазере используется существующий эффект взрывного урона по области. Ствол подходит для фазера, фазерной винтовки, плазменного дробовика и ионного снайпера, но не для Омни-инструмента.</text>
+        <recipe item="[item name=weapon_module_barrel damage=4]" style="float:left"></recipe>
+        <details item="[item name=weapon_module_barrel damage=4]" style="margin-left:16px;margin-top:8px"></details>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">V.E.N.O.M.</title>
+        <text class="matter-text text-block">Voxel Exaggerating Nullification Obliteration Matrix. Этот ствол совместим только с Омни-инструментом и ускоряет накопление прогресса добычи блоков. На другое оружие он не устанавливается.</text>
+        <recipe item="[item name=weapon_module_barrel damage=5]" style="float:left"></recipe>
+        <details item="[item name=weapon_module_barrel damage=5]" style="margin-left:16px;margin-top:8px"></details>
+    </page>
+</entry>

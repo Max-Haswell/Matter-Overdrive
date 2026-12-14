@@ -1,0 +1,7 @@
+<entry stylesheet="mo:info/styles/guide.css">
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Плазменная материя</title>
+        <text class="matter-text text-block">Плазменная материя хранится в контейнере материи. В этой legacy-версии один контейнер передаёт ровно 32 mB при использовании на совместимом обработчике жидкостей; частичный перенос и другие жидкости не поддерживаются.</text>
+        <text class="matter-text text-block">Используйте полный контейнер, чтобы добавить плазменную материю в совместимый резервуар, или пустой контейнер, чтобы забрать её.</text>
+    </page>
+</entry>

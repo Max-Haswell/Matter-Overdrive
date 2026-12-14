@@ -1,0 +1,11 @@
+<entry stylesheet="mo:info/styles/guide.css">
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Хранилище шаблонов</title>
+        <text class="matter-text text-block">Хранилище предоставляет шаблоны сети материи. В нём есть шесть слотов для накопителей шаблонов. Подключите сеть с задней стороны, вставьте накопители и используйте сканер материи во входном слоте, чтобы добавлять отсканированные шаблоны.</text>
+        <recipe item="[block name=pattern_storage]" style="text-align:center"></recipe>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Энергопотребление</title>
+        <text class="matter-text text-block">Ёмкость хранилища — 512 000 RF. Базовое потребление составляет 1 000 RF за тик; оно растёт вместе с суммарной ёмкостью установленных накопителей шаблонов. Если энергии недостаточно для текущей стоимости, работа с сетью приостанавливается.</text>
+    </page>
+</entry>

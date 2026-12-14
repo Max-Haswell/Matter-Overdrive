@@ -1,0 +1,7 @@
+<entry stylesheet="mo:info/styles/guide.css">
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Dimensional Pylon</title>
+        <text class="matter-text text-block">Build a 2×3×2 arrangement of Dimensional Pylon blocks, then use the Tritanium Wrench on a block in the structure to form it. The controller stores the shared energy, matter, and charge for the multiblock.</text>
+        <text class="matter-text text-block">Generation rates depend on the dimensional rift and stored charge. The GUI displays the current rates and storage; generation pauses when the controller lacks the required matter or has no room for more energy.</text>
+    </page>
+</entry>

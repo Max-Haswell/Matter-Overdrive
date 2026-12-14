@@ -1,0 +1,23 @@
+<entry stylesheet="mo:info/styles/guide.css">
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Holographic Sights</title>
+        <text class="matter-text text-block">Install a Holo Sight in a weapon's sights slot at the Weapon Station. Four reticles are available: standard, wide, small, and dot. Each variant shares the same zoom and accuracy modifiers.</text>
+        <text class="matter-text text-block">The scope provides a 0.3 zoom modifier. Its accuracy modifier is 0.8 without zoom and 0.6 while zoomed; the weapon's item details show the effective stats.</text>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Standard Reticle</title>
+        <recipe item="[item name=weapon_module_holo_sights damage=0]" style="text-align:center"></recipe>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Wide Reticle</title>
+        <recipe item="[item name=weapon_module_holo_sights damage=1]" style="text-align:center"></recipe>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Small Reticle</title>
+        <recipe item="[item name=weapon_module_holo_sights damage=2]" style="text-align:center"></recipe>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Dot Reticle</title>
+        <recipe item="[item name=weapon_module_holo_sights damage=3]" style="text-align:center"></recipe>
+    </page>
+</entry>

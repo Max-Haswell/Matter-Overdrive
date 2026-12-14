@@ -1,0 +1,7 @@
+<entry stylesheet="mo:info/styles/guide.css">
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Microwave</title>
+        <text class="matter-text text-block">The Microwave processes food items that already have a result in Minecraft's furnace recipe list. It consumes energy while cooking and sends the result to its output slot; the output must have room before processing can continue.</text>
+        <text class="matter-text text-block">It does not add Matter Overdrive-specific food recipes. Use the machine's input and output slots for player or automated item transfer.</text>
+    </page>
+</entry>

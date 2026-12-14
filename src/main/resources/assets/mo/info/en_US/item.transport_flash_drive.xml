@@ -1,0 +1,7 @@
+<entry stylesheet="mo:info/styles/guide.css">
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Transport Flash Drive</title>
+        <text class="matter-text text-block">Right-click a block with the drive to store its coordinates, then place the drive in a Transporter's flash-drive slot to use that destination.</text>
+        <text class="matter-text text-block">Sneak and right-click in the air to clear the saved destination. Hold Shift to show the stored coordinates and block name in the item details.</text>
+    </page>
+</entry>

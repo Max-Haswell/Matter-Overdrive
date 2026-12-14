@@ -1,0 +1,8 @@
+<entry stylesheet="mo:info/styles/guide.css">
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Монитор шаблонов</title>
+        <text class="matter-text text-block">Монитор шаблонов позволяет просматривать шаблоны предметов и блоков и передавать их репликатору через сеть материи. Голограмма показывает общее число шаблонов в подключённых хранилищах.</text>
+        <text class="matter-text text-block">Изменения шаблонов синхронизируются с открытым интерфейсом монитора, а счётчик голограммы обновляется независимо от открытого интерфейса.</text>
+        <recipe item="[block name=pattern_monitor]" style="text-align:center"></recipe>
+    </page>
+</entry>

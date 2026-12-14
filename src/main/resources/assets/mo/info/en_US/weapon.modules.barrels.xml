@@ -1,0 +1,42 @@
+<entry stylesheet="mo:info/styles/guide.css">
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Weapon Barrels</title>
+        <text class="matter-text text-block">Weapon Barrels are installed in the barrel slot at the Weapon Station. Their effects and trade-offs are listed on each module. The Doomsday barrel is for the energy weapons; V.E.N.O.M. is reserved for the Omni Tool.</text>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Dilithium Focusing Matrix</title>
+        <text class="matter-text text-block">This barrel increases weapon damage while reducing ammunition use and the weapon's special effect. It is not compatible with the Omni Tool.</text>
+        <recipe item="[item name=weapon_module_barrel damage=0]" style="float:left"></recipe>
+        <details item="[item name=weapon_module_barrel damage=0]" style="margin-left:16px;margin-top:8px"></details>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Incendiary Filter</title>
+        <text class="matter-text text-block">Adds the weapon's fire effect, with a trade-off to its normal damage and ammunition use. It is not compatible with the Omni Tool.</text>
+        <recipe item="[item name=weapon_module_barrel damage=1]" style="float:left"></recipe>
+        <details item="[item name=weapon_module_barrel damage=1]" style="margin-left:16px;margin-top:8px"></details>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Burst Inductive Drum</title>
+        <text class="matter-text text-block">Adds an explosive effect to weapon hits. The module changes firing and ammunition characteristics, as shown in its item details. It is not compatible with the Omni Tool.</text>
+        <recipe item="[item name=weapon_module_barrel damage=2]" style="float:left"></recipe>
+        <details item="[item name=weapon_module_barrel damage=2]" style="margin-left:16px;margin-top:8px"></details>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Regenerative Converter</title>
+        <text class="matter-text text-block">Converts part of the weapon's effect into healing. It is intended for the Phaser; check the weapon's item details for the resulting stats.</text>
+        <recipe item="[item name=weapon_module_barrel damage=3]" style="float:left"></recipe>
+        <details item="[item name=weapon_module_barrel damage=3]" style="margin-left:16px;margin-top:8px"></details>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">Doomsday</title>
+        <text class="matter-text text-block">Doomsday combines an explosive effect with faster firing and increased ammunition demand. On the Phaser it uses the existing splash-damage path. This barrel works with the Phaser, Phaser Rifle, Plasma Shotgun, and Ion Sniper, but not the Omni Tool.</text>
+        <recipe item="[item name=weapon_module_barrel damage=4]" style="float:left"></recipe>
+        <details item="[item name=weapon_module_barrel damage=4]" style="margin-left:16px;margin-top:8px"></details>
+    </page>
+    <page class="padded-page">
+        <title size="2" class="matter-text small-title">V.E.N.O.M.</title>
+        <text class="matter-text text-block">Voxel Exaggerating Nullification Obliteration Matrix. This barrel is compatible only with the Omni Tool and increases its block-mining progress. It does not grant the barrel effect to other weapons.</text>
+        <recipe item="[item name=weapon_module_barrel damage=5]" style="float:left"></recipe>
+        <details item="[item name=weapon_module_barrel damage=5]" style="margin-left:16px;margin-top:8px"></details>
+    </page>
+</entry>
