@@ -28,6 +28,7 @@ import matteroverdrive.api.weapon.WeaponShot;
 import matteroverdrive.client.sound.WeaponSound;
 import matteroverdrive.handler.SoundHandler;
 import matteroverdrive.init.MatterOverdriveItems;
+import matteroverdrive.items.weapon.module.WeaponModuleBarrel;
 import matteroverdrive.util.MOPhysicsHelper;
 import matteroverdrive.util.WeaponHelper;
 import matteroverdrive.util.animation.MOEasing;
@@ -453,7 +454,9 @@ public class Phaser extends EnergyWeapon implements IWeapon
 	{
 		if (module != null)
 		{
-			return module.getItem() == MatterOverdriveItems.weapon_module_barrel || module.getItem() == MatterOverdriveItems.weapon_module_color;
+			return (module.getItem() == MatterOverdriveItems.weapon_module_barrel
+					&& module.getItemDamage() != WeaponModuleBarrel.BLOCK_BARREL_ID)
+					|| module.getItem() == MatterOverdriveItems.weapon_module_color;
 		}
 		return false;
 	}

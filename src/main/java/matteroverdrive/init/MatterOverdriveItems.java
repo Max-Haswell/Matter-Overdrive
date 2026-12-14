@@ -313,6 +313,8 @@ public class MatterOverdriveItems {
         ChestGenHooks.getInfo(Reference.CHEST_GEN_ANDROID_HOUSE).addItem(new WeightedRandomChestContent(weapon_module_barrel, WeaponModuleBarrel.FIRE_BARREL_ID, 1, 1, 8));
         ChestGenHooks.getInfo(Reference.CHEST_GEN_ANDROID_HOUSE).addItem(new WeightedRandomChestContent(weapon_module_barrel, WeaponModuleBarrel.HEAL_BARREL_ID, 1, 1, 10));
         ChestGenHooks.getInfo(Reference.CHEST_GEN_ANDROID_HOUSE).addItem(new WeightedRandomChestContent(weapon_module_barrel, WeaponModuleBarrel.EXPLOSION_BARREL_ID, 1, 1, 5));
+        ChestGenHooks.getInfo(Reference.CHEST_GEN_ANDROID_HOUSE).addItem(new WeightedRandomChestContent(weapon_module_barrel, WeaponModuleBarrel.DOOMSDAY_BARREL_ID, 1, 1, 8));
+        ChestGenHooks.getInfo(Reference.CHEST_GEN_ANDROID_HOUSE).addItem(new WeightedRandomChestContent(weapon_module_barrel, WeaponModuleBarrel.BLOCK_BARREL_ID, 1, 1, 8));
         ChestGenHooks.getInfo(Reference.CHEST_GEN_ANDROID_HOUSE).addItem(new WeightedRandomChestContent(new ItemStack(tritaniumSpine), 1, 1, 10));
         ChestGenHooks.getInfo(Reference.CHEST_GEN_ANDROID_HOUSE).addItem(new WeightedRandomChestContent(androidParts, 0, 1, 2, 15));
         ChestGenHooks.getInfo(Reference.CHEST_GEN_ANDROID_HOUSE).addItem(new WeightedRandomChestContent(androidParts, 1, 1, 2, 15));

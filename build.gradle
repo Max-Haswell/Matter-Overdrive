@@ -423,6 +423,20 @@ task verifyReleaseVariants {
 				'matteroverdrive/data/quest/rewards/TradeRouteAgreementCopyReward.class',
 				'matteroverdrive/entity/EntityVillagerMadScientist.class'
 			]
+			def requiredWeaponBarrelClassPaths = [
+				'matteroverdrive/items/weapon/module/WeaponModuleBarrel.class',
+				'matteroverdrive/items/weapon/OmniTool.class',
+				'matteroverdrive/items/weapon/Phaser.class',
+				'matteroverdrive/items/weapon/PhaserRifle.class',
+				'matteroverdrive/items/weapon/PlasmaShotgun.class',
+				'matteroverdrive/items/weapon/IonSniper.class',
+				'matteroverdrive/handler/village/TradeHandlerMadScientist.class',
+				'matteroverdrive/network/packet/server/PacketDigBlock.class'
+			]
+			def requiredWeaponBarrelTexturePaths = [
+				'assets/mo/textures/items/barrel_doomsday.png',
+				'assets/mo/textures/items/barrel_block.png'
+			]
 			def requiredDroneClassPaths = [
 				'matteroverdrive/entity/EntityDrone.class',
 				'matteroverdrive/client/model/ModelDrone.class',
@@ -514,6 +528,33 @@ task verifyReleaseVariants {
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing the cargo-ship quest class: " + classPath)
 				}
+				requiredWeaponBarrelClassPaths.each { classPath ->
+					if (releaseZip.getEntry(classPath) == null)
+						throw new GradleException("Release is missing the legacy CE weapon-barrel class: " + classPath)
+				}
+				requiredWeaponBarrelTexturePaths.each { resourcePath ->
+					if (releaseZip.getEntry(resourcePath) == null)
+						throw new GradleException("Release is missing a CE weapon-barrel texture: " + resourcePath)
+				}
+				def weaponBarrelClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/items/weapon/module/WeaponModuleBarrel.class'), 'ISO-8859-1')
+				['doomsday', 'block', 'ShapedOreRecipe', 'blockGlass', 'gemDilithium'].each { token ->
+					if (!weaponBarrelClassText.contains(token))
+						throw new GradleException("Release barrel class is missing CE subtype or legacy recipe data: " + token)
+				}
+				def omniToolClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/items/weapon/OmniTool.class'), 'ISO-8859-1')
+				if (!omniToolClassText.contains('PacketDigBlock')
+						|| !omniToolClassText.contains('modifyStatFromModules'))
+					throw new GradleException('Release OmniTool is missing the server-packet or module-scaled mining path.')
+				def digPacketClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/network/packet/server/PacketDigBlock.class'), 'ISO-8859-1')
+				if (!digPacketClassText.contains('OmniTool') || !digPacketClassText.contains('canDig'))
+					throw new GradleException('Release OmniTool dig packet is missing its server-side tool validation.')
+				def phaserClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/items/weapon/Phaser.class'), 'ISO-8859-1')
+				if (!phaserClassText.contains('createExplosionByPlayer'))
+					throw new GradleException('Release Phaser is missing the legacy protected explosion path for Doomsday.')
 				def decorativeRecipeClass = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/init/MatterOverdriveRecipes.class'), 'ISO-8859-1')
 				requiredDecorativeRecipeTokens.each { token ->
@@ -636,6 +677,7 @@ task verifyReleaseVariants {
 					throw new GradleException('Release is missing the conditional Trade Route dialog option.')
 				def requiredReleaseLocaleKeys = [
 					'item.matter.antimatter.name', 'item.matter.darkmatter.name', 'item.matter.redmatter.name',
+					'item.weapon_module_barrel.doomsday.name', 'item.weapon_module_barrel.block.name',
 					'quest.trade_route.title', 'quest.trade_route.info', 'quest.trade_route.info.2',
 					'quest.trade_route.objective.0', 'quest.trade_route.objective.1', 'quest.trade_route.objective.2',
 					'quest.stem_bolts.title', 'quest.stem_bolts.info.0', 'quest.stem_bolts.objective.0',
