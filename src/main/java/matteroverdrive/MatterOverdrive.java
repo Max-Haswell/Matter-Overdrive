@@ -49,6 +49,7 @@ public class MatterOverdrive {
     public static TickHandler tickHandler;
     public static PlayerEventHandler playerEventHandler;
     public static ConfigurationHandler configHandler;
+    public static File configDirectory;
     public static GuiHandler guiHandler;
     public static PacketPipeline packetPipeline;
     public static BucketHandler bucketHandler;
@@ -81,6 +82,7 @@ public class MatterOverdrive {
         guiHandler = new GuiHandler();
         packetPipeline = new PacketPipeline();
         entityHandler = new EntityHandler();
+        configDirectory = event.getModConfigurationDirectory();
         configHandler = new ConfigurationHandler(new File(event.getModConfigurationDirectory().getAbsolutePath() + File.separator + "MatterMegadrive" + File.separator + Reference.MOD_NAME + ".cfg"));
         playerEventHandler = new PlayerEventHandler();
         bucketHandler = new BucketHandler();

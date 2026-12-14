@@ -22,11 +22,8 @@ import matteroverdrive.entity.player.AndroidAttributes;
 import matteroverdrive.handler.quest.Quests;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
-import net.minecraft.entity.passive.EntityChicken;
-import net.minecraft.entity.passive.EntityCow;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.WeightedRandom;
 
@@ -79,20 +76,23 @@ public class MatterOverdriveQuests {
                         new ItemStackReward(MatterOverdriveItems.androidPill, 1, 1),
                         new ItemStackReward(MatterOverdriveItems.androidPill, 1, 2));
         sacrifice = (GenericQuest) new GenericQuest(
-                new QuestLogicKillCreature(new Class[]{EntityChicken.class, EntityCow.class, EntityCow.class}, 8, 15, 10)
-                        .setOnlyChildren(true).setAutoComplete(true), "sacrifice", 0)
+                new QuestLogicSacrifice(8, 15, 10).setOnlyChildren(true).setAutoComplete(true), "sacrifice", 0)
                 .addQuestRewards(new ItemStackReward(Items.saddle), new ItemStackReward(Items.name_tag));
-        departmentOfAgriculture = (GenericQuest) new GenericQuest(
-                new QuestLogicCollectItem(new Item[]{Items.wheat, Items.carrot, Items.potato}, 31, 63, 3),
-                "department_of_agriculture", 0)
-                .addQuestRewards(new ItemStackReward(Items.emerald, 4), new ItemStackReward(Items.diamond_hoe));
+        departmentOfAgriculture = (GenericQuest) new LegacyCompatibleDepartmentAgricultureQuest(new IQuestLogic[]{
+                new QuestLogicMine(Blocks.melon_block, 12, 24, 10).setAutoComplete(true),
+                new QuestLogicMine(Blocks.pumpkin, 12, 24, 10).setAutoComplete(true),
+                new QuestLogicMine(Blocks.red_mushroom_block, 12, 24, 10).setAutoComplete(true)
+        }, "department_of_agriculture", 0).setAutoComplete(true).setSequential(true)
+                .addQuestRewards(new ItemStackReward(MatterOverdriveItems.tritaniumSword),
+                        new ItemStackReward(MatterOverdriveItems.tritaniumChestplate));
         weaponsOfWar = (GenericQuest) new GenericQuest(
                 new QuestLogicCraft(new ItemStack(Blocks.anvil), 1, 3, 60).setAutoComplete(true),
                 "weapons_of_war", 0)
                 .addQuestRewards(new ItemStackReward(MatterOverdriveItems.tritaniumSword),
                         new ItemStackReward(MatterOverdriveItems.tritaniumChestplate));
         oneTrueLove = (GenericQuest) new GenericQuest(
-                new QuestLogicMine(Blocks.diamond_ore, 1, 1, 180).setAutoComplete(true), "one_true_love", 0)
+                new QuestLogicMine(Blocks.diamond_ore, 1, 1, 180)
+                        .setDestroyDrops(true).setAutoComplete(true), "one_true_love", 0)
                 .addQuestRewards(new ItemStackReward(Items.emerald, 6));
         punyHumans = (GenericQuest) new GenericQuest(new QuestLogicBecomeAndroid(), "puny_humans", 256)
                 .addQuestRewards(new ItemStackReward(MatterOverdriveItems.battery),
@@ -101,7 +101,8 @@ public class MatterOverdriveQuests {
                 new QuestLogicSingleEvent(MOEventTransport.class).setAutoComplete(true), "is_it_really_me", 120)
                 .addQuestRewards(new ItemStackReward(MatterOverdriveItems.item_upgrade, 2, 4));
         beast_belly = (GenericQuest) new GenericQuest(
-                new QuestLogicSingleEvent(MOEventGravitationalAnomalyConsume.class), "beast_belly", 210)
+                new QuestLogicSingleEvent(MOEventGravitationalAnomalyConsume.class).setAutoComplete(true),
+                "beast_belly", 210)
                 .addQuestRewards(new ItemStackReward(MatterOverdriveBlocks.gravitational_stabilizer, 2));
         weMustKnow = (GenericQuest) new GenericQuest(
                 new QuestLogicPlaceBlock(4,
@@ -149,11 +150,16 @@ public class MatterOverdriveQuests {
     }
 
     private static void initModdedQuests() {
-        toThePowerOf = (GenericQuest) new GenericQuest(new QuestLogicCraft(new QuestItem[]{
+        QuestLogicCraftPowerSource powerSourceLogic = new QuestLogicCraftPowerSource(new QuestItem[]{
                 new QuestItem("BigReactors:BRReactorPart", "BigReactors"),
                 new QuestItem("ExtraUtilities:generator", "ExtraUtilities", 1, 1),
-                new QuestItem(new ItemStack(MatterOverdriveItems.battery))
-        }, 0, 0, 120).setRandomItem(false).setAutoComplete(true), "to_the_power_of", 0)
+                // Keep this slot stable for existing contracts serialized before the CE Solar Panel option.
+                new QuestItem(new ItemStack(MatterOverdriveItems.battery)),
+                new QuestItem(new ItemStack(MatterOverdriveBlocks.solar_panel))
+        }, 0, 0, 120);
+        powerSourceLogic.setRandomItem(false);
+        powerSourceLogic.setAutoComplete(true);
+        toThePowerOf = (GenericQuest) new GenericQuest(powerSourceLogic, "to_the_power_of", 0)
                 .addQuestRewards(new ItemStackReward(MatterOverdriveItems.tritanium_ingot, 10),
                         new ItemStackReward(MatterOverdriveItems.tritanium_plate, 4));
     }

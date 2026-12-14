@@ -2,9 +2,11 @@ package matteroverdrive.init;
 
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.registry.GameRegistry;
+import matteroverdrive.MatterOverdrive;
 import matteroverdrive.blocks.BlockTritaniumCrate;
 import matteroverdrive.data.recipes.EnergyPackRecipe;
 import matteroverdrive.data.recipes.InscriberRecipe;
+import matteroverdrive.handler.recipes.InscriberRecipeXmlLoader;
 import matteroverdrive.handler.recipes.InscriberRecipes;
 import matteroverdrive.items.ItemUpgradeCE;
 import net.minecraft.init.Blocks;
@@ -16,6 +18,7 @@ import net.minecraftforge.oredict.RecipeSorter;
 import net.minecraftforge.oredict.ShapedOreRecipe;
 import net.minecraftforge.oredict.ShapelessOreRecipe;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -323,6 +326,15 @@ public class MatterOverdriveRecipes {
     }
 
     public static void registerInscriberRecipes(FMLInitializationEvent event) {
+        File configRoot = MatterOverdrive.configDirectory != null
+                ? MatterOverdrive.configDirectory : new File("config");
+        File recipeFile = new File(new File(configRoot, "MatterMegadrive"), "recipes/inscriber.xml");
+        if (!InscriberRecipeXmlLoader.loadConfiguredRecipes(recipeFile)) {
+            registerDefaultInscriberRecipes();
+        }
+    }
+
+    private static void registerDefaultInscriberRecipes() {
         InscriberRecipes.registerRecipe(new InscriberRecipe(new ItemStack(MatterOverdriveItems.isolinear_circuit), new ItemStack(Items.gold_ingot), new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 1), 64000, 300));
         InscriberRecipes.registerRecipe(new InscriberRecipe(new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 1), new ItemStack(Items.diamond), new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 2), 88000, 600));
         InscriberRecipes.registerRecipe(new InscriberRecipe(new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 2), new ItemStack(Items.emerald), new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 3), 114000, 1200));

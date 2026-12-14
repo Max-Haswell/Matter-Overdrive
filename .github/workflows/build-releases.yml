@@ -108,6 +108,12 @@ jobs:
       - name: Validate legacy CE quest interaction and entity reward adapters
         run: python3 scripts/verify-quest-interaction-ports.py
 
+      - name: Validate CE quest variants and save compatibility
+        run: python3 scripts/verify-ce-quest-variants.py
+
+      - name: Validate CE Inscriber XML recipes and legacy IMC
+        run: python3 scripts/verify-inscriber-recipe-xml.py
+
       - name: Validate gravitational-stabilizer comparator mapping
         run: python3 scripts/verify-stabilizer-comparator.py
 
