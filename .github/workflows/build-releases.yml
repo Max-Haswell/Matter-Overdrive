@@ -120,6 +120,12 @@ jobs:
       - name: Validate Analyzer and existing Tritanium tool adapters
         run: python3 scripts/verify-analyzer-integration-ports.py
 
+      - name: Validate CE Drone UUID ownership and legacy NBT migration
+        run: python3 scripts/verify-drone-owner-identity.py
+
+      - name: Validate CE-compatible Matter Registry command aliases
+        run: python3 scripts/verify-ce-command-aliases.py
+
       - name: Validate legacy WAILA providers and CE quest sound adapter
         run: python3 scripts/verify-waila-quest-ports.py
 

@@ -447,6 +447,10 @@ task verifyReleaseVariants {
 				'matteroverdrive/client/model/ModelDrone.class',
 				'matteroverdrive/client/render/entity/EntityRendererDrone.class'
 			]
+			def requiredCeCommandPortClassPaths = [
+				'matteroverdrive/commands/MatterRegistryAliasCommand.class',
+				'matteroverdrive/commands/MatterOverdriveHelpCommand.class'
+			]
 			def requiredUpdateCheckerClassPaths = [
 				'matteroverdrive/client/UpdateChecker.class'
 			]
@@ -570,10 +574,28 @@ task verifyReleaseVariants {
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing a Drone entity/render class: " + classPath)
 				}
+				def droneClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/entity/EntityDrone.class'), 'ISO-8859-1')
+				if (!droneClassText.contains('OwnerUUID')
+						|| !droneClassText.contains('DroneOwner')
+						|| !droneClassText.contains('DroneFollowing')
+						|| !droneClassText.contains('getOwnerId')
+						|| !droneClassText.contains('func_152113_b')
+						|| !droneClassText.contains('isOnSameTeam')
+						|| !droneClassText.contains('doesEntityNotTriggerPressurePlate')
+						|| !droneClassText.contains('magicCrit'))
+					throw new GradleException('Release Drone is missing CE owner persistence, combat, interaction, or particle behavior.')
 				def droneRegistration = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/MatterOverdrive.class'), 'ISO-8859-1')
 				if (!droneRegistration.contains('EntityDrone') || !droneRegistration.contains('drone'))
 					throw new GradleException('Release does not register the Drone entity and its spawn egg.')
+				requiredCeCommandPortClassPaths.each { classPath ->
+					if (releaseZip.getEntry(classPath) == null)
+						throw new GradleException("Release is missing a CE-compatible command class: " + classPath)
+				}
+				if (!droneRegistration.contains('MatterRegistryAliasCommand')
+						|| !droneRegistration.contains('MatterOverdriveHelpCommand'))
+					throw new GradleException('Release does not register the CE matter-registry alias and help command.')
 				requiredUpdateCheckerClassPaths.each { classPath ->
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing the client update checker: " + classPath)

@@ -190,6 +190,8 @@ public class MatterOverdrive {
     public void serverStarting(FMLServerStartingEvent event) {
         event.registerServerCommand(new AndroidCommands());
         event.registerServerCommand(new MatterRegistryCommands());
+        event.registerServerCommand(new MatterRegistryAliasCommand());
+        event.registerServerCommand(new MatterOverdriveHelpCommand());
         event.registerServerCommand(new QuestCommands());
         event.registerServerCommand(new SaveWorldToImage());
         event.registerServerCommand(new WorldGenCommands());
