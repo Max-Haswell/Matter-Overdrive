@@ -31,6 +31,9 @@ public class MatterOverdriveRecipes {
             {"dyeLightBlue"}, {"dyeMagenta"}, {"dyeOrange"}, {"dyeWhite"}
     };
 
+    // WeaponModuleColor uses a compact CE order rather than vanilla dye metadata.
+    private static final int[] WEAPON_MODULE_COLOR_DYE_METADATA = {1, 2, 4, 3, 9, 12, 14, 10, 0, 8};
+
     public static void registerBlockRecipes(FMLInitializationEvent event) {
         RecipeSorter.register("mo:energy_pack_recipe", EnergyPackRecipe.class, RecipeSorter.Category.SHAPELESS, "");
 
@@ -84,6 +87,7 @@ public class MatterOverdriveRecipes {
         addRecipe(new ShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.decorative_tritanium_lamp, 2),
                 "###", "#G#", "GGG", '#', MatterOverdriveBlocks.decorative_tritanium_plate, 'G', "dustGlowstone"));
         registerColoredDecorativeRecipes();
+        registerWeaponModuleColorRecipes();
     }
 
     /**
@@ -116,6 +120,24 @@ public class MatterOverdriveRecipes {
                 '#', Blocks.clay,
                 'P', MatterOverdriveItems.tritanium_plate,
                 'D', dyeIngredient));
+    }
+
+    /**
+     * Ports the CE recipes for existing weapon-color metadata without changing
+     * the item ID or the color order used by saved ItemStacks.
+     */
+    private static void registerWeaponModuleColorRecipes() {
+        for (int moduleColor = 0; moduleColor < WEAPON_MODULE_COLOR_DYE_METADATA.length; moduleColor++) {
+            int dyeMetadata = WEAPON_MODULE_COLOR_DYE_METADATA[moduleColor];
+            for (ItemStack dyeIngredient : getDyeOreIngredients(dyeMetadata)) {
+                addRecipe(new ShapedOreRecipe(
+                        new ItemStack(MatterOverdriveItems.weapon_module_color, 1, moduleColor),
+                        " G ", " D ", " # ",
+                        'G', "blockGlass",
+                        'D', dyeIngredient,
+                        '#', new ItemStack(MatterOverdriveItems.item_upgrade, 1, 0)));
+            }
+        }
     }
 
     private static ArrayList<ItemStack> getDyeOreIngredients(int color) {
