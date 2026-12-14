@@ -201,6 +201,7 @@ public class MatterOverdriveBlocks {
         forceGlass.register();
         industrialGlass.register();
         spacetimeAccelerator.register();
+        MatterOverdrive.configHandler.subscribe(spacetimeAccelerator);
         pylon.register();
         GameRegistry.registerBlock(blockMatterPlasma, "matter_plasma");
         GameRegistry.registerBlock(blockMoltenTritanium, "molten_tritanium");

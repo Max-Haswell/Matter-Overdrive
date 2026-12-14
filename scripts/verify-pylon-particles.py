@@ -31,7 +31,7 @@ def main() -> None:
     require(
         renderer,
         (
-            "public enum Blending {\n        Additive,\n        LinesAdditive",
+            "public enum Blending {\n        Additive,\n        LinesAdditive,\n        Additive2Sided",
             "GL11.glDisable(GL11.GL_TEXTURE_2D)",
             "GL11.glLineWidth(2.0F)",
             "tessellator.startDrawing(GL11.GL_LINES)",

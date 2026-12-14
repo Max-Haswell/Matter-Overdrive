@@ -187,6 +187,7 @@ tile.force_glass.name=Tritanium Glass
 tile.industrial_glass.name=Industrial Glass
 tile.spacetime_accelerator.name=Space-Time Accelerator
 tile.spacetime_accelerator.details=Accelerates random block ticks in its vicinity
+tile.spacetime_accelerator.config.wave_particle=Show Active Wave Particle
 tile.pylon.name=Dimensional Pylon
 tile.pylon.details=Build a 2×3×2 structure and use a wrench on any block to form it.
 tile.bounding_box.name=Bounding Block

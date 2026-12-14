@@ -97,41 +97,53 @@ public class RenderParticlesHandler implements IWorldLastRenderer {
                 GL11.glDepthMask(false);
                 GL11.glEnable(GL11.GL_BLEND);
                 Tessellator tessellator = Tessellator.instance;
-                switch (k) {
-                    case 0:
-                        GL11.glBlendFunc(GL11.GL_ONE, GL11.GL_ONE);
-                        renderer.bindTexture(additiveTextureSheet);
-                        tessellator.startDrawingQuads();
-                        break;
-                    case 1:
-                        GL11.glBlendFunc(GL11.GL_ONE, GL11.GL_ONE);
-                        GL11.glDisable(GL11.GL_TEXTURE_2D);
-                        GL11.glLineWidth(2.0F);
-                        tessellator.startDrawing(GL11.GL_LINES);
-                        break;
-                    default:
-                        tessellator.startDrawingQuads();
-                        break;
-                }
+                boolean restoreCullFace = false;
+                try {
+                    switch (k) {
+                        case 0:
+                        case 2:
+                            GL11.glBlendFunc(GL11.GL_ONE, GL11.GL_ONE);
+                            renderer.bindTexture(additiveTextureSheet);
+                            if (k == Blending.Additive2Sided.ordinal() && GL11.glIsEnabled(GL11.GL_CULL_FACE)) {
+                                GL11.glDisable(GL11.GL_CULL_FACE);
+                                restoreCullFace = true;
+                            }
+                            tessellator.startDrawingQuads();
+                            break;
+                        case 1:
+                            GL11.glBlendFunc(GL11.GL_ONE, GL11.GL_ONE);
+                            GL11.glDisable(GL11.GL_TEXTURE_2D);
+                            GL11.glLineWidth(2.0F);
+                            tessellator.startDrawing(GL11.GL_LINES);
+                            break;
+                        default:
+                            tessellator.startDrawingQuads();
+                            break;
+                    }
 
-                GL11.glAlphaFunc(GL11.GL_GREATER, 0.003921569F);
+                    GL11.glAlphaFunc(GL11.GL_GREATER, 0.003921569F);
 
-                for (int j = 0; j < this.fxes[k].size(); ++j) {
-                    final EntityFX entityfx = this.fxes[k].get(j);
-                    if (entityfx == null) continue;
-                    tessellator.setBrightness(entityfx.getBrightnessForRender(f));
+                    for (int j = 0; j < this.fxes[k].size(); ++j) {
+                        final EntityFX entityfx = this.fxes[k].get(j);
+                        if (entityfx == null) continue;
+                        tessellator.setBrightness(entityfx.getBrightnessForRender(f));
 
-                    try {
-                        entityfx.renderParticle(tessellator, f, f1, f5, f2, f3, f4);
-                    } catch (Throwable throwable) {
-                        CrashReport crashreport = CrashReport.makeCrashReport(throwable, "Rendering Particle");
-                        CrashReportCategory crashreportcategory = crashreport.makeCategory("Particle being rendered");
-                        crashreportcategory.addCrashSectionCallable("Particle", entityfx::toString);
-                        throw new ReportedException(crashreport);
+                        try {
+                            entityfx.renderParticle(tessellator, f, f1, f5, f2, f3, f4);
+                        } catch (Throwable throwable) {
+                            CrashReport crashreport = CrashReport.makeCrashReport(throwable, "Rendering Particle");
+                            CrashReportCategory crashreportcategory = crashreport.makeCategory("Particle being rendered");
+                            crashreportcategory.addCrashSectionCallable("Particle", entityfx::toString);
+                            throw new ReportedException(crashreport);
+                        }
+                    }
+
+                    tessellator.draw();
+                } finally {
+                    if (restoreCullFace) {
+                        GL11.glEnable(GL11.GL_CULL_FACE);
                     }
                 }
-
-                tessellator.draw();
                 if (k == Blending.LinesAdditive.ordinal()) {
                     GL11.glEnable(GL11.GL_TEXTURE_2D);
                     GL11.glLineWidth(1.0F);
@@ -145,7 +157,8 @@ public class RenderParticlesHandler implements IWorldLastRenderer {
 
     public enum Blending {
         Additive,
-        LinesAdditive
+        LinesAdditive,
+        Additive2Sided
     }
 
     public ResourceLocation getAdditiveTextureSheet() {

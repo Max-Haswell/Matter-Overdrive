@@ -1,10 +1,15 @@
 package matteroverdrive.tile;
 
 import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 import matteroverdrive.api.inventory.UpgradeTypes;
 import matteroverdrive.api.machines.IUpgradeHandler;
+import matteroverdrive.blocks.BlockSpacetimeAccelerator;
+import matteroverdrive.client.render.RenderParticlesHandler;
+import matteroverdrive.fx.ShockwaveParticle;
 import matteroverdrive.machines.MachineNBTCategory;
 import matteroverdrive.machines.UpgradeHandlerMinimum;
+import matteroverdrive.proxy.ClientProxy;
 import matteroverdrive.util.TimeTracker;
 import net.minecraft.block.Block;
 import net.minecraft.entity.EntityLivingBase;
@@ -30,6 +35,7 @@ public class TileEntityMachineSpacetimeAccelerator extends MOTileEntityMachineMa
     private static final int BASE_RADIUS = 2;
     private static final int BASE_ENERGY_USAGE = 64;
     private static final double BASE_MATTER_USAGE = 0.2D;
+    private static final int MIN_WAVE_INTERVAL_TICKS = 20;
     private static final String MATTER_USAGE_FRACTION_TAG = "MatterUsageFraction";
     private static final IUpgradeHandler UPGRADE_HANDLER = new UpgradeHandlerMinimum(0.05D)
             .addUpgradeMinimum(UpgradeTypes.Speed, 0.2D);
@@ -62,12 +68,38 @@ public class TileEntityMachineSpacetimeAccelerator extends MOTileEntityMachineMa
     public void updateEntity() {
         super.updateEntity();
 
-        if (!worldObj.isRemote && isActive()) {
+        if (worldObj.isRemote) {
+            BlockSpacetimeAccelerator block = getBlockType(BlockSpacetimeAccelerator.class);
+            if (isActive() && block != null && block.showWave
+                    && timeTracker.hasDelayPassed(worldObj, Math.max(getSpeed(), MIN_WAVE_INTERVAL_TICKS))) {
+                spawnWaveParticle();
+            }
+            return;
+        }
+
+        if (isActive()) {
             modifyEnergyStored(-getEnergyUsage());
             if (timeTracker.hasDelayPassed(worldObj, getSpeed())) {
                 accelerateRandomTicks();
             }
         }
+    }
+
+    @SideOnly(Side.CLIENT)
+    private void spawnWaveParticle() {
+        if (ClientProxy.renderHandler == null) {
+            return;
+        }
+
+        RenderParticlesHandler particles = ClientProxy.renderHandler.getRenderParticlesHandler();
+        if (particles == null) {
+            return;
+        }
+
+        ShockwaveParticle particle = new ShockwaveParticle(worldObj, xCoord + 0.5D, yCoord + 0.2D,
+                zCoord + 0.5D, getRadius());
+        particle.setRBGColorF(0.2F, 0.306F, 0.471F);
+        particles.addEffect(particle, RenderParticlesHandler.Blending.Additive2Sided);
     }
 
     private void accelerateRandomTicks() {

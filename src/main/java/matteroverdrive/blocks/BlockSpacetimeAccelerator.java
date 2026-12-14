@@ -4,6 +4,7 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import matteroverdrive.Reference;
 import matteroverdrive.blocks.includes.MOBlockMachine;
+import matteroverdrive.handler.ConfigurationHandler;
 import matteroverdrive.tile.TileEntityMachineSpacetimeAccelerator;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.renderer.texture.IIconRegister;
@@ -27,6 +28,7 @@ public class BlockSpacetimeAccelerator extends MOBlockMachine {
 
     private int renderId;
     private int renderPart = PART_DEFAULT;
+    public boolean showWave = true;
 
     @SideOnly(Side.CLIENT)
     private IIcon sideIcon;
@@ -60,6 +62,13 @@ public class BlockSpacetimeAccelerator extends MOBlockMachine {
         setHasGui(true);
         setBlockBounds(4.0F / 16.0F, 0.0F, 4.0F / 16.0F,
                 12.0F / 16.0F, 1.0F, 12.0F / 16.0F);
+    }
+
+    @Override
+    public void onConfigChanged(ConfigurationHandler config) {
+        super.onConfigChanged(config);
+        showWave = config.getMachineBool(getUnlocalizedName(), "wave_particle", true,
+                "Show the wave particle when the machine is active.");
     }
 
     @Override
