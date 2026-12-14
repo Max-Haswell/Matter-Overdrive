@@ -1,8 +1,9 @@
 package matteroverdrive.compat.modules.waila.provider;
 
+import matteroverdrive.api.transport.ITransportList;
 import matteroverdrive.api.transport.TransportLocation;
 import matteroverdrive.compat.modules.waila.IWailaBodyProvider;
-import matteroverdrive.machines.transporter.TileEntityMachineTransporter;
+import matteroverdrive.tile.MOTileEntityMachineMatter;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 import net.minecraft.item.ItemStack;
@@ -17,12 +18,12 @@ public class Transporter implements IWailaBodyProvider {
     public List<String> getWailaBody(ItemStack itemStack, List<String> currenttip, IWailaDataAccessor accessor,
                                      IWailaConfigHandler config) {
         TileEntity tileEntity = accessor.getTileEntity();
-        if (!(tileEntity instanceof TileEntityMachineTransporter)) {
+        if (!(tileEntity instanceof MOTileEntityMachineMatter) || !(tileEntity instanceof ITransportList)) {
             return currenttip;
         }
 
-        TileEntityMachineTransporter transporter = (TileEntityMachineTransporter) tileEntity;
-        TransportLocation location = transporter.getSelectedLocation();
+        MOTileEntityMachineMatter transporter = (MOTileEntityMachineMatter) tileEntity;
+        TransportLocation location = getSelectedLocation(tileEntity);
         if (location != null) {
             String locationName = location.name == null || location.name.isEmpty() ? "Unknown" : location.name;
             currenttip.add(String.format("%sSelected Location: %s%s", EnumChatFormatting.YELLOW,
@@ -35,5 +36,15 @@ public class Transporter implements IWailaBodyProvider {
         currenttip.add(String.format("%sMatter available: %s %d", EnumChatFormatting.YELLOW,
                 EnumChatFormatting.WHITE, transporter.getMatterStored()));
         return currenttip;
+    }
+
+    private TransportLocation getSelectedLocation(TileEntity tileEntity) {
+        try {
+            Object location = tileEntity.getClass().getMethod("getSelectedLocation").invoke(tileEntity);
+            return location instanceof TransportLocation ? (TransportLocation) location : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            // The transporter class also implements optional ComputerCraft and OpenComputers APIs.
+            return null;
+        }
     }
 }

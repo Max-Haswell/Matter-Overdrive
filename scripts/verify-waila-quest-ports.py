@@ -37,7 +37,7 @@ def main() -> int:
                 "new Matter(), BlockDecomposer.class",
                 "new Matter(), BlockMatterRecycler.class",
                 "new Matter(), BlockMatterAnalyzerCE.class",
-                "new TileEntityMachineFusionReactorController(),",
+                "new Matter(), BlockFusionReactorController.class",
             ),
             "Legacy WAILA registration",
         )
@@ -82,7 +82,8 @@ def main() -> int:
         require(
             transporter,
             (
-                "transporter.getSelectedLocation()",
+                "tileEntity instanceof ITransportList",
+                "tileEntity.getClass().getMethod(\"getSelectedLocation\")",
                 "location.x, location.y, location.z",
                 "transporter.getEnergyStorage().getEnergyStored()",
                 "transporter.getMatterStored()",
@@ -111,6 +112,10 @@ def main() -> int:
         ):
             if any(modern in source for modern in ("net.minecraft.util.math.", "TextFormatting", "ItemStack.EMPTY")):
                 raise ValueError(f"{label} adapter contains a post-1.7 Minecraft API reference.")
+        optional_cc_references = ("dan200.computercraft.api", "TileEntityMachineTransporter",
+                                  "TileEntityMachineFusionReactorController")
+        if any(reference in compat or reference in transporter for reference in optional_cc_references):
+            raise ValueError("WAILA adapter source must not compile against optional ComputerCraft TE interfaces.")
 
         sound_reward = read(JAVA / "data/quest/rewards/SoundReward.java")
         require(

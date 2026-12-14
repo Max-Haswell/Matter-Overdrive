@@ -9,7 +9,6 @@ import matteroverdrive.compat.modules.waila.provider.Replicator;
 import matteroverdrive.compat.modules.waila.provider.StarMap;
 import matteroverdrive.compat.modules.waila.provider.Transporter;
 import matteroverdrive.compat.modules.waila.provider.WeaponStation;
-import matteroverdrive.machines.fusionReactorController.TileEntityMachineFusionReactorController;
 import mcp.mobius.waila.api.IWailaRegistrar;
 
 /**
@@ -33,8 +32,7 @@ public class CompatWaila {
         registrar.registerBodyProvider(new Matter(), BlockMatterRecycler.class);
         // MatterOverdriveBlocks registers this adapter class, not the legacy block class.
         registrar.registerBodyProvider(new Matter(), BlockMatterAnalyzerCE.class);
-        // Preserve the existing Fusion Reactor tooltip provider.
-        registrar.registerBodyProvider(new TileEntityMachineFusionReactorController(),
-                BlockFusionReactorController.class);
+        // The original Fusion Reactor provider inherits the same matter line.
+        registrar.registerBodyProvider(new Matter(), BlockFusionReactorController.class);
     }
 }
