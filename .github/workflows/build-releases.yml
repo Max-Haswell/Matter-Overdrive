@@ -51,6 +51,9 @@ jobs:
       - name: Validate colored decorative recipe ingredients
         run: python3 scripts/verify-colored-decorative-recipes.py
 
+      - name: Validate legacy CE fluid and machine-hull ports
+        run: python3 scripts/verify-fluid-hull-ports.py
+
       - name: Validate CE matter subtype item
         run: python3 scripts/verify-matter-item.py
 

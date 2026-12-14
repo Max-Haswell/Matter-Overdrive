@@ -377,6 +377,8 @@ task verifyReleaseVariants {
 				'assets/mo/textures/blocks/spacetime_accelerator_top_sides_ns.png',
 				'assets/mo/textures/blocks/spacetime_accelerator_top_sides_ew.png',
 				'assets/mo/textures/blocks/spacetime_accelerator_top_face.png',
+				'assets/mo/textures/blocks/matter_plasma_still.png',
+				'assets/mo/textures/blocks/matter_plasma_flowing.png',
 				'assets/mo/textures/blocks/molten_tritanium_still.png',
 				'assets/mo/textures/blocks/molten_tritanium_Still.png', // GTNH-Web-Map requests this case-sensitive compatibility alias.
 				'assets/mo/textures/blocks/molten_tritanium_flowing.png'
@@ -456,6 +458,20 @@ task verifyReleaseVariants {
 			def requiredCeAudioPaths = [
 				'assets/mo/sounds/gui/button_loud_1.ogg'
 			]
+			def requiredFluidResourcePaths = [
+				'assets/mo/textures/blocks/matter_plasma_still.png',
+				'assets/mo/textures/blocks/matter_plasma_still.png.mcmeta',
+				'assets/mo/textures/blocks/matter_plasma_flowing.png',
+				'assets/mo/textures/blocks/matter_plasma_flowing.png.mcmeta',
+				'assets/mo/textures/blocks/molten_tritanium_still.png',
+				'assets/mo/textures/blocks/molten_tritanium_still.png.mcmeta',
+				'assets/mo/textures/blocks/molten_tritanium_flowing.png',
+				'assets/mo/textures/blocks/molten_tritanium_flowing.png.mcmeta'
+			]
+			def requiredFluidAndHullClassPaths = [
+				'matteroverdrive/blocks/BlockFluidMoltenTritanium.class',
+				'matteroverdrive/blocks/BlockMachineHull.class'
+			]
 			def requiredDecorativeRecipeTokens = [
 				'decorative_tritanium_lamp',
 				'getDecorative_tritanium_plate_colored',
@@ -466,6 +482,15 @@ task verifyReleaseVariants {
 				'dyeLightBlue', 'dyeMagenta', 'dyeOrange', 'dyeWhite'
 			]
 			[clientZip, serverZip].each { releaseZip ->
+				requiredFluidAndHullClassPaths.each { classPath ->
+					if (releaseZip.getEntry(classPath) == null)
+						throw new GradleException("Release is missing the CE fluid or machine-hull class: " + classPath)
+				}
+				def fluidAndHullRegistry = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/init/MatterOverdriveBlocks.class'), 'ISO-8859-1')
+				if (!fluidAndHullRegistry.contains('matteroverdrive/blocks/BlockFluidMoltenTritanium')
+						|| !fluidAndHullRegistry.contains('matteroverdrive/blocks/BlockMachineHull'))
+					throw new GradleException('Release block registry does not instantiate the CE fluid and machine-hull classes.')
 				requiredCargoShipClassPaths.each { classPath ->
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing the cargo-ship quest class: " + classPath)
@@ -649,6 +674,12 @@ task verifyReleaseVariants {
 				requiredTexturePaths.each { resourcePath ->
 					if (releaseZip.getEntry(resourcePath) == null)
 						throw new GradleException("Release is missing required texture: " + resourcePath)
+				}
+				requiredFluidResourcePaths.each { resourcePath ->
+					byte[] packagedBytes = readReleaseEntry(releaseZip, resourcePath)
+					byte[] sourceBytes = file("src/main/resources/${resourcePath}").bytes
+					if (!java.util.Arrays.equals(packagedBytes, sourceBytes))
+						throw new GradleException("Packaged CE fluid texture/animation differs from source: " + resourcePath)
 				}
 
 				def moltenTritaniumStill = readReleaseEntry(releaseZip, 'assets/mo/textures/blocks/molten_tritanium_still.png')

@@ -98,10 +98,7 @@ public class MatterOverdriveBlocks {
         tritanium_block.setHardness(15.0F);
         tritanium_block.setResistance(10.0F);
         tritanium_block.setHarvestLevel("pickaxe", 2);
-        machine_hull = new MOBlock(Material.iron, "machine_hull");
-        machine_hull.setHardness(15.0F);
-        machine_hull.setResistance(8.0F);
-        machine_hull.setHarvestLevel("pickaxe", 2);
+        machine_hull = new BlockMachineHull(Material.iron, "machine_hull");
         machine_hull.setBlockTextureName(Reference.MOD_ID + ":" + "base");
         pattern_storage = new BlockPatternStorage(Material.iron, "pattern_storage");
         solar_panel = new BlockSolarPanel(Material.iron, "solar_panel");
@@ -124,7 +121,7 @@ public class MatterOverdriveBlocks {
         spacetimeAccelerator = new BlockSpacetimeAccelerator(Material.iron, "spacetime_accelerator");
         pylon = new BlockPylon(Material.iron, "pylon");
         blockMatterPlasma = new BlockFluidMatterPlasma(MatterOverdriveFluids.matterPlasma, Material.water);
-        blockMoltenTritanium = (BlockFluidFinite) new BlockFluidFinite(MatterOverdriveFluids.moltenTritanium, Material.lava).setBlockName("molten_tritanium").setBlockTextureName(Reference.MOD_ID + ":" + "molten_tritanium_still");
+        blockMoltenTritanium = (BlockFluidFinite) new BlockFluidMoltenTritanium(MatterOverdriveFluids.moltenTritanium, Material.lava).setBlockName("molten_tritanium").setBlockTextureName(Reference.MOD_ID + ":" + "molten_tritanium_still");
         blockMatterPlasma.setBlockName("matter_plasma");
         boundingBox = new BlockBoundingBox(Material.air, "bounding_box");
         fusionReactorIO = new BlockFusionReactorIO(Material.iron, "fusion_reactor_io");
