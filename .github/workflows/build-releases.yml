@@ -135,6 +135,9 @@ jobs:
       - name: Validate CE quest variants and save compatibility
         run: python3 scripts/verify-ce-quest-variants.py
 
+      - name: Validate CE craft and collect quest objectives
+        run: python3 scripts/verify-quest-item-objective-ports.py
+
       - name: Validate CE Inscriber XML recipes and legacy IMC
         run: python3 scripts/verify-inscriber-recipe-xml.py
 

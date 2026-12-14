@@ -106,7 +106,8 @@ def main() -> int:
                 "public boolean canAccept(QuestStack questStack, EntityPlayer entityPlayer)",
                 "if (item != null && item.canItemExist())",
                 "return true;",
-                "setItemType(questStack, avalibleBlocks.get(random.nextInt(avalibleBlocks.size())))",
+                "availableItems.get(random.nextInt(availableItems.size()))",
+                "availableItems.get(0)",
             ),
             "Legacy random-item quest acceptance",
         )

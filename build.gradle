@@ -427,6 +427,11 @@ task verifyReleaseVariants {
 				'matteroverdrive/data/quest/rewards/TradeRouteAgreementCopyReward.class',
 				'matteroverdrive/entity/EntityVillagerMadScientist.class'
 			]
+			def requiredQuestItemObjectiveClassPaths = [
+				'matteroverdrive/data/quest/logic/QuestLogicRandomItem.class',
+				'matteroverdrive/data/quest/logic/QuestLogicCraft.class',
+				'matteroverdrive/data/quest/logic/QuestLogicCollectItem.class'
+			]
 			def requiredWeaponBarrelClassPaths = [
 				'matteroverdrive/items/weapon/module/WeaponModuleBarrel.class',
 				'matteroverdrive/items/weapon/OmniTool.class',
@@ -540,6 +545,25 @@ task verifyReleaseVariants {
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing the cargo-ship quest class: " + classPath)
 				}
+				requiredQuestItemObjectiveClassPaths.each { classPath ->
+					if (releaseZip.getEntry(classPath) == null)
+						throw new GradleException("Release is missing a CE-compatible craft/collect quest class: " + classPath)
+				}
+				def craftObjectiveClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/data/quest/logic/QuestLogicCraft.class'), 'ISO-8859-1')
+				if (!craftObjectiveClassText.contains('ItemCraftedEvent')
+						|| !craftObjectiveClassText.contains('CraftCount')
+						|| !craftObjectiveClassText.contains('MaxCraftCount')
+						|| !craftObjectiveClassText.contains('matches'))
+					throw new GradleException('Craft objective is missing the CE-compatible craft counter or target matcher.')
+				def collectItemObjectiveClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/data/quest/logic/QuestLogicCollectItem.class'), 'ISO-8859-1')
+				if (!collectItemObjectiveClassText.contains('EntityItemPickupEvent')
+						|| !collectItemObjectiveClassText.contains('ItemCount')
+						|| !collectItemObjectiveClassText.contains('MaxItemCount')
+						|| !collectItemObjectiveClassText.contains('destroy_pickup')
+						|| !collectItemObjectiveClassText.contains('matches'))
+					throw new GradleException('Collect-item objective is missing the CE pickup/matcher state.')
 				requiredWeaponBarrelClassPaths.each { classPath ->
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing the legacy CE weapon-barrel class: " + classPath)
