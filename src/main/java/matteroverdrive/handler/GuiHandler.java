@@ -8,6 +8,7 @@ import matteroverdrive.gui.*;
 import matteroverdrive.machines.MOTileEntityMachine;
 import matteroverdrive.machines.dimensional_pylon.TileEntityMachineDimensionalPylon;
 import matteroverdrive.machines.analyzer.TileEntityMachineMatterAnalyzer;
+import matteroverdrive.machines.analyzer.TileEntityMachineMatterAnalyzerCE;
 import matteroverdrive.machines.fusionReactorController.TileEntityMachineFusionReactorController;
 import matteroverdrive.machines.transporter.TileEntityMachineTransporter;
 import matteroverdrive.tile.*;
@@ -48,6 +49,7 @@ public class GuiHandler implements IGuiHandler {
             registerGui(TileEntityMachineDecomposer.class, GuiDecomposer.class);
             registerGui(TileEntityMachineNetworkRouter.class, GuiNetworkRouter.class);
             registerGui(TileEntityMachineMatterAnalyzer.class, GuiMatterAnalyzer.class);
+            registerGui(TileEntityMachineMatterAnalyzerCE.class, GuiMatterAnalyzer.class);
             registerGui(TileEntityMachinePatternStorage.class, GuiPatternStorage.class);
             registerGuiAndContainer(TileEntityMachineSolarPanel.class, GuiSolarPanel.class, ContainerSolarPanel.class);
             registerGuiAndContainer(TileEntityWeaponStation.class, GuiWeaponStation.class, ContainerWeaponStation.class);

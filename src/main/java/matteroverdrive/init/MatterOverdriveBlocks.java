@@ -91,7 +91,7 @@ public class MatterOverdriveBlocks {
         matter_pipe = new BlockMatterPipe(Material.iron, "matter_pipe");
         network_pipe = new BlockNetworkPipe(Material.iron, "network_pipe");
         network_router = new BlockNetworkRouter(Material.iron, "network_router");
-        matter_analyzer = new BlockMatterAnalyzer(Material.iron, "matter_analyzer");
+        matter_analyzer = new BlockMatterAnalyzerCE(Material.iron, "matter_analyzer");
         dilithiumOre = new DilithiumOre("dilithium_ore");
         tritaniumOre = new TritaniumOre("tritanium_ore");
         tritanium_block = new MOBlock(Material.iron, "tritanium_block");
