@@ -35,8 +35,8 @@ def main() -> int:
     if "for (ItemStack dyeIngredient : getDyeOreIngredients(color))" not in source:
         print("Ore-dictionary dye variants must be registered as separate recipes.", file=sys.stderr)
         return 1
-    if "ItemStack.areItemStacksEqual(ingredient, candidate)" not in source:
-        print("Dye ingredients must be deduplicated before recipes are registered.", file=sys.stderr)
+    if "ItemStack.areItemStacksEqual(ingredient, singleItem)" not in source:
+        print("Dye ingredients must be normalized and deduplicated before recipes are registered.", file=sys.stderr)
         return 1
 
     print("PASS: colored decorative recipes register individual, deduplicated ItemStack dye ingredients.")

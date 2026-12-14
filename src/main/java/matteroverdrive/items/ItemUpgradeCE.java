@@ -6,6 +6,7 @@ import cpw.mods.fml.common.registry.GameRegistry;
 import matteroverdrive.Reference;
 import matteroverdrive.api.inventory.UpgradeTypes;
 import matteroverdrive.init.MatterOverdriveItems;
+import matteroverdrive.init.MatterOverdriveRecipes;
 import matteroverdrive.util.MOStringHelper;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
@@ -101,7 +102,7 @@ public class ItemUpgradeCE extends ItemUpgrade {
                 new ItemStack(this, 1, MUFFLER_METADATA),
                 " R ", "WUW", " R ",
                 'R', "dustRedstone",
-                'W', "wool",
+                'W', MatterOverdriveRecipes.getWoolOreIngredients(),
                 'U', new ItemStack(this, 1, 0)));
     }
 

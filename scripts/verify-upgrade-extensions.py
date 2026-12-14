@@ -63,7 +63,7 @@ def main() -> int:
                 "GameRegistry.registerItem(this, name);",
                 "public void registerRecipes()",
                 '" R ", "WUW", " R "',
-                '\'W\', "wool"',
+                "'W', MatterOverdriveRecipes.getWoolOreIngredients()",
                 '\'R\', "dustRedstone"',
                 "mufflerIcon = iconRegister.registerIcon(Reference.MOD_ID + \":upgrade_muffler\")",
                 "muffler.put(UpgradeTypes.Muffler, 2.0D)",
@@ -88,10 +88,12 @@ def main() -> int:
             return fail("CE upgrade metadata 6 must have exactly one shapeless recipe.")
         for ingredient in (
             '"dustRedstone"', '"dustGlowstone"', '"gemEmerald"', '"gemQuartz"',
-            '"gemDiamond"', '"enderpearl"', '"ingotGold"', '"gemDilithium"', '"wool"',
+            '"gemDiamond"', '"enderpearl"', '"ingotGold"', '"gemDilithium"',
         ):
             if ingredient not in recipes_body:
                 return fail(f"CE upgrade recipe is missing OreDictionary ingredient {ingredient}.")
+        if "MatterOverdriveRecipes.getWoolOreIngredients()" not in recipes_body:
+            return fail("The CE muffler recipe must accept OreDictionary and vanilla wool ingredients.")
         if '" G ", "RUR", " B "' not in recipes_body or "'G', \"ingotGold\"" not in recipes_body:
             return fail("CE power-storage recipe must retain its top-center gold ingot.")
         if "new ItemStack(this, 1, 0)" not in recipes_body or "new ItemStack(this, 1, 1)" not in recipes_body:

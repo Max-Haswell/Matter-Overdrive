@@ -9,6 +9,7 @@ import matteroverdrive.data.Inventory;
 import matteroverdrive.init.MatterOverdriveBlocks;
 import matteroverdrive.init.MatterOverdriveIcons;
 import matteroverdrive.init.MatterOverdriveItems;
+import matteroverdrive.init.MatterOverdriveRecipes;
 import matteroverdrive.tile.TileEntityTritaniumCrate;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
@@ -58,8 +59,14 @@ public class BlockTritaniumCrate extends MOBlockMachine {
 
     public static void registerRecipes(BlockTritaniumCrate[] crates) {
         for (int i = 0; i < crates.length; i++) {
-            ShapedOreRecipe recipe = new ShapedOreRecipe(new ItemStack(crates[i]), " D ", "TCT", " T ", 'D', new ItemStack(Items.dye, 1, i), 'T', MatterOverdriveItems.tritanium_plate, 'C', Blocks.chest);
-            GameRegistry.addRecipe(recipe);
+            for (ItemStack dyeIngredient : MatterOverdriveRecipes.getDyeOreIngredients(i)) {
+                ShapedOreRecipe recipe = new ShapedOreRecipe(new ItemStack(crates[i]),
+                        " D ", "TCT", " T ",
+                        'D', dyeIngredient,
+                        'T', MatterOverdriveItems.tritanium_plate,
+                        'C', Blocks.chest);
+                GameRegistry.addRecipe(recipe);
+            }
         }
     }
 
