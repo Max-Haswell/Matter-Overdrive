@@ -55,19 +55,21 @@ public class Phaser extends EnergyWeapon implements IWeapon
 {
 
 	private static final double ENERGY_MULTIPLY = 2.1;
-	private static final int MAX_USE_TIME = 60;
-	private static final int MAX_HEAT = 80;
+	public static int MAX_USE_TIME = 60;
+	public static int MAX_HEAT = 80;
+	public static int MAX_CAPACITY = 32000;
+	public static int BASE_SHOT_COOLDOWN = 10;
 	public static final int MAX_LEVEL = 6;
 	private static final int KILL_MODE_LEVEL = 3;
 	private static final float KILL_DAMAGE_MULTIPLY = 2f;
 	private static final int STUN_SLEEP_MULTIPLY = 5;
-	public static final int RANGE = 18;
+	public static int RANGE = 18;
 
 	Map<EntityPlayer, WeaponSound> soundMap;
 
 	public Phaser(String name)
 	{
-		super(name, 32000, 128, 128, RANGE);
+		super(name, MAX_CAPACITY, 128, 128, RANGE);
 		this.bFull3D = true;
 		this.soundMap = new HashMap<>();
 	}
@@ -476,7 +478,7 @@ public class Phaser extends EnergyWeapon implements IWeapon
 	@Override
 	public int getBaseShootCooldown(ItemStack weapon)
 	{
-		return 10;
+		return BASE_SHOT_COOLDOWN;
 	}
 
 	@Override

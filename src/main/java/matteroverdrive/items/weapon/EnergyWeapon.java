@@ -54,13 +54,17 @@ public abstract class EnergyWeapon extends MOItemEnergyContainer implements IWea
     public static final String CUSTOM_ACCURACY_MULTIPLY_TAG = "CustomAccuracyMultiply";
     public static final String CUSTOM_RANGE_MULTIPLY_TAG = "CustomRangeMultiply";
     public static final String CUSTOM_SPEED_MULTIPLY_TAG = "CustomSpeedMultiply";
-    private final int defaultRange;
+    private int defaultRange;
     private DecimalFormat damageFormater = new DecimalFormat("#.##");
     protected boolean leftClickFire;
 
     public EnergyWeapon(String name, int capacity, int maxReceive, int maxExtract, int defaultRange) {
         super(name, capacity, maxReceive, maxExtract);
         this.defaultRange = defaultRange;
+    }
+
+    public void setDefaultRange(int defaultRange) {
+        this.defaultRange = Math.max(1, defaultRange);
     }
 
     //region Vanilla Item method overloading

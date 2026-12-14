@@ -35,15 +35,20 @@ import java.util.List;
 public class OmniTool extends EnergyWeapon {
     private static float BLOCK_DAMAGE, STEP_SOUND_COUNTER, LAST_BRAKE_TIME;
     private static int CURRENT_BLOCK_X, CURRENT_BLOCK_Y, CURRENT_BLOCK_Z, LAST_SIDE;
-    public static final int RANGE = 48;
-    private static final int MAX_USE_TIME = 240;
-    private static final int ENERGY_PER_SHOT = 512;
+    public static int RANGE = 48;
+    public static int MAX_USE_TIME = 240;
+    public static int ENERGY_PER_SHOT = 512;
+    public static int MAX_HEAT = 80;
+    public static int MAX_CAPACITY = 32000;
+    public static int BASE_DAMAGE = 7;
+    public static int SHOTSPEED = 3;
+    public static int BASE_SHOT_COOLDOWN = 18;
     private static final float DIG_POWER_MULTIPLY = 0.007f;
     private static final float MINING_SPEED_MULTIPLIER = 9.0F; /* The tritanium pickaxe has 6.0F.
         I'm increasing it to 9.0 to see if that feels better. Having it at 6.0 just felt underwhelming. */
 
     public OmniTool(String name) {
-        super(name, 32000, 128, 128, RANGE);
+        super(name, MAX_CAPACITY, 128, 128, RANGE);
         setHarvestLevel("pickaxe", 3);
         setHarvestLevel("axe", 3);
         setHarvestLevel("shovel", 3);
@@ -232,12 +237,12 @@ public class OmniTool extends EnergyWeapon {
 
     @Override
     protected int getBaseMaxHeat(ItemStack item) {
-        return 80;
+        return MAX_HEAT;
     }
 
     @Override
     public float getWeaponBaseDamage(ItemStack weapon) {
-        return 7;
+        return BASE_DAMAGE;
     }
 
     @Override
@@ -247,7 +252,7 @@ public class OmniTool extends EnergyWeapon {
 
     @Override
     public float getShotSpeed(ItemStack weapon, EntityLivingBase shooter) {
-        return 3;
+        return SHOTSPEED;
     }
 
     public boolean canDig(ItemStack itemStack, World world) {
@@ -368,7 +373,7 @@ public class OmniTool extends EnergyWeapon {
 
     @Override
     public int getBaseShootCooldown(ItemStack itemStack) {
-        return 18;
+        return BASE_SHOT_COOLDOWN;
     }
 
     @Override

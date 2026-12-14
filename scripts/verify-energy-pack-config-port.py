@@ -58,12 +58,15 @@ def main() -> int:
     main_source = require(
         ROOT / "src/main/java/matteroverdrive/MatterOverdrive.java",
         "MatterOverdriveItems.init(event);",
-        "configHandler.subscribe(new EnergyPackConfigHandler());",
+        "configHandler.subscribe(new WeaponConfigHandler());",
     )
     if main_source.index("MatterOverdriveItems.init(event);") > main_source.index(
-        "configHandler.subscribe(new EnergyPackConfigHandler());"
+        "configHandler.subscribe(new WeaponConfigHandler());"
     ):
-        raise AssertionError("Energy Pack config subscriber must be registered after item initialization")
+        raise AssertionError("weapon config subscriber must be registered after item initialization")
+
+    weapon_subscriber = JAVA / "handler/WeaponConfigHandler.java"
+    require(weapon_subscriber, "extends EnergyPackConfigHandler", "super.onConfigChanged(config)")
 
     require(
         ROOT / "src/main/resources/assets/mo/lang/en_US.lang",

@@ -104,7 +104,7 @@ public class MatterOverdrive {
         MatterOverdriveFluids.init(event);
         MatterOverdriveBlocks.init(event);
         MatterOverdriveItems.init(event);
-        configHandler.subscribe(new EnergyPackConfigHandler());
+        configHandler.subscribe(new WeaponConfigHandler());
         moWorld = new MatterOverdriveWorld(configHandler);
         MatterOverdriveEntities.init(event, configHandler);
         MatterOverdriveEnchantments.init(event, configHandler);

@@ -81,6 +81,9 @@ jobs:
       - name: Validate Energy Pack configuration and config-event dispatch
         run: python3 scripts/verify-energy-pack-config-port.py
 
+      - name: Validate CE weapon configs with legacy balance defaults
+        run: python3 scripts/verify-weapon-config-ports.py
+
       - name: Check out the source branch for the version commit
         if: ${{ github.ref_type == 'branch' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
         shell: bash
