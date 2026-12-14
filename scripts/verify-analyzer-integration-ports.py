@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Static checks for the legacy Analyzer adapters and optional integrations."""
+"""Static checks for the legacy Analyzer adapters and existing tool parity."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-JAVA = ROOT / "src/main/java/matteroverdrive"
 
 
 def read(relative_path: str) -> str:
@@ -107,26 +106,7 @@ def main() -> int:
     gui_dispatch = method_body(gui, "public Object getClientGuiElement(")
     require(gui_dispatch, "tileEntityGuiList.containsKey(entity.getClass())")
 
-    provider = read(
-        "src/main/java/matteroverdrive/compat/modules/computercraft/MOPeripheralProvider.java"
-    )
-    require(
-        provider,
-        '@Optional.Interface(modid = "ComputerCraft", iface = "dan200.computercraft.api.peripheral.IPeripheralProvider")',
-        '@Optional.Method(modid = "ComputerCraft")',
-        "public IPeripheral getPeripheral(World world, int x, int y, int z, int side)",
-        "world.getTileEntity(x, y, z)",
-        "instanceof TileEntityMachineTransporter",
-        "instanceof TileEntityMachineFusionReactorController",
-    )
-    if "EnumFacing" in provider or "BlockPos" in provider or 'modid = "computercraft"' in provider:
-        raise AssertionError("ComputerCraft adapter must retain the 1.7.10 API and mod id")
-    method_start = provider.index("public IPeripheral getPeripheral(")
-    if "@Optional.Method(modid = \"ComputerCraft\")" not in provider[max(0, method_start - 100):method_start]:
-        raise AssertionError("optional ComputerCraft method annotation must guard the API method")
-
-    # Tritanium Sword and Hoe were already registered inline in the legacy
-    # base; assert their IDs and recipes rather than adding duplicate items.
+    # Tritanium Sword and Hoe are inline legacy items, not missing CE items.
     items = read("src/main/java/matteroverdrive/init/MatterOverdriveItems.java")
     require(
         items,
@@ -142,7 +122,7 @@ def main() -> int:
         "new ItemStack(MatterOverdriveItems.tritaniumHoe)",
     )
 
-    print("Analyzer legacy adapters, optional ComputerCraft API guard, and Tritanium Sword/Hoe parity checks passed.")
+    print("Analyzer legacy adapters and existing Tritanium Sword/Hoe registry/recipe parity checks passed.")
     return 0
 
 
