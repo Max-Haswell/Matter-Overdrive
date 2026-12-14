@@ -64,6 +64,7 @@ def main() -> int:
                 "public void registerRecipes()",
                 '" R ", "WUW", " R "',
                 "'W', MatterOverdriveRecipes.getWoolOreIngredients()",
+                "MatterOverdriveRecipes.createShapedOreRecipe(",
                 '\'R\', "dustRedstone"',
                 "mufflerIcon = iconRegister.registerIcon(Reference.MOD_ID + \":upgrade_muffler\")",
                 "muffler.put(UpgradeTypes.Muffler, 2.0D)",
@@ -78,12 +79,14 @@ def main() -> int:
             return fail("ItemUpgradeCE must avoid duplicating the legacy recipes before registering CE variants.")
         recipes_body = item_upgrade.split('public void registerRecipes()', 1)[1]
         recipes_body = recipes_body.split('\n    @Override', 1)[0]
-        if recipes_body.count('GameRegistry.addRecipe(new ShapedOreRecipe(') != 8:
-            return fail("CE must register eight shaped upgrade recipes for metadata 0-5, 7 and 8.")
-        for output in ("0", "1", "2", "3", "4", "5", "7", "MUFFLER_METADATA"):
+        if recipes_body.count('GameRegistry.addRecipe(new ShapedOreRecipe(') != 7:
+            return fail("CE must register seven direct shaped upgrade recipes for metadata 0-5 and 7.")
+        for output in ("0", "1", "2", "3", "4", "5", "7"):
             token = f"new ShapedOreRecipe(\n                new ItemStack(this, 1, {output}),"
             if token not in recipes_body:
                 return fail(f"Missing CE shaped upgrade output metadata {output}.")
+        if "MatterOverdriveRecipes.createShapedOreRecipe(\n                new ItemStack(this, 1, MUFFLER_METADATA)," not in recipes_body:
+            return fail("The muffler's wool alternatives must use the Forge 1.7.10 shaped-recipe adapter.")
         if 'GameRegistry.addRecipe(new ShapelessOreRecipe(\n                new ItemStack(this, 1, 6),' not in recipes_body:
             return fail("CE upgrade metadata 6 must have exactly one shapeless recipe.")
         for ingredient in (

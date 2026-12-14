@@ -98,7 +98,7 @@ public class ItemUpgradeCE extends ItemUpgrade {
                 'R', "dustRedstone",
                 'M', MatterOverdriveItems.s_magnet,
                 'U', new ItemStack(this, 1, 0)));
-        GameRegistry.addRecipe(new ShapedOreRecipe(
+        GameRegistry.addRecipe(MatterOverdriveRecipes.createShapedOreRecipe(
                 new ItemStack(this, 1, MUFFLER_METADATA),
                 " R ", "WUW", " R ",
                 'R', "dustRedstone",

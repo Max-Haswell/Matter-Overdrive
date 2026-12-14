@@ -163,12 +163,45 @@ def main() -> int:
                 if expected not in line:
                     raise ValueError(f"{output} is missing CE ingredient {ore_name!r}.")
 
+        shaped_ore_factory = method_body(recipes, "public static ShapedOreRecipe createShapedOreRecipe(")
+        require(
+            shaped_ore_factory,
+            (
+                "Object[] forgeParams = params.clone();",
+                "forgeParams[i] instanceof List<?>",
+                "registerInternalRecipeIngredient((List<?>) forgeParams[i])",
+                "return new ShapedOreRecipe(output, forgeParams);",
+            ),
+            "Forge 1.7.10 shaped OreDictionary ingredient compatibility",
+        )
+        internal_ingredient_registration = method_body(
+            recipes, "private static String registerInternalRecipeIngredient("
+        )
+        require(
+            internal_ingredient_registration,
+            (
+                "if (alternatives.isEmpty())",
+                "alternative instanceof ItemStack",
+                "((ItemStack) alternative).copy()",
+                "stack.stackSize = 1;",
+                "OreDictionary.registerOre(oreName, stack);",
+            ),
+            "private OreDictionary alternative registration",
+        )
         shaped_ore_wrapper = method_body(recipes, "public static void addShapedOreRecipe(")
         require(
             shaped_ore_wrapper,
-            ("addRecipe(new ShapedOreRecipe(output, params));",),
+            ("addRecipe(createShapedOreRecipe(output, params));",),
             "legacy shaped OreDictionary wrapper",
         )
+        direct_shaped_ore_constructors = [
+            line for line in recipes.splitlines()
+            if "new ShapedOreRecipe(" in line
+        ]
+        if len(direct_shaped_ore_constructors) != 1 or "return new ShapedOreRecipe(output, forgeParams);" not in direct_shaped_ore_constructors[0]:
+            raise ValueError(
+                "MatterOverdriveRecipes must construct shaped recipes only through its 1.7.10 ingredient normalizer."
+            )
         ore_fallbacks = method_body(recipes, "private static ArrayList<ItemStack> getOreDictionaryIngredients(")
         require(
             ore_fallbacks,
@@ -277,6 +310,7 @@ def main() -> int:
         require(
             upgrade_recipes,
             (
+                "GameRegistry.addRecipe(MatterOverdriveRecipes.createShapedOreRecipe(",
                 "new ItemStack(this, 1, MUFFLER_METADATA)",
                 "'W', MatterOverdriveRecipes.getWoolOreIngredients()",
             ),

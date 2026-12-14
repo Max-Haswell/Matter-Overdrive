@@ -47,12 +47,12 @@ public class MatterOverdriveRecipes {
         addShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.matter_pipe, 8), " G ", "IMI", " G ", 'M', MatterOverdriveItems.s_magnet, 'G', getOreDictionaryIngredients("blockGlass", new ItemStack(Blocks.glass)), 'I', getOreDictionaryIngredients("ingotIron", new ItemStack(Items.iron_ingot)));
         addShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.network_pipe, 16), "IGI", "BCB", "IGI", 'G', getOreDictionaryIngredients("blockGlass", new ItemStack(Blocks.glass)), 'I', getOreDictionaryIngredients("ingotIron", new ItemStack(Items.iron_ingot)), 'B', getOreDictionaryIngredients("ingotGold", new ItemStack(Items.gold_ingot)), 'C', new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 0));
         addShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.matter_analyzer), " C ", "PMF", "ONO", 'O', getOreDictionaryIngredients("blockIron", new ItemStack(Blocks.iron_block)), 'C', new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 2), 'M', MatterOverdriveItems.me_conversion_matrix, 'N', MatterOverdriveItems.integration_matrix, 'P', MatterOverdriveItems.pattern_drive, 'F', MatterOverdriveItems.networkFlashDrive);
-        addRecipe(new ShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.tritanium_block), "TTT", "TTT", "TTT", 'T', "ingotTritanium"));
+        addRecipe(createShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.tritanium_block), "TTT", "TTT", "TTT", 'T', "ingotTritanium"));
         addRecipe(new ShapelessOreRecipe(new ItemStack(MatterOverdriveItems.tritanium_ingot, 9), "blockTritanium"));
         addShapedRecipe(new ItemStack(MatterOverdriveBlocks.machine_hull), " T ", "T T", " T ", 'T', MatterOverdriveItems.tritanium_plate);
         addShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.solar_panel), "CGC", "GQG", "KMK", 'C', Items.coal, 'Q', getOreDictionaryIngredients("blockQuartz", new ItemStack(Blocks.quartz_block)), 'K', new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 1), 'M', MatterOverdriveItems.machine_casing, 'G', getOreDictionaryIngredients("blockGlass", new ItemStack(Blocks.glass)));
         addShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.weapon_station), "   ", "GFR", "CMB", 'C', new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 2), 'B', MatterOverdriveItems.battery, 'G', getOreDictionaryIngredients("dustGlowstone", new ItemStack(Items.glowstone_dust)), 'R', getOreDictionaryIngredients("dustRedstone", new ItemStack(Items.redstone)), 'M', MatterOverdriveItems.machine_casing, 'F', MatterOverdriveItems.forceFieldEmitter);
-        addRecipe(new ShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.pattern_storage),
+        addRecipe(createShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.pattern_storage),
                 "B3B", "TCT", "2M1",
                 'B', getWoolOreIngredients(),
                 '1', new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 0),
@@ -71,17 +71,17 @@ public class MatterOverdriveRecipes {
         addShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.starMap), " S ", "CFC", "GMR", 'S', MatterOverdriveItems.security_protocol, 'C', new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 2), 'M', MatterOverdriveItems.machine_casing, 'F', MatterOverdriveItems.forceFieldEmitter, 'G', getOreDictionaryIngredients("dustGlowstone", new ItemStack(Items.glowstone_dust)), 'R', getOreDictionaryIngredients("dustRedstone", new ItemStack(Items.redstone)));
         addShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.chargingStation), " F ", "EDR", "BMB", 'M', MatterOverdriveItems.machine_casing, 'B', MatterOverdriveItems.hc_battery, 'E', Items.ender_eye, 'R', Items.repeater, 'F', MatterOverdriveItems.forceFieldEmitter, 'D', getOreDictionaryIngredients("gemDilithium", new ItemStack(MatterOverdriveItems.dilithium_crystal)));
         addShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.heavy_matter_pipe, 8), "RMR", "TMT", "RMR", 'M', MatterOverdriveItems.s_magnet, 'T', MatterOverdriveItems.tritanium_plate, 'R', getOreDictionaryIngredients("dustRedstone", new ItemStack(Items.redstone)));
-        addRecipe(new ShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.holoSign), "GGG", "g0g", " T ", 'G', "blockGlass", 'g', getOreDictionaryIngredients("dustGlowstone", new ItemStack(Items.glowstone_dust)), '0', new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 0), 'T', MatterOverdriveItems.tritanium_plate));
+        addRecipe(createShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.holoSign), "GGG", "g0g", " T ", 'G', "blockGlass", 'g', getOreDictionaryIngredients("dustGlowstone", new ItemStack(Items.glowstone_dust)), '0', new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 0), 'T', MatterOverdriveItems.tritanium_plate));
         addShapedRecipe(new ItemStack(MatterOverdriveBlocks.forceGlass, 4), " G ", "GTG", " G ", 'G', Blocks.glass, 'T', MatterOverdriveItems.tritanium_plate);
-        addRecipe(new ShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.industrialGlass, 4), " T ", "TMT", " T ", 'T', "blockGlass", 'M', MatterOverdriveItems.tritanium_plate));
-        addRecipe(new ShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.spacetimeAccelerator), "THT", "DDD", "THT", 'T', MatterOverdriveItems.tritanium_plate, 'H', MatterOverdriveItems.h_compensator, 'D', "gemDilithium"));
+        addRecipe(createShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.industrialGlass, 4), " T ", "TMT", " T ", 'T', "blockGlass", 'M', MatterOverdriveItems.tritanium_plate));
+        addRecipe(createShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.spacetimeAccelerator), "THT", "DDD", "THT", 'T', MatterOverdriveItems.tritanium_plate, 'H', MatterOverdriveItems.h_compensator, 'D', "gemDilithium"));
         BlockTritaniumCrate.registerRecipes(MatterOverdriveBlocks.tritaniumCrate);
         addShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.inscriber), "IDI", "TPT", "RMR", 'M', MatterOverdriveItems.machine_casing, 'D', getOreDictionaryIngredients("gemDilithium", new ItemStack(MatterOverdriveItems.dilithium_crystal)), 'T', MatterOverdriveItems.tritanium_plate, 'P', Blocks.piston, 'R', getOreDictionaryIngredients("dustRedstone", new ItemStack(Items.redstone)), 'I', getOreDictionaryIngredients("ingotIron", new ItemStack(Items.iron_ingot)));
         addShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.fusionReactorIO), "TGT", "C C", "TGT", 'G', getOreDictionaryIngredients("ingotGold", new ItemStack(Items.gold_ingot)), 'T', MatterOverdriveItems.tritanium_plate, 'C', new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 0));
         addShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.contractMarket), " T ", "GEG", " M ", 'T', getOreDictionaryIngredients("ingotTritanium", new ItemStack(MatterOverdriveItems.tritanium_ingot)), 'G', getOreDictionaryIngredients("ingotGold", new ItemStack(Items.gold_ingot)), 'E', getOreDictionaryIngredients("gemEmerald", new ItemStack(Items.emerald)), 'M', MatterOverdriveItems.machine_casing);
 
         addShapedRecipe(new ItemStack(MatterOverdriveBlocks.decorative_tritanium_plate, 12), "##", "##", '#', MatterOverdriveItems.tritanium_plate);
-        addRecipe(new ShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.decorative_beams, 6),
+        addRecipe(createShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.decorative_beams, 6),
                 "#T#", "#T#", "#T#",
                 '#', MatterOverdriveBlocks.decorative_tritanium_plate,
                 'T', "nuggetTritanium"));
@@ -94,20 +94,20 @@ public class MatterOverdriveRecipes {
         addShapedRecipe(new ItemStack(MatterOverdriveBlocks.decorative_floor_tiles, 12), "###", "#Q#", "###", '#', Blocks.clay, 'Q', Items.quartz);
         addShapedRecipe(new ItemStack(MatterOverdriveBlocks.decorative_floor_tiles_green, 12), "#G#", "#Q#", "#G#", '#', Blocks.clay, 'Q', Items.quartz, 'G', new ItemStack(Items.dye, 1, 2));
         addShapedRecipe(new ItemStack(MatterOverdriveBlocks.decorative_floot_tile_white, 12), "#W#", "#Q#", "#W#", '#', Blocks.clay, 'Q', Items.quartz, 'W', new ItemStack(Items.dye, 1, 15));
-        addRecipe(new ShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.decorative_separator, 8),
+        addRecipe(createShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.decorative_separator, 8),
                 "###", "#N#", "###",
                 '#', MatterOverdriveBlocks.decorative_tritanium_plate,
                 'N', "nuggetTritanium"));
         addShapedRecipe(new ItemStack(MatterOverdriveBlocks.decorative_floor_noise, 32),
                 "#G#", "#B#", "#G#",
                 '#', Blocks.clay, 'B', Items.bone, 'G', Blocks.gravel);
-        addRecipe(new ShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.decorative_white_plate, 8),
+        addRecipe(createShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.decorative_white_plate, 8),
                 "#W#", "###", "#W#",
                 '#', MatterOverdriveBlocks.decorative_tritanium_plate,
                 'W', getWoolOreIngredients()));
         addShapedRecipe(new ItemStack(MatterOverdriveBlocks.decorative_coils, 12), "###", "#C#", "###", '#', MatterOverdriveBlocks.decorative_tritanium_plate, 'C', MatterOverdriveItems.s_magnet);
         addShapedRecipe(new ItemStack(MatterOverdriveBlocks.decorative_stripes, 8), "#B#", "###", "#Y#", '#', MatterOverdriveBlocks.decorative_tritanium_plate, 'B', new ItemStack(Items.dye), 'Y', new ItemStack(Items.dye, 11));
-        addRecipe(new ShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.decorative_tritanium_lamp, 2),
+        addRecipe(createShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.decorative_tritanium_lamp, 2),
                 "###", "#G#", "GGG", '#', MatterOverdriveBlocks.decorative_tritanium_plate, 'G', "dustGlowstone"));
         registerColoredDecorativeRecipes();
         registerWeaponModuleColorRecipes();
@@ -115,7 +115,7 @@ public class MatterOverdriveRecipes {
 
     private static void registerYellowDecorativeStripeRecipes() {
         for (ItemStack dyeIngredient : getDyeOreIngredients(11)) {
-            addRecipe(new ShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.decorative_tritanium_plate_stripe, 8),
+            addRecipe(createShapedOreRecipe(new ItemStack(MatterOverdriveBlocks.decorative_tritanium_plate_stripe, 8),
                     "###", "###", "#Y#",
                     '#', MatterOverdriveBlocks.decorative_tritanium_plate,
                     'Y', dyeIngredient));
@@ -184,18 +184,18 @@ public class MatterOverdriveRecipes {
     }
 
     private static void registerColoredDecorativeRecipeSet(int color, ItemStack dyeIngredient) {
-        addRecipe(new ShapedOreRecipe(
+        addRecipe(createShapedOreRecipe(
                 new ItemStack(MatterOverdriveBlocks.getDecorative_tritanium_plate_colored, 8, color),
                 "###", "#D#", "###",
                 '#', MatterOverdriveBlocks.decorative_tritanium_plate,
                 'D', dyeIngredient));
-        addRecipe(new ShapedOreRecipe(
+        addRecipe(createShapedOreRecipe(
                 new ItemStack(MatterOverdriveBlocks.decorative_floor_tile_colored, 32, color),
                 "#P#", "#D#", "#P#",
                 '#', Blocks.clay,
                 'P', MatterOverdriveItems.tritanium_ingot,
                 'D', dyeIngredient));
-        addRecipe(new ShapedOreRecipe(
+        addRecipe(createShapedOreRecipe(
                 new ItemStack(MatterOverdriveBlocks.decorative_floor_tiles_colored, 32, color),
                 "#P#", "#D#", "###",
                 '#', Blocks.clay,
@@ -211,7 +211,7 @@ public class MatterOverdriveRecipes {
         for (int moduleColor = 0; moduleColor < WEAPON_MODULE_COLOR_DYE_METADATA.length; moduleColor++) {
             int dyeMetadata = WEAPON_MODULE_COLOR_DYE_METADATA[moduleColor];
             for (ItemStack dyeIngredient : getDyeOreIngredients(dyeMetadata)) {
-                addRecipe(new ShapedOreRecipe(
+                addRecipe(createShapedOreRecipe(
                         new ItemStack(MatterOverdriveItems.weapon_module_color, 1, moduleColor),
                         " G ", " D ", " # ",
                         'G', "blockGlass",
@@ -262,7 +262,7 @@ public class MatterOverdriveRecipes {
         addShapedOreRecipe(new ItemStack(MatterOverdriveItems.s_magnet, 4), "RRR", "TET", "RRR", 'E', getOreDictionaryIngredients("enderpearl", new ItemStack(Items.ender_pearl)), 'T', getOreDictionaryIngredients("ingotTritanium", new ItemStack(MatterOverdriveItems.tritanium_ingot)), 'R', getOreDictionaryIngredients("dustRedstone", new ItemStack(Items.redstone)));
         addShapedOreRecipe(new ItemStack(MatterOverdriveItems.me_conversion_matrix), "EIE", "CDC", "EIE", 'E', getOreDictionaryIngredients("enderpearl", new ItemStack(Items.ender_pearl)), 'C', new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 1), 'I', getOreDictionaryIngredients("ingotIron", new ItemStack(Items.iron_ingot)), 'D', getOreDictionaryIngredients("gemDilithium", new ItemStack(MatterOverdriveItems.dilithium_crystal)));
         addShapedOreRecipe(new ItemStack(MatterOverdriveItems.tritanium_plate), "TTT", 'T', getOreDictionaryIngredients("ingotTritanium", new ItemStack(MatterOverdriveItems.tritanium_ingot)));
-        addRecipe(new ShapedOreRecipe(new ItemStack(MatterOverdriveItems.phaser),
+        addRecipe(createShapedOreRecipe(new ItemStack(MatterOverdriveItems.phaser),
                 "IGI", "IPH", "WCW",
                 'I', "ingotIron",
                 'G', "blockGlass",
@@ -272,7 +272,7 @@ public class MatterOverdriveRecipes {
                 'H', MatterOverdriveItems.weaponHandle));
         addShapedOreRecipe(new ItemStack(MatterOverdriveItems.pattern_drive), " E ", "RMR", " C ", 'M', MatterOverdriveItems.machine_casing, 'E', getOreDictionaryIngredients("enderpearl", new ItemStack(Items.ender_pearl)), 'C', new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 1), 'R', getOreDictionaryIngredients("dustRedstone", new ItemStack(Items.redstone)));
         addShapedOreRecipe(new ItemStack(MatterOverdriveItems.security_protocol), "PP", "CP", 'P', getOreDictionaryIngredients("paper", new ItemStack(Items.paper)), 'C', new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 0));
-        addRecipe(new ShapedOreRecipe(new ItemStack(MatterOverdriveItems.wrench),
+        addRecipe(createShapedOreRecipe(new ItemStack(MatterOverdriveItems.wrench),
                 "T T", " Y ", " T ",
                 'T', "ingotTritanium",
                 'Y', getWoolOreIngredients()));
@@ -282,7 +282,7 @@ public class MatterOverdriveRecipes {
         addShapedOreRecipe(new ItemStack(MatterOverdriveItems.transportFlashDrive), " I ", "RCR", " I ", 'I', getOreDictionaryIngredients("ingotIron", new ItemStack(Items.iron_ingot)), 'R', getOreDictionaryIngredients("dustRedstone", new ItemStack(Items.redstone)), 'C', new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 0));
         addRecipe(new EnergyPackRecipe(new ItemStack(MatterOverdriveItems.tritanium_plate), new ItemStack(MatterOverdriveItems.battery), new ItemStack(Items.gunpowder)));
         addRecipe(new EnergyPackRecipe(new ItemStack(MatterOverdriveItems.tritanium_plate), new ItemStack(MatterOverdriveItems.hc_battery), new ItemStack(Items.gunpowder)));
-        addRecipe(new ShapedOreRecipe(new ItemStack(MatterOverdriveItems.phaserRifle),
+        addRecipe(createShapedOreRecipe(new ItemStack(MatterOverdriveItems.phaserRifle),
                 "III", "SPC", "WHB",
                 'I', Items.iron_ingot,
                 'C', new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 2),
@@ -292,8 +292,8 @@ public class MatterOverdriveRecipes {
                 'P', MatterOverdriveItems.plasmaCore,
                 'B', MatterOverdriveItems.battery,
                 'H', MatterOverdriveItems.weaponHandle));
-        addRecipe(new ShapedOreRecipe(new ItemStack(MatterOverdriveItems.matterContainer, 4), "TMT", " T ", 'T', getOreDictionaryIngredients("ingotTritanium", new ItemStack(MatterOverdriveItems.tritanium_ingot)), 'M', MatterOverdriveItems.s_magnet));
-        addRecipe(new ShapedOreRecipe(new ItemStack(MatterOverdriveItems.tritanium_ingot), "###", "###", "###", '#', "nuggetTritanium"));
+        addRecipe(createShapedOreRecipe(new ItemStack(MatterOverdriveItems.matterContainer, 4), "TMT", " T ", 'T', getOreDictionaryIngredients("ingotTritanium", new ItemStack(MatterOverdriveItems.tritanium_ingot)), 'M', MatterOverdriveItems.s_magnet));
+        addRecipe(createShapedOreRecipe(new ItemStack(MatterOverdriveItems.tritanium_ingot), "###", "###", "###", '#', "nuggetTritanium"));
         addRecipe(new ShapelessOreRecipe(new ItemStack(MatterOverdriveItems.tritanium_nugget, 9), "ingotTritanium"));
         addShapelessRecipe(new ItemStack(MatterOverdriveItems.dataPad), Items.book, new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 0));
         addShapedOreRecipe(new ItemStack(MatterOverdriveItems.omniTool), "IFC", "SPI", " BH", 'I', getOreDictionaryIngredients("ingotIron", new ItemStack(Items.iron_ingot)), 'S', MatterOverdriveItems.weaponReceiver, 'P', MatterOverdriveItems.plasmaCore, 'B', MatterOverdriveItems.battery, 'F', MatterOverdriveItems.forceFieldEmitter, 'C', new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 2), 'H', MatterOverdriveItems.weaponHandle);
@@ -309,11 +309,11 @@ public class MatterOverdriveRecipes {
         addShapedOreRecipe(new ItemStack(MatterOverdriveItems.isolinear_circuit), "I", "R", "G", 'G', getOreDictionaryIngredients("blockGlass", new ItemStack(Blocks.glass)), 'R', getOreDictionaryIngredients("dustRedstone", new ItemStack(Items.redstone)), 'I', getOreDictionaryIngredients("ingotIron", new ItemStack(Items.iron_ingot)));
         addShapedOreRecipe(new ItemStack(MatterOverdriveItems.sniperScope), "IIC", "GFG", "III", 'I', getOreDictionaryIngredients("ingotIron", new ItemStack(Items.iron_ingot)), 'C', new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 1), 'G', getGlassPaneOreIngredients(), 'F', MatterOverdriveItems.forceFieldEmitter);
         addShapedRecipe(new ItemStack(MatterOverdriveItems.holoSightsBase), "T T", "TTT", 'T', MatterOverdriveItems.tritanium_plate);
-        addRecipe(new ShapedOreRecipe(new ItemStack(MatterOverdriveItems.weaponModuleHoloSights, 1, 0), "GGG", "TFT", "TIT", 'G', "blockGlass", 'T', "ingotTritanium", 'F', MatterOverdriveItems.forceFieldEmitter, 'I', new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 0)));
-        addRecipe(new ShapedOreRecipe(new ItemStack(MatterOverdriveItems.weaponModuleHoloSights, 1, 1), "GGG", "TFT", "TIT", 'G', "blockGlass", 'T', "ingotTritanium", 'F', MatterOverdriveItems.forceFieldEmitter, 'I', new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 1)));
-        addRecipe(new ShapedOreRecipe(new ItemStack(MatterOverdriveItems.weaponModuleHoloSights, 1, 2), "GGG", "TFT", "TIT", 'G', "blockGlass", 'T', "ingotTritanium", 'F', MatterOverdriveItems.forceFieldEmitter, 'I', new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 2)));
-        addRecipe(new ShapedOreRecipe(new ItemStack(MatterOverdriveItems.weaponModuleHoloSights, 1, 3), " G ", "TFT", "TIT", 'G', "blockGlass", 'T', "ingotTritanium", 'F', MatterOverdriveItems.forceFieldEmitter, 'I', new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 2)));
-        addRecipe(new ShapedOreRecipe(new ItemStack(MatterOverdriveItems.weaponHandle),
+        addRecipe(createShapedOreRecipe(new ItemStack(MatterOverdriveItems.weaponModuleHoloSights, 1, 0), "GGG", "TFT", "TIT", 'G', "blockGlass", 'T', "ingotTritanium", 'F', MatterOverdriveItems.forceFieldEmitter, 'I', new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 0)));
+        addRecipe(createShapedOreRecipe(new ItemStack(MatterOverdriveItems.weaponModuleHoloSights, 1, 1), "GGG", "TFT", "TIT", 'G', "blockGlass", 'T', "ingotTritanium", 'F', MatterOverdriveItems.forceFieldEmitter, 'I', new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 1)));
+        addRecipe(createShapedOreRecipe(new ItemStack(MatterOverdriveItems.weaponModuleHoloSights, 1, 2), "GGG", "TFT", "TIT", 'G', "blockGlass", 'T', "ingotTritanium", 'F', MatterOverdriveItems.forceFieldEmitter, 'I', new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 2)));
+        addRecipe(createShapedOreRecipe(new ItemStack(MatterOverdriveItems.weaponModuleHoloSights, 1, 3), " G ", "TFT", "TIT", 'G', "blockGlass", 'T', "ingotTritanium", 'F', MatterOverdriveItems.forceFieldEmitter, 'I', new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 2)));
+        addRecipe(createShapedOreRecipe(new ItemStack(MatterOverdriveItems.weaponHandle),
                 "TWT", "I I", "I I",
                 'I', "ingotIron",
                 'W', getWoolOreIngredients(),
@@ -340,8 +340,42 @@ public class MatterOverdriveRecipes {
         InscriberRecipes.registerRecipe(new InscriberRecipe(new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 2), new ItemStack(Items.emerald), new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 3), 114000, 1200));
     }
 
+    private static int internalRecipeIngredientId;
+
+    /**
+     * Forge 1.7.10's ShapedOreRecipe accepts an OreDictionary name, but rejects
+     * a raw List<ItemStack> as an ingredient. Normalize our resolved alternatives
+     * to a private OreDictionary tag before handing the recipe to Forge.
+     */
+    public static ShapedOreRecipe createShapedOreRecipe(ItemStack output, Object... params) {
+        Object[] forgeParams = params.clone();
+        for (int i = 0; i < forgeParams.length; i++) {
+            if (forgeParams[i] instanceof List<?>) {
+                forgeParams[i] = registerInternalRecipeIngredient((List<?>) forgeParams[i]);
+            }
+        }
+        return new ShapedOreRecipe(output, forgeParams);
+    }
+
+    private static String registerInternalRecipeIngredient(List<?> alternatives) {
+        if (alternatives.isEmpty()) {
+            throw new IllegalArgumentException("Cannot register an empty shaped-recipe ingredient list");
+        }
+
+        String oreName = "mo_internalRecipeIngredient_" + internalRecipeIngredientId++;
+        for (Object alternative : alternatives) {
+            if (!(alternative instanceof ItemStack)) {
+                throw new IllegalArgumentException("Unsupported shaped-recipe list ingredient: " + alternative);
+            }
+            ItemStack stack = ((ItemStack) alternative).copy();
+            stack.stackSize = 1;
+            OreDictionary.registerOre(oreName, stack);
+        }
+        return oreName;
+    }
+
     public static void addShapedOreRecipe(ItemStack output, Object... params) {
-        addRecipe(new ShapedOreRecipe(output, params));
+        addRecipe(createShapedOreRecipe(output, params));
     }
 
     public static void addShapedRecipe(ItemStack output, Object... params) {

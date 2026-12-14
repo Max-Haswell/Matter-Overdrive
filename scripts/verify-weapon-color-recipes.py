@@ -46,7 +46,7 @@ def main() -> int:
         ('" G ", " D ", " # "', "CE crafting pattern"),
         ("'G', \"blockGlass\"", "OreDictionary glass ingredient"),
         ("new ItemStack(MatterOverdriveItems.item_upgrade, 1, 0)", "base upgrade metadata 0"),
-        ("addRecipe(new ShapedOreRecipe(", "legacy Forge shaped OreDictionary recipes"),
+        ("addRecipe(createShapedOreRecipe(", "legacy Forge shaped OreDictionary recipes"),
     ):
         require(token in body, f"Recipe set is missing {explanation} ({token}).")
 

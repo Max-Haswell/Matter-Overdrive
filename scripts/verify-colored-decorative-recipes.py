@@ -23,8 +23,8 @@ def main() -> int:
         return 1
 
     recipe_set = match.group(1)
-    if recipe_set.count("new ShapedOreRecipe(") != 3:
-        print("Expected three shaped recipes per dye ingredient.", file=sys.stderr)
+    if recipe_set.count("createShapedOreRecipe(") != 3:
+        print("Expected three normalized shaped recipes per dye ingredient.", file=sys.stderr)
         return 1
     if recipe_set.count("'D', dyeIngredient") != 3:
         print("Each colored recipe must use one ItemStack dye ingredient.", file=sys.stderr)
