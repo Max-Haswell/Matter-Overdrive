@@ -1,9 +1,11 @@
 package matteroverdrive.data.quest.logic;
 
 import cpw.mods.fml.common.eventhandler.Event;
+import matteroverdrive.Reference;
 import matteroverdrive.api.events.MOEventDialogInteract;
 import matteroverdrive.api.quest.IQuestReward;
 import matteroverdrive.api.quest.QuestStack;
+import matteroverdrive.data.quest.rewards.SoundReward;
 import matteroverdrive.entity.EntityVillagerMadScientist;
 import matteroverdrive.init.MatterOverdriveItems;
 import matteroverdrive.init.MatterOverdriveTradeRouteDialogs;
@@ -34,6 +36,8 @@ public class QuestLogicTradeRoute extends AbstractQuestLogic {
     private static final String POSITION_TAG = "Pos";
     private static final String DIMENSION_TAG = "PosDimension";
     private static final String COMPLETED_TAG = "Completed";
+    private static final SoundReward CAPTAIN_CHEST_SOUND =
+            new SoundReward(Reference.MOD_ID + ":shield_power_up");
 
     private final int objective;
     private final String itemName;
@@ -134,7 +138,11 @@ public class QuestLogicTradeRoute extends AbstractQuestLogic {
         }
 
         TileEntity tileEntity = entityPlayer.worldObj.getTileEntity(event.x, event.y, event.z);
-        return tileEntity instanceof TileEntityTritaniumCrate && completeObjective(questStack, entityPlayer);
+        if (tileEntity instanceof TileEntityTritaniumCrate && completeObjective(questStack, entityPlayer)) {
+            CAPTAIN_CHEST_SOUND.giveReward(questStack, entityPlayer);
+            return true;
+        }
+        return false;
     }
 
     private boolean onAgreementUse(QuestStack questStack, PlayerInteractEvent event, EntityPlayer entityPlayer) {
