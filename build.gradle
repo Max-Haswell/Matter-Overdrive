@@ -472,6 +472,16 @@ task verifyReleaseVariants {
 				'matteroverdrive/blocks/BlockFluidMoltenTritanium.class',
 				'matteroverdrive/blocks/BlockMachineHull.class'
 			]
+			def requiredStructureWorldgenClassPaths = [
+				'matteroverdrive/world/MOAndroidHouseBuilding.class',
+				'matteroverdrive/world/MOWorldGenCrashedSpaceShip.class',
+				'matteroverdrive/world/MOWorldGenUnderwaterBase.class'
+			]
+			def requiredStructureWorldgenTokens = [
+				'matteroverdrive/world/MOAndroidHouseBuilding.class': ['industrialGlass', 'BlockChargingStation', 'BlockReplicator', 'SOUTH'],
+				'matteroverdrive/world/MOWorldGenCrashedSpaceShip.class': ['industrialGlass', 'tritaniumCrate', 'WEST'],
+				'matteroverdrive/world/MOWorldGenUnderwaterBase.class': ['industrialGlass', 'pattern_storage', 'BlockPatternStorage', 'WEST']
+			]
 			def requiredDecorativeRecipeTokens = [
 				'decorative_tritanium_lamp',
 				'getDecorative_tritanium_plate_colored',
@@ -491,6 +501,15 @@ task verifyReleaseVariants {
 				if (!fluidAndHullRegistry.contains('matteroverdrive/blocks/BlockFluidMoltenTritanium')
 						|| !fluidAndHullRegistry.contains('matteroverdrive/blocks/BlockMachineHull'))
 					throw new GradleException('Release block registry does not instantiate the CE fluid and machine-hull classes.')
+				requiredStructureWorldgenClassPaths.each { classPath ->
+					if (releaseZip.getEntry(classPath) == null)
+						throw new GradleException("Release is missing a CE-adapted legacy world-structure class: " + classPath)
+					def structureClassText = new String(readReleaseEntry(releaseZip, classPath), 'ISO-8859-1')
+					requiredStructureWorldgenTokens[classPath].each { token ->
+						if (!structureClassText.contains(token))
+							throw new GradleException("Release structure class is missing the CE legacy adaptation token: " + classPath + " / " + token)
+					}
+				}
 				requiredCargoShipClassPaths.each { classPath ->
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing the cargo-ship quest class: " + classPath)

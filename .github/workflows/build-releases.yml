@@ -54,6 +54,9 @@ jobs:
       - name: Validate legacy CE fluid and machine-hull ports
         run: python3 scripts/verify-fluid-hull-ports.py
 
+      - name: Validate CE world-structure ports on the legacy API
+        run: python3 scripts/verify-worldgen-structure-ports.py
+
       - name: Validate CE matter subtype item
         run: python3 scripts/verify-matter-item.py
 
@@ -130,6 +133,13 @@ jobs:
               echo '- Validation-only build; no version bump or GitHub Release.'
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Stamp the port ledger with this release run
+        if: ${{ steps.version.outputs.publish_release == 'true' }}
+        env:
+          MOD_RELEASE_VERSION: ${{ steps.version.outputs.mod_release_version }}
+          RELEASE_RUN_ID: ${{ github.run_id }}
+        run: python3 scripts/update-port-ledger-release.py --mod-version "$MOD_RELEASE_VERSION" --run-id "$RELEASE_RUN_ID"
 
       - name: Build and verify client/server releases
         shell: bash
@@ -215,7 +225,7 @@ jobs:
 
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add build.gradle
+          git add build.gradle docs/COMMUNITY_EDITION_PORT.md
           if git diff --cached --quiet; then
             echo '::error::The release version was not written to build.gradle.'
             exit 1
