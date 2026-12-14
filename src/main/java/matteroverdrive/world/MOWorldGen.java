@@ -7,6 +7,7 @@ import matteroverdrive.data.world.GenPositionWorldData;
 import matteroverdrive.handler.ConfigurationHandler;
 import matteroverdrive.init.MatterOverdriveBlocks;
 import matteroverdrive.util.IConfigSubscriber;
+import matteroverdrive.util.MOLog;
 import net.minecraft.block.Block;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.IChunkProvider;
@@ -38,6 +39,7 @@ public class MOWorldGen implements IWorldGenerator, IConfigSubscriber {
     boolean generateDilithium;
     boolean generateAnomalies;
     boolean generateBuildings;
+    private final Map<Integer, Integer> anomalySpawnBaseYByDimension = new HashMap<Integer, Integer>();
 
     public MOWorldGen(ConfigurationHandler configurationHandler) {
         oreRandom = new Random();
@@ -136,7 +138,11 @@ public class MOWorldGen implements IWorldGenerator, IConfigSubscriber {
         if (generateAnomalies) {
             int x = chunkX + random.nextInt(16);
             int z = chunkZ + random.nextInt(16);
-            int y = random.nextInt(60) + 4;
+            int baseY = anomalySpawnBaseYByDimension.containsKey(dimention)
+                    ? anomalySpawnBaseYByDimension.get(dimention)
+                    : 0;
+            int verticalRange = Math.min(255 - baseY, 60);
+            int y = Math.min(baseY + random.nextInt(verticalRange) + 4, 255);
 
             if (anomalyGen.generate(world, random, x, y, z)) {
 
@@ -223,6 +229,7 @@ public class MOWorldGen implements IWorldGenerator, IConfigSubscriber {
         Property shouldGenerateOthers = config.config.get(ConfigurationHandler.CATEGORY_WORLD_GEN, ConfigurationHandler.CATEGORY_WORLD_SPAWN_OTHER, true);
         shouldGenerateOthers.comment = "Should other Matter Overdrive Megadrive world blocks be generated?";
         generateAnomalies = shouldGenerate(MatterOverdriveBlocks.gravitational_anomaly, config) && shouldGenerateOthers.getBoolean(true);
+        loadAnomalySpawnBaseY(config);
         this.oreDimentionsBlacklist.clear();
         Property oreDimentionBlacklistProp = config.config.get(ConfigurationHandler.CATEGORY_WORLD_GEN, "ore_gen_blacklist", new int[]{-1, 2});
         oreDimentionBlacklistProp.comment = "A blacklist of all the Dimensions ores shouldn't spawn in";
@@ -232,6 +239,37 @@ public class MOWorldGen implements IWorldGenerator, IConfigSubscriber {
             this.oreDimentionsBlacklist.add(oreDimentionBlacklist[i]);
         }
         generateBuildings = config.getBool("generate buildings", ConfigurationHandler.CATEGORY_WORLD_GEN, true, "Should Matter Overdrive Megadrive buildings generate (ImageGen)?");
+    }
+
+    private void loadAnomalySpawnBaseY(ConfigurationHandler configurationHandler) {
+        anomalySpawnBaseYByDimension.clear();
+        String category = ConfigurationHandler.CATEGORY_WORLD_GEN + ".gravitational_anomaly";
+        Property spawnYLevels = configurationHandler.config.get(
+                category,
+                ConfigurationHandler.KEY_GRAVITATIONAL_ANOMALY_SPAWN_LEVEL,
+                new String[0]);
+        spawnYLevels.comment = "Optional per-dimension gravitational anomaly base Y values, formatted as dimension_id:base_y. "
+                + "Unlisted dimensions keep the legacy Y range (4-63). Valid base_y values are 0-254.";
+
+        for (String entry : spawnYLevels.getStringList()) {
+            String[] parts = entry.split(":", -1);
+            if (parts.length != 2) {
+                MOLog.warn("Ignoring invalid gravitational anomaly spawn Y entry '%s'; expected dimension_id:base_y.", entry);
+                continue;
+            }
+
+            try {
+                int dimension = Integer.parseInt(parts[0].trim());
+                int baseY = Integer.parseInt(parts[1].trim());
+                if (baseY < 0 || baseY >= 255) {
+                    MOLog.warn("Ignoring gravitational anomaly spawn Y entry '%s'; base_y must be in [0, 254].", entry);
+                    continue;
+                }
+                anomalySpawnBaseYByDimension.put(dimension, baseY);
+            } catch (NumberFormatException exception) {
+                MOLog.warn("Ignoring invalid gravitational anomaly spawn Y entry '%s'.", entry);
+            }
+        }
     }
 
     public static GenPositionWorldData getWorldPositionData(World world) {

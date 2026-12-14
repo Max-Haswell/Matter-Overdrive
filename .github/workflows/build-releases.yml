@@ -81,6 +81,9 @@ jobs:
       - name: Validate CE world-structure ports on the legacy API
         run: python3 scripts/verify-worldgen-structure-ports.py
 
+      - name: Validate CE gravitational-anomaly world generation
+        run: python3 scripts/verify-anomaly-worldgen-ports.py
+
       - name: Validate CE matter subtype item
         run: python3 scripts/verify-matter-item.py
 
