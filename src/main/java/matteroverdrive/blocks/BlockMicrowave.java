@@ -27,7 +27,7 @@ public class BlockMicrowave extends MOBlockMachine {
 
     public BlockMicrowave(Material material, String name) {
         super(material, name);
-        setHardness(10.0F);
+        setHardness(20.0F);
         setResistance(9.0F);
         setHarvestLevel("pickaxe", 2);
         setHasGui(true);

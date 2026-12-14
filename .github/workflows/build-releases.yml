@@ -84,6 +84,9 @@ jobs:
       - name: Validate CE weapon configs with legacy balance defaults
         run: python3 scripts/verify-weapon-config-ports.py
 
+      - name: Validate CE block properties on the legacy API
+        run: python3 scripts/verify-block-property-ports.py
+
       - name: Check out the source branch for the version commit
         if: ${{ github.ref_type == 'branch' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
         shell: bash
