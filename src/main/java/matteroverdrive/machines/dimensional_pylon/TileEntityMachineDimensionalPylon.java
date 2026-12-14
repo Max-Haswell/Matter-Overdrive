@@ -2,10 +2,14 @@ package matteroverdrive.machines.dimensional_pylon;
 
 import cofh.api.energy.IEnergyStorage;
 import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 import matteroverdrive.api.inventory.UpgradeTypes;
+import matteroverdrive.client.render.RenderParticlesHandler;
 import matteroverdrive.data.MachineEnergyStorage;
 import matteroverdrive.data.MachineMatterStorage;
+import matteroverdrive.fx.LightningCircle;
 import matteroverdrive.machines.MachineNBTCategory;
+import matteroverdrive.proxy.ClientProxy;
 import matteroverdrive.tile.MOTileEntityMachineMatter;
 import matteroverdrive.world.DimensionalRifts;
 import net.minecraft.entity.EntityLivingBase;
@@ -66,13 +70,14 @@ public class TileEntityMachineDimensionalPylon extends MOTileEntityMachineMatter
         }
         super.updateEntity();
         if (worldObj != null && worldObj.isRemote && isControllerIdentity()) {
-            spawnPylonSparkTrace();
+            spawnPylonLightningCircle();
         }
     }
 
-    /** A lightweight 1.7.10 particle substitute for the CE-only additive lightning renderer. */
-    private void spawnPylonSparkTrace() {
-        if (!isActive() || (worldObj.getWorldTime() & 1L) != 0L) {
+    /** Client-only CE-style additive lightning corona, adapted to the 1.7.10 particle API. */
+    @SideOnly(Side.CLIENT)
+    private void spawnPylonLightningCircle() {
+        if (!isActive() || (worldObj.getWorldTime() & 1L) != 0L || ClientProxy.renderHandler == null) {
             return;
         }
 
@@ -81,31 +86,23 @@ public class TileEntityMachineDimensionalPylon extends MOTileEntityMachineMatter
             return;
         }
 
-        float chargeFraction = Math.max(0.0F, Math.min(1.0F, getCharge() / (float) MAX_CHARGE));
-        float red = (191.0F + (230.0F - 191.0F) * chargeFraction) / 255.0F;
-        float green = (228.0F + (80.0F - 228.0F) * chargeFraction) / 255.0F;
-        float blue = (230.0F + (20.0F - 230.0F) * chargeFraction) / 255.0F;
-
-        double angle = worldObj.rand.nextDouble() * Math.PI * 2.0D;
-        double radius = 0.25D + worldObj.rand.nextDouble() * 0.45D;
-        double startX = xCoord + 0.5D;
-        double startZ = zCoord + 0.5D;
-        double endX = startX + Math.cos(angle) * radius;
-        double endZ = startZ + Math.sin(angle) * radius;
-        double startY = yCoord + 0.4D + worldObj.rand.nextDouble() * 0.35D;
-        double endY = yCoord + 1.7D + worldObj.rand.nextDouble() * 0.7D;
-
-        for (int segment = 0; segment <= 8; segment++) {
-            double fraction = segment / 8.0D;
-            double jitterX = segment == 0 || segment == 8 ? 0.0D : (worldObj.rand.nextDouble() - 0.5D) * 0.16D;
-            double jitterY = segment == 0 || segment == 8 ? 0.0D : (worldObj.rand.nextDouble() - 0.5D) * 0.16D;
-            double jitterZ = segment == 0 || segment == 8 ? 0.0D : (worldObj.rand.nextDouble() - 0.5D) * 0.16D;
-            worldObj.spawnParticle("reddust",
-                    startX + (endX - startX) * fraction + jitterX,
-                    startY + (endY - startY) * fraction + jitterY,
-                    startZ + (endZ - startZ) * fraction + jitterZ,
-                    red, green, blue);
+        RenderParticlesHandler particles = ClientProxy.renderHandler.getRenderParticlesHandler();
+        if (particles == null) {
+            return;
         }
+
+        float chargeFraction = Math.max(0.0F, Math.min(1.0F, getCharge() / (float) MAX_CHARGE));
+        float red = (191.0F * 0.5F + (230.0F - 191.0F * 0.5F) * chargeFraction) / 255.0F;
+        float green = (228.0F * 0.5F + (80.0F - 228.0F * 0.5F) * chargeFraction) / 255.0F;
+        float blue = (230.0F * 0.5F + (20.0F - 230.0F * 0.5F) * chargeFraction) / 255.0F;
+
+        double y = yCoord + 0.5D + worldObj.rand.nextDouble() * 2.0D;
+        double dirX = Math.max(-1.0D, Math.min(1.0D, worldObj.rand.nextGaussian())) * 0.1D;
+        double dirZ = Math.max(-1.0D, Math.min(1.0D, worldObj.rand.nextGaussian())) * 0.1D;
+        LightningCircle lightning = new LightningCircle(worldObj, xCoord - dirX, y, zCoord - dirZ,
+                0.03F, 1.0F, 0.3F, 0.2F);
+        lightning.setColor(red, green, blue);
+        particles.addEffect(lightning, RenderParticlesHandler.Blending.LinesAdditive);
     }
 
     @Override

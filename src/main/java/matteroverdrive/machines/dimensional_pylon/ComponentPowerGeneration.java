@@ -1,10 +1,12 @@
 package matteroverdrive.machines.dimensional_pylon;
 
+import matteroverdrive.MatterOverdrive;
 import matteroverdrive.Reference;
 import matteroverdrive.api.inventory.UpgradeTypes;
 import matteroverdrive.data.Inventory;
 import matteroverdrive.machines.IMachineComponent;
 import matteroverdrive.machines.MachineNBTCategory;
+import matteroverdrive.network.packet.client.PacketSpawnParticle;
 import matteroverdrive.init.MatterOverdriveBlocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
@@ -145,7 +147,14 @@ public class ComponentPowerGeneration implements IMachineComponent<TileEntityMac
                     continue;
                 }
 
-                playElectricArcSound(world, entity.posX, entity.posY + entity.getEyeHeight(), entity.posZ);
+                double startX = machine.xCoord + random.nextGaussian() * 0.2D;
+                double startY = machine.yCoord + random.nextDouble() * 2.0D;
+                double startZ = machine.zCoord + random.nextGaussian() * 0.2D;
+                double targetX = entity.posX;
+                double targetY = entity.posY + entity.getEyeHeight();
+                double targetZ = entity.posZ;
+                spawnLightningBeam(startX, startY, startZ, targetX, targetY, targetZ);
+                playElectricArcSound(world, targetX, targetY, targetZ);
                 boolean protectedByArmor = true;
                 for (int armorSlot = 1; armorSlot <= 4; armorSlot++) {
                     if (!isIronArmor(entity.getEquipmentInSlot(armorSlot))) {
@@ -168,8 +177,23 @@ public class ComponentPowerGeneration implements IMachineComponent<TileEntityMac
         int targetX = machine.getMainX() + (int) (random.nextGaussian() * 7.0D);
         int targetY = machine.getMainY() + (int) (random.nextGaussian() * 6.0D);
         int targetZ = machine.getMainZ() + (int) (random.nextGaussian() * 7.0D);
-        if (!world.blockExists(targetX, targetY, targetZ)
-                || world.getBlock(targetX, targetY, targetZ) != MatterOverdriveBlocks.pylon) {
+        if (!world.blockExists(targetX, targetY, targetZ)) {
+            return;
+        }
+
+        if (world.getBlock(targetX, targetY, targetZ) != MatterOverdriveBlocks.pylon) {
+            // The CE behavior also arcs to nearby iron-material blocks; it is a
+            // visual/sound effect only and does not alter block or machine state.
+            if (world.getBlock(targetX, targetY, targetZ).getMaterial() == Material.iron) {
+                double startX = machine.getMainX() + 0.5D + random.nextGaussian() * 0.2D;
+                double startY = machine.getMainY() + random.nextDouble() * 2.0D;
+                double startZ = machine.getMainZ() + 0.5D + random.nextGaussian() * 0.2D;
+                double endX = targetX + 0.5D;
+                double endY = targetY + 0.5D;
+                double endZ = targetZ + 0.5D;
+                spawnLightningBeam(startX, startY, startZ, endX, endY, endZ);
+                playElectricArcSound(world, endX, endY, endZ);
+            }
             return;
         }
 
@@ -187,9 +211,25 @@ public class ComponentPowerGeneration implements IMachineComponent<TileEntityMac
 
         float otherDimensionalValue = other.getDimensionalValue();
         if (random.nextFloat() < dimensionalValue + otherDimensionalValue) {
-            playElectricArcSound(world, targetX + 0.5D, targetY + 1.0D, targetZ + 0.5D);
+            double startX = machine.getMainX() + 0.5D + random.nextGaussian() * 0.2D;
+            double startY = machine.getMainY() + random.nextDouble() * 2.0D;
+            double startZ = machine.getMainZ() + 0.5D + random.nextGaussian() * 0.2D;
+            double endX = other.getMainX() + 0.5D;
+            double endY = other.getMainY() + 1.0D;
+            double endZ = other.getMainZ() + 0.5D;
+            spawnLightningBeam(startX, startY, startZ, endX, endY, endZ);
+            playElectricArcSound(world, endX, endY, endZ);
             machine.removeCharge(MathHelper.ceiling_double_int(CHARGE_DECREASE_ON_HIT * dimensionalValue));
             other.addCharge(MathHelper.ceiling_double_int(CHARGE_INCREASE_RATE * dimensionalValue));
+        }
+    }
+
+    private void spawnLightningBeam(double startX, double startY, double startZ,
+                                    double endX, double endY, double endZ) {
+        if (MatterOverdrive.packetPipeline != null) {
+            MatterOverdrive.packetPipeline.sendToAllAround(
+                    new PacketSpawnParticle("pylon_lightning", startX, startY, startZ, endX, endY, endZ),
+                    machine, 64.0D);
         }
     }
 
