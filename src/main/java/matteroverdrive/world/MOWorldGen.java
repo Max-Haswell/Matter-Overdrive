@@ -247,7 +247,7 @@ public class MOWorldGen implements IWorldGenerator, IConfigSubscriber {
         generateBuildings = config.getBool("generate buildings", ConfigurationHandler.CATEGORY_WORLD_GEN, true, "Should Matter Overdrive Megadrive buildings generate (ImageGen)?");
 
         Property houseProperty = config.config.get(ConfigurationHandler.CATEGORY_WORLD_GEN, ConfigurationHandler.KEY_HOUSE, true);
-        houseProperty.setComment("Should the Matter Overdrive Mad Scientist village house generate?");
+        houseProperty.comment = "Should the Matter Overdrive Mad Scientist village house generate?";
         houseProperty.setLanguageKey("config.world_gen.generate_house.name");
         MadScientistHouse.generateBuilding = houseProperty.getBoolean(true);
 
@@ -265,8 +265,8 @@ public class MOWorldGen implements IWorldGenerator, IConfigSubscriber {
         structureDimensionBlacklist.clear();
         Property structureBlacklist = config.config.get(ConfigurationHandler.CATEGORY_WORLD_GEN,
                 ConfigurationHandler.KEY_STRUCTURE_GEN_BLACKLIST, new int[0]);
-        structureBlacklist.setComment("Dimensions where Matter Overdrive structures should not spawn. "
-                + "The empty default preserves the legacy all-dimension behavior.");
+        structureBlacklist.comment = "Dimensions where Matter Overdrive structures should not spawn. "
+                + "The empty default preserves the legacy all-dimension behavior.";
         structureBlacklist.setLanguageKey("config.structure_gen_blacklist.name");
         for (int dimensionId : structureBlacklist.getIntList()) {
             structureDimensionBlacklist.add(dimensionId);
@@ -277,8 +277,8 @@ public class MOWorldGen implements IWorldGenerator, IConfigSubscriber {
                                       int defaultWeight, String languageKey, String displayName) {
         Property property = configurationHandler.config.get(ConfigurationHandler.CATEGORY_WORLD_GEN,
                 propertyKey, defaultWeight);
-        property.setComment(displayName + " selection weight (0-100), applied after the existing per-chunk "
-                + "structure-generation roll. This is not a per-chunk spawn chance.");
+        property.comment = displayName + " selection weight (0-100), applied after the existing per-chunk "
+                + "structure-generation roll. This is not a per-chunk spawn chance.";
         property.setMinValue(0);
         property.setMaxValue(100);
         property.setLanguageKey(languageKey);
