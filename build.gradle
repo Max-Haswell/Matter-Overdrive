@@ -584,11 +584,10 @@ task verifyReleaseVariants {
 						|| !droneClassText.contains('DroneFollowing')
 						|| !droneClassText.contains('magicCrit'))
 					throw new GradleException('Release Drone is missing owner NBT migration or CE particle data.')
+				// Minecraft methods are remapped in the release jar; only assert a stable Java-library token here.
 				def dronePathfinderClassText = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/entity/DroneFlightPathfinder.class'), 'ISO-8859-1')
-				if (!dronePathfinderClassText.contains('blockExists')
-						|| !dronePathfinderClassText.contains('isAirBlock')
-						|| !dronePathfinderClassText.contains('PriorityQueue'))
+				if (!dronePathfinderClassText.contains('PriorityQueue'))
 					throw new GradleException('Release Drone is missing the bounded legacy flight-path search.')
 				def droneRegistration = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/MatterOverdrive.class'), 'ISO-8859-1')
