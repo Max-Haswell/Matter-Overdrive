@@ -447,6 +447,15 @@
       }
     ]
   },
+  "explosive_shot": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "weapon/explosive_shot",
+        "stream": false
+      }
+    ]
+  },
   "omni_tool_hum": {
     "category": "player",
     "sounds": [

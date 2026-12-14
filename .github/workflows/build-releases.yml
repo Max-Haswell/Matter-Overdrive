@@ -57,6 +57,9 @@ jobs:
       - name: Validate CE weapon-barrel ports
         run: python3 scripts/verify-weapon-barrel-ports.py
 
+      - name: Validate CE explosive projectile ports
+        run: python3 scripts/verify-weapon-explosions.py
+
       - name: Validate tritanium plate recipe balance
         run: python3 scripts/verify-tritanium-plate-balance.py
 

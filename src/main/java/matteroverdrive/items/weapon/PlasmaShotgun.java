@@ -109,6 +109,11 @@ public class PlasmaShotgun extends EnergyWeapon {
             bolts[i] = new PlasmaBolt(shooter.worldObj, shooter, position, dir, newShot, getShotSpeed(weapon, shooter));
             bolts[i].setWeapon(weapon);
             bolts[i].setRenderSize((getShotCount(weapon, shooter) / shot.getCount()) * 0.5f);
+            float explosionMultiply = WeaponHelper.modifyStat(Reference.WS_EXPLOSION_DAMAGE, weapon, 0);
+            if (explosionMultiply > 0) {
+                bolts[i].setExplodeMultiply((getWeaponBaseDamage(weapon) * 0.3f * explosionMultiply)
+                        / Math.max(1, shot.getCount()));
+            }
             bolts[i].setFireDamageMultiply(WeaponHelper.modifyStat(Reference.WS_FIRE_DAMAGE, weapon, 0));
             bolts[i].setKnockBack(0.5f);
             shooter.worldObj.spawnEntityInWorld(bolts[i]);

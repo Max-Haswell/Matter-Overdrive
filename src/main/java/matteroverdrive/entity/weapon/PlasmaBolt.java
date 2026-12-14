@@ -50,9 +50,11 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.play.server.S2BPacketChangeGameState;
 import net.minecraft.util.*;
+import net.minecraft.world.Explosion;
 import net.minecraft.world.World;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.ForgeDirection;
+import net.minecraftforge.event.ForgeEventFactory;
 
 import java.util.List;
 
@@ -76,6 +78,7 @@ public class PlasmaBolt extends Entity implements IProjectile, IGravityEntity, I
 	private float knockback;
 	private boolean canRicochet;
 	private boolean canHurtCaster;
+	private float explodeMultiply;
 
 	public final EventHelperBridge.FakePlayer fake = EventHelperBridge.wrap(this);
 
@@ -337,6 +340,7 @@ public class PlasmaBolt extends Entity implements IProjectile, IGravityEntity, I
 
 					MinecraftForge.EVENT_BUS.post(new MOEventPlasmaBlotHit(this.weapon, mop, this, this.worldObj.isRemote ? Side.CLIENT : Side.SERVER));
 				}
+				this.manageExplosions(mop);
 			}
 			else
 			{
@@ -374,9 +378,16 @@ public class PlasmaBolt extends Entity implements IProjectile, IGravityEntity, I
 
 					MinecraftForge.EVENT_BUS.post(new MOEventPlasmaBlotHit(this.weapon, mop, this, this.worldObj.isRemote ? Side.CLIENT : Side.SERVER));
 				}
-				if (this.canRicochet)
+				if (!this.manageExplosions(mop))
 				{
-					handleRicochet(mop);
+					if (this.canRicochet)
+					{
+						handleRicochet(mop);
+					}
+					else
+					{
+						this.setDead();
+					}
 				}
 				else
 				{
@@ -404,6 +415,50 @@ public class PlasmaBolt extends Entity implements IProjectile, IGravityEntity, I
 		this.prevRotationPitch = this.rotationPitch = (float) (Math.atan2(this.motionY, horizontalMotion) * 180.0D / Math.PI);
 		this.distanceTraveled += 2;
 		this.canHurtCaster = true;
+	}
+
+	private boolean manageExplosions(MovingObjectPosition hit)
+	{
+		if (this.explodeMultiply <= 0)
+		{
+			return false;
+		}
+
+		if (this.worldObj.isRemote)
+		{
+			this.manageClientExplosions(hit);
+		}
+		else
+		{
+			Explosion explosion = new Explosion(this.worldObj, this, hit.hitVec.xCoord, hit.hitVec.yCoord, hit.hitVec.zCoord, this.explodeMultiply);
+			explosion.isFlaming = false;
+			explosion.isSmoking = false;
+			if (!ForgeEventFactory.onExplosionStart(this.worldObj, explosion))
+			{
+				explosion.doExplosionA();
+				this.worldObj.playSoundEffect(hit.hitVec.xCoord, hit.hitVec.yCoord, hit.hitVec.zCoord,
+						Reference.MOD_ID + ":explosive_shot", 3.0F,
+						(1.0F + (this.worldObj.rand.nextFloat() - this.worldObj.rand.nextFloat()) * 0.2F) * 0.7F);
+			}
+		}
+		return true;
+	}
+
+	@SideOnly(Side.CLIENT)
+	private void manageClientExplosions(MovingObjectPosition hit)
+	{
+		float explosionRange = this.explodeMultiply * 0.2f;
+		Color c = new Color(this.color);
+		for (int i = 0; i < 7; i++)
+		{
+			double offsetX = i == 0 ? 0.0D : this.rand.nextGaussian() * explosionRange;
+			double offsetY = i == 0 ? 0.0D : this.rand.nextGaussian() * explosionRange;
+			double offsetZ = i == 0 ? 0.0D : this.rand.nextGaussian() * explosionRange;
+			EntityExplodeFX explosionFX = new EntityExplodeFX(this.worldObj,
+					hit.hitVec.xCoord + offsetX, hit.hitVec.yCoord + offsetY, hit.hitVec.zCoord + offsetZ, 0, 0, 0);
+			explosionFX.setRBGColorF(c.getFloatR(), c.getFloatG(), c.getFloatB());
+			Minecraft.getMinecraft().effectRenderer.addEffect(explosionFX);
+		}
 	}
 
 	@SideOnly(Side.CLIENT)
@@ -458,6 +513,10 @@ public class PlasmaBolt extends Entity implements IProjectile, IGravityEntity, I
 				}
 			}
 		}
+		else if (this.rand.nextBoolean())
+		{
+			this.worldObj.spawnParticle("largesmoke", hit.hitVec.xCoord, hit.hitVec.yCoord, hit.hitVec.zCoord, 0, 0, 0);
+		}
 	}
 
 	private boolean canAttackTeammate(EntityLivingBase shooter, EntityLivingBase target)
@@ -493,6 +552,7 @@ public class PlasmaBolt extends Entity implements IProjectile, IGravityEntity, I
 		tagCompound.setInteger("distanceTraveled", this.distanceTraveled);
 		tagCompound.setInteger("life", this.life);
 		tagCompound.setInteger("color", this.color);
+		tagCompound.setFloat("explodeMultiply", this.explodeMultiply);
 		tagCompound.setBoolean("CanRicochet", this.canRicochet);
 		tagCompound.setBoolean("CanHurtCaster", this.canHurtCaster);
 
@@ -526,6 +586,10 @@ public class PlasmaBolt extends Entity implements IProjectile, IGravityEntity, I
 		if (tagCompound.hasKey("color", 99))
 		{
 			this.color = tagCompound.getInteger("color");
+		}
+		if (tagCompound.hasKey("explodeMultiply", 99))
+		{
+			this.explodeMultiply = tagCompound.getFloat("explodeMultiply");
 		}
 		this.canRicochet = tagCompound.getBoolean("CanRicochet");
 		this.canHurtCaster = tagCompound.getBoolean("CanHurtCaster");
@@ -584,6 +648,20 @@ public class PlasmaBolt extends Entity implements IProjectile, IGravityEntity, I
 	{
 		this.weapon = weapon;
 		this.canRicochet = weapon != null && WeaponHelper.hasStat(Reference.WS_RICOCHET, weapon);
+		this.explodeMultiply = 0;
+		if (weapon != null && weapon.getItem() instanceof EnergyWeapon)
+		{
+			float explosionAmount = WeaponHelper.modifyStat(Reference.WS_EXPLOSION_DAMAGE, weapon, 0);
+			if (explosionAmount > 0)
+			{
+				this.explodeMultiply = ((EnergyWeapon) weapon.getItem()).getWeaponBaseDamage(weapon) * 0.3f * explosionAmount;
+			}
+		}
+	}
+
+	public void setExplodeMultiply(float explodeMultiply)
+	{
+		this.explodeMultiply = Math.max(0, explodeMultiply);
 	}
 
 	public int getColor()
@@ -622,6 +700,7 @@ public class PlasmaBolt extends Entity implements IProjectile, IGravityEntity, I
 		buffer.writeFloat(this.fireDamageMultiply);
 		buffer.writeInt(this.life);
 		buffer.writeBoolean(this.canRicochet);
+		buffer.writeFloat(this.explodeMultiply);
 	}
 
 	@Override
@@ -632,6 +711,7 @@ public class PlasmaBolt extends Entity implements IProjectile, IGravityEntity, I
 		this.fireDamageMultiply = additionalData.readFloat();
 		this.life = additionalData.readInt();
 		this.canRicochet = additionalData.readBoolean();
+		this.explodeMultiply = additionalData.readFloat();
 	}
 
 	public float getLife()
