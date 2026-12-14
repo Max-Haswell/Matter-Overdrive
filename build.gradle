@@ -431,7 +431,8 @@ task verifyReleaseVariants {
 				'matteroverdrive/items/weapon/PlasmaShotgun.class',
 				'matteroverdrive/items/weapon/IonSniper.class',
 				'matteroverdrive/handler/village/TradeHandlerMadScientist.class',
-				'matteroverdrive/network/packet/server/PacketDigBlock.class'
+				'matteroverdrive/network/packet/server/PacketDigBlock.class',
+				'matteroverdrive/network/packet/server/PacketDigBlock$ServerHandler.class'
 			]
 			def requiredWeaponBarrelTexturePaths = [
 				'assets/mo/textures/items/barrel_doomsday.png',
@@ -547,10 +548,10 @@ task verifyReleaseVariants {
 				if (!omniToolClassText.contains('PacketDigBlock')
 						|| !omniToolClassText.contains('modifyStatFromModules'))
 					throw new GradleException('Release OmniTool is missing the server-packet or module-scaled mining path.')
-				def digPacketClassText = new String(readReleaseEntry(releaseZip,
-						'matteroverdrive/network/packet/server/PacketDigBlock.class'), 'ISO-8859-1')
-				if (!digPacketClassText.contains('OmniTool'))
-					throw new GradleException('Release OmniTool dig packet is missing the tool-type validation.')
+				def digPacketHandlerClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/network/packet/server/PacketDigBlock$ServerHandler.class'), 'ISO-8859-1')
+				if (!digPacketHandlerClassText.contains('OmniTool'))
+					throw new GradleException('Release OmniTool dig packet handler is missing the tool-type validation.')
 				def phaserClassText = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/items/weapon/Phaser.class'), 'ISO-8859-1')
 				if (!phaserClassText.contains('createExplosionByPlayer'))
