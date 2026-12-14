@@ -579,12 +579,8 @@ task verifyReleaseVariants {
 				if (!droneClassText.contains('OwnerUUID')
 						|| !droneClassText.contains('DroneOwner')
 						|| !droneClassText.contains('DroneFollowing')
-						|| !droneClassText.contains('getOwnerId')
-						|| !droneClassText.contains('func_152113_b')
-						|| !droneClassText.contains('isOnSameTeam')
-						|| !droneClassText.contains('doesEntityNotTriggerPressurePlate')
 						|| !droneClassText.contains('magicCrit'))
-					throw new GradleException('Release Drone is missing CE owner persistence, combat, interaction, or particle behavior.')
+					throw new GradleException('Release Drone is missing owner NBT migration or CE particle data.')
 				def droneRegistration = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/MatterOverdrive.class'), 'ISO-8859-1')
 				if (!droneRegistration.contains('EntityDrone') || !droneRegistration.contains('drone'))

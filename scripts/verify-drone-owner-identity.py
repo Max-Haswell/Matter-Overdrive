@@ -66,7 +66,7 @@ def main() -> int:
             release_guard,
             (
                 "matteroverdrive/entity/EntityDrone.class",
-                "Release Drone is missing CE owner persistence, combat, interaction, or particle behavior.",
+                "Release Drone is missing owner NBT migration or CE particle data.",
             ),
             "Drone client/server release verification",
         )
