@@ -3,9 +3,11 @@ package matteroverdrive.data.biostats;
 import com.google.common.collect.Multimap;
 import matteroverdrive.Reference;
 import matteroverdrive.api.events.weapon.MOEventEnergyWeapon;
+import matteroverdrive.api.weapon.IWeapon;
 import matteroverdrive.client.render.HoloIcons;
 import matteroverdrive.entity.player.AndroidPlayer;
 import matteroverdrive.proxy.ClientProxy;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.event.entity.living.LivingEvent;
 
@@ -73,6 +75,12 @@ public class BioticStatFlashCooling extends AbstractBioticStat {
     @Override
     public boolean isActive(AndroidPlayer androidPlayer, int level) {
         return false;
+    }
+
+    @Override
+    public boolean showOnHud(AndroidPlayer android, int level) {
+        ItemStack heldItem = android.getPlayer().getCurrentEquippedItem();
+        return heldItem != null && heldItem.getItem() instanceof IWeapon;
     }
 
     @Override
