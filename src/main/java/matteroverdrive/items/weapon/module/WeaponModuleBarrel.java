@@ -42,12 +42,26 @@ public class WeaponModuleBarrel extends MOBaseItem implements IWeaponModule {
 
     public void register() {
         super.register();
+    }
 
-        //damage barrel
-        GameRegistry.addRecipe(new ItemStack(this, 1, 0), " G ", "RDR", " T ", 'T', MatterOverdriveItems.tritanium_plate, 'D', MatterOverdriveItems.dilithium_crystal, 'R', Items.redstone, 'G', Blocks.glass);
-        GameRegistry.addRecipe(new ItemStack(this, 1, 1), " G ", "BFB", " T ", 'T', MatterOverdriveItems.tritanium_plate, 'F', Items.fire_charge, 'B', Items.blaze_rod, 'G', Blocks.glass);
-        GameRegistry.addRecipe(new ItemStack(this, 1, 2), " B ", "BRB", "DTD", 'T', MatterOverdriveItems.tritanium_plate, 'R', Items.blaze_rod, 'B', Blocks.tnt, 'G', Blocks.glass, 'D', Items.diamond);
-        GameRegistry.addRecipe(new ItemStack(this, 1, 3), " S ", "SAS", "ETE", 'T', MatterOverdriveItems.tritanium_plate, 'A', Items.golden_apple, 'S', Items.sugar, 'G', Blocks.glass, 'E', Items.emerald);
+    /** Register CE barrel recipes after the mod's OreDictionary entries are available. */
+    public void registerRecipes() {
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(this, 1, DAMAGE_BARREL_ID),
+                " G ", "RDR", " T ",
+                'T', MatterOverdriveItems.tritanium_plate, 'D', "gemDilithium",
+                'R', "dustRedstone", 'G', "blockGlass"));
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(this, 1, FIRE_BARREL_ID),
+                " G ", "BFB", " T ",
+                'T', MatterOverdriveItems.tritanium_plate, 'F', Items.fire_charge,
+                'B', Items.blaze_rod, 'G', "blockGlass"));
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(this, 1, EXPLOSION_BARREL_ID),
+                " B ", "BRB", "DTD",
+                'T', MatterOverdriveItems.tritanium_plate, 'R', Items.blaze_rod,
+                'B', Blocks.tnt, 'D', "gemDiamond"));
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(this, 1, HEAL_BARREL_ID),
+                " S ", "SAS", "ETE",
+                'T', MatterOverdriveItems.tritanium_plate, 'A', Items.golden_apple,
+                'S', Items.sugar, 'E', "gemEmerald"));
         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(this, 1, DOOMSDAY_BARREL_ID),
                 " G ", "SRS", "DTD",
                 'G', "blockGlass", 'S', Items.nether_star,

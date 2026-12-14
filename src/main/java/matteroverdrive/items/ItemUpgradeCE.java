@@ -2,21 +2,21 @@ package matteroverdrive.items;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import cpw.mods.fml.common.registry.GameRegistry;
 import matteroverdrive.Reference;
 import matteroverdrive.api.inventory.UpgradeTypes;
+import matteroverdrive.init.MatterOverdriveItems;
 import matteroverdrive.util.MOStringHelper;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IIcon;
-import net.minecraftforge.oredict.OreDictionary;
 import net.minecraftforge.oredict.ShapedOreRecipe;
-import cpw.mods.fml.common.registry.GameRegistry;
+import net.minecraftforge.oredict.ShapelessOreRecipe;
 
 import java.util.HashMap;
 import java.util.List;
@@ -39,12 +39,69 @@ public class ItemUpgradeCE extends ItemUpgrade {
 
     @Override
     public void register(String name) {
-        super.register(name);
+        // Register the same item ID without inheriting the legacy recipes. The CE
+        // recipe set is installed later, after Matter Overdrive's OreDictionary
+        // entries (including gemDilithium) have been registered.
+        GameRegistry.registerItem(this, name);
+    }
+
+    /** Register the CE upgrade recipes using legacy ItemStacks and OreDictionary ingredients. */
+    public void registerRecipes() {
+        GameRegistry.addRecipe(new ShapedOreRecipe(
+                new ItemStack(this, 1, 0),
+                " R ", " C ", " T ",
+                'R', "dustRedstone",
+                'C', new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 0),
+                'T', MatterOverdriveItems.tritanium_plate));
+        GameRegistry.addRecipe(new ShapedOreRecipe(
+                new ItemStack(this, 1, 1),
+                " R ", "GUG", " E ",
+                'R', "dustRedstone",
+                'G', "dustGlowstone",
+                'U', new ItemStack(this, 1, 0),
+                'E', "gemEmerald"));
+        GameRegistry.addRecipe(new ShapedOreRecipe(
+                new ItemStack(this, 1, 2),
+                " B ", "RUR", " C ",
+                'B', MatterOverdriveItems.battery,
+                'R', "dustRedstone",
+                'U', new ItemStack(this, 1, 0),
+                'C', "gemQuartz"));
+        GameRegistry.addRecipe(new ShapedOreRecipe(
+                new ItemStack(this, 1, 3),
+                " D ", "RUR", " G ",
+                'D', "gemDiamond",
+                'R', "dustRedstone",
+                'U', new ItemStack(this, 1, 0),
+                'G', "ingotGold"));
+        GameRegistry.addRecipe(new ShapedOreRecipe(
+                new ItemStack(this, 1, 4),
+                " E ", "RUR", " G ",
+                'E', "enderpearl",
+                'R', "dustRedstone",
+                'U', new ItemStack(this, 1, 0),
+                'G', "ingotGold"));
+        GameRegistry.addRecipe(new ShapedOreRecipe(
+                new ItemStack(this, 1, 5),
+                " G ", "RUR", " B ",
+                'G', "ingotGold",
+                'R', "dustRedstone",
+                'U', new ItemStack(this, 1, 0),
+                'B', MatterOverdriveItems.hc_battery));
+        GameRegistry.addRecipe(new ShapelessOreRecipe(
+                new ItemStack(this, 1, 6),
+                "gemDilithium", Items.nether_star, new ItemStack(this, 1, 1)));
+        GameRegistry.addRecipe(new ShapedOreRecipe(
+                new ItemStack(this, 1, 7),
+                " R ", "MUM", " R ",
+                'R', "dustRedstone",
+                'M', MatterOverdriveItems.s_magnet,
+                'U', new ItemStack(this, 1, 0)));
         GameRegistry.addRecipe(new ShapedOreRecipe(
                 new ItemStack(this, 1, MUFFLER_METADATA),
                 " R ", "WUW", " R ",
-                'R', Items.redstone,
-                'W', new ItemStack(Blocks.wool, 1, OreDictionary.WILDCARD_VALUE),
+                'R', "dustRedstone",
+                'W', "wool",
                 'U', new ItemStack(this, 1, 0)));
     }
 

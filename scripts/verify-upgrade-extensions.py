@@ -60,8 +60,11 @@ def main() -> int:
             JAVA / "items/ItemUpgradeCE.java",
             (
                 "MUFFLER_METADATA = 8",
+                "GameRegistry.registerItem(this, name);",
+                "public void registerRecipes()",
                 '" R ", "WUW", " R "',
-                "OreDictionary.WILDCARD_VALUE",
+                '\'W\', "wool"',
+                '\'R\', "dustRedstone"',
                 "mufflerIcon = iconRegister.registerIcon(Reference.MOD_ID + \":upgrade_muffler\")",
                 "muffler.put(UpgradeTypes.Muffler, 2.0D)",
                 "upgrades.put(UpgradeTypes.MatterUsage, 1.25D)",
@@ -69,10 +72,40 @@ def main() -> int:
                 "upgrades.put(UpgradeTypes.MatterUsage, 2.0D)",
             ),
         )
-        del item_upgrade
+        register_body = item_upgrade.split('public void register(String name)', 1)[1]
+        register_body = register_body.split('public void registerRecipes()', 1)[0]
+        if 'GameRegistry.registerItem(this, name);' not in register_body or 'super.register(name)' in register_body:
+            return fail("ItemUpgradeCE must avoid duplicating the legacy recipes before registering CE variants.")
+        recipes_body = item_upgrade.split('public void registerRecipes()', 1)[1]
+        recipes_body = recipes_body.split('\n    @Override', 1)[0]
+        if recipes_body.count('GameRegistry.addRecipe(new ShapedOreRecipe(') != 8:
+            return fail("CE must register eight shaped upgrade recipes for metadata 0-5, 7 and 8.")
+        for output in ("0", "1", "2", "3", "4", "5", "7", "MUFFLER_METADATA"):
+            token = f"new ShapedOreRecipe(\n                new ItemStack(this, 1, {output}),"
+            if token not in recipes_body:
+                return fail(f"Missing CE shaped upgrade output metadata {output}.")
+        if 'GameRegistry.addRecipe(new ShapelessOreRecipe(\n                new ItemStack(this, 1, 6),' not in recipes_body:
+            return fail("CE upgrade metadata 6 must have exactly one shapeless recipe.")
+        for ingredient in (
+            '"dustRedstone"', '"dustGlowstone"', '"gemEmerald"', '"gemQuartz"',
+            '"gemDiamond"', '"enderpearl"', '"ingotGold"', '"gemDilithium"', '"wool"',
+        ):
+            if ingredient not in recipes_body:
+                return fail(f"CE upgrade recipe is missing OreDictionary ingredient {ingredient}.")
+        if '" G ", "RUR", " B "' not in recipes_body or "'G', \"ingotGold\"" not in recipes_body:
+            return fail("CE power-storage recipe must retain its top-center gold ingot.")
+        if "new ItemStack(this, 1, 0)" not in recipes_body or "new ItemStack(this, 1, 1)" not in recipes_body:
+            return fail("CE upgrade chaining must require metadata 0, and metadata 1 for Hyper-Speed.")
         require_snippets(
             JAVA / "init/MatterOverdriveItems.java",
             ('public static ItemUpgrade item_upgrade;', 'item_upgrade = new ItemUpgradeCE("upgrade");'),
+        )
+        require_snippets(
+            JAVA / "init/MatterOverdriveRecipes.java",
+            (
+                "public static void registerItemRecipes(FMLInitializationEvent event)",
+                "((ItemUpgradeCE) MatterOverdriveItems.item_upgrade).registerRecipes();",
+            ),
         )
         require_snippets(
             JAVA / "tile/TileEntityMachineSpacetimeAccelerator.java",

@@ -56,13 +56,27 @@ def main() -> int:
             '"damage", "fire", "explosion", "heal", "doomsday", "block"' in barrel,
             "Creative subtype names do not cover metadata 0 through 5 in legacy order.",
         )
+        recipe_body = barrel.split("public void registerRecipes()", 1)[1].split("    @Override", 1)[0]
+        require(
+            recipe_body.count("GameRegistry.addRecipe(new ShapedOreRecipe(") == 6,
+            "All six CE barrel recipes must be registered with the legacy OreDictionary API.",
+        )
+        for tag in ('"blockGlass"', '"gemDilithium"', '"dustRedstone"', '"gemDiamond"', '"gemEmerald"'):
+            require(tag in recipe_body, f"CE barrel recipes are missing OreDictionary ingredient {tag}.")
         require(
             barrel.count("new ShapedOreRecipe(new ItemStack(this, 1, DOOMSDAY_BARREL_ID)") == 1
             and barrel.count("new ShapedOreRecipe(new ItemStack(this, 1, BLOCK_BARREL_ID)") == 1,
-            "Both CE barrel recipes must be registered as legacy ShapedOreRecipe recipes.",
+            "Doomsday and Block barrel metadata must stay registered through ShapedOreRecipe.",
         )
-        for token in ('"blockGlass"', '"gemDilithium"', 'new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 3)'):
-            require(token in barrel, f"Barrel recipe is missing legacy-compatible ingredient {token}.")
+        require(
+            'public void registerRecipes()' in read("src/main/java/matteroverdrive/items/weapon/module/WeaponModuleRicochet.java")
+            and "MatterOverdriveItems.weapon_module_barrel.registerRecipes();" in read("src/main/java/matteroverdrive/init/MatterOverdriveRecipes.java")
+            and "MatterOverdriveItems.weaponModuleRicochet.registerRecipes();" in read("src/main/java/matteroverdrive/init/MatterOverdriveRecipes.java"),
+            "CE weapon-module OreDictionary recipes must be deferred until initialization.",
+        )
+        ricochet = read("src/main/java/matteroverdrive/items/weapon/module/WeaponModuleRicochet.java")
+        for token in ('"blockGlass"', '"slimeball"', "Items.fire_charge", "MatterOverdriveItems.tritanium_plate"):
+            require(token in ricochet, f"Ricochet recipe is missing CE ingredient {token}.")
         require(
             "case DOOMSDAY_BARREL_ID:" in barrel
             and "return originalStat + 3.0f;" in barrel

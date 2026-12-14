@@ -8,10 +8,10 @@ import matteroverdrive.init.MatterOverdriveItems;
 import matteroverdrive.items.includes.MOBaseItem;
 import matteroverdrive.util.MOStringHelper;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.oredict.ShapedOreRecipe;
 
 import java.util.List;
 
@@ -30,11 +30,15 @@ public class WeaponModuleRicochet extends MOBaseItem implements IWeaponModule {
     @Override
     public void register() {
         super.register();
-        GameRegistry.addRecipe(new ItemStack(this), " G ", "DSD", " T ",
-                'G', Blocks.glass,
+    }
+
+    /** Register the CE recipe after the vanilla and mod OreDictionary entries are ready. */
+    public void registerRecipes() {
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(this), " G ", "DSD", " T ",
+                'G', "blockGlass",
                 'D', Items.fire_charge,
-                'S', Items.slime_ball,
-                'T', MatterOverdriveItems.tritanium_plate);
+                'S', "slimeball",
+                'T', MatterOverdriveItems.tritanium_plate));
     }
 
     @Override

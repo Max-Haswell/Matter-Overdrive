@@ -6,6 +6,7 @@ import matteroverdrive.blocks.BlockTritaniumCrate;
 import matteroverdrive.data.recipes.EnergyPackRecipe;
 import matteroverdrive.data.recipes.InscriberRecipe;
 import matteroverdrive.handler.recipes.InscriberRecipes;
+import matteroverdrive.items.ItemUpgradeCE;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
@@ -169,6 +170,10 @@ public class MatterOverdriveRecipes {
     }
 
     public static void registerItemRecipes(FMLInitializationEvent event) {
+        ((ItemUpgradeCE) MatterOverdriveItems.item_upgrade).registerRecipes();
+        MatterOverdriveItems.weapon_module_barrel.registerRecipes();
+        MatterOverdriveItems.weaponModuleRicochet.registerRecipes();
+
         addShapedRecipe(new ItemStack(MatterOverdriveItems.battery), " R ", "TGT", "TDT", 'T', MatterOverdriveItems.tritanium_ingot, 'D', MatterOverdriveItems.dilithium_crystal, 'R', Items.redstone, 'G', Items.gold_ingot);
         addShapedRecipe(new ItemStack(MatterOverdriveItems.hc_battery), " P ", "DBD", " P ", 'B', MatterOverdriveItems.battery, 'D', MatterOverdriveItems.dilithium_crystal, 'P', MatterOverdriveItems.tritanium_plate);
         addShapedRecipe(new ItemStack(MatterOverdriveItems.matter_scanner), "III", "GDG", "IRI", 'I', Items.iron_ingot, 'D', new ItemStack(MatterOverdriveItems.isolinear_circuit, 1, 2), 'R', Items.redstone, 'G', Items.gold_ingot);
