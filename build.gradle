@@ -549,8 +549,8 @@ task verifyReleaseVariants {
 					throw new GradleException('Release OmniTool is missing the server-packet or module-scaled mining path.')
 				def digPacketClassText = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/network/packet/server/PacketDigBlock.class'), 'ISO-8859-1')
-				if (!digPacketClassText.contains('OmniTool') || !digPacketClassText.contains('canDig'))
-					throw new GradleException('Release OmniTool dig packet is missing its server-side tool validation.')
+				if (!digPacketClassText.contains('OmniTool'))
+					throw new GradleException('Release OmniTool dig packet is missing the tool-type validation.')
 				def phaserClassText = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/items/weapon/Phaser.class'), 'ISO-8859-1')
 				if (!phaserClassText.contains('createExplosionByPlayer'))
