@@ -150,6 +150,7 @@ public class MatterOverdrive {
         MatterOverdriveQuests.register(event, quests);
         MatterOverdriveDialogs.init(event, configHandler, dialogRegistry);
         MatterOverdriveTradeRouteDialogs.init(dialogRegistry);
+        MatterOverdriveQuests.configureTradeRouteConversation();
 
         MatterOverdriveRecipes.registerBlockRecipes(event);
         MatterOverdriveRecipes.registerItemRecipes(event);

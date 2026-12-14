@@ -2,17 +2,22 @@ package matteroverdrive.init;
 
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import matteroverdrive.MatterOverdrive;
+import matteroverdrive.Reference;
 import matteroverdrive.api.events.MOEventTransport;
 import matteroverdrive.api.events.anomaly.MOEventGravitationalAnomalyConsume;
 import matteroverdrive.api.quest.IQuestLogic;
 import matteroverdrive.api.quest.QuestStack;
 import matteroverdrive.data.quest.*;
 import matteroverdrive.data.quest.logic.*;
-import matteroverdrive.data.quest.rewards.FailedPigQuestReward;
+import matteroverdrive.data.quest.rewards.EntityReward;
 import matteroverdrive.data.quest.rewards.ItemStackReward;
 import matteroverdrive.data.quest.rewards.QuestStackReward;
+import matteroverdrive.data.quest.rewards.SoundReward;
 import matteroverdrive.data.quest.rewards.TradeRouteAgreementCopyReward;
+import matteroverdrive.entity.EntityFailedPig;
+import matteroverdrive.entity.EntityVillagerMadScientist;
 import matteroverdrive.entity.monster.EntityRogueAndroidMob;
+import matteroverdrive.tile.TileEntityTritaniumCrate;
 import matteroverdrive.entity.player.AndroidAttributes;
 import matteroverdrive.handler.quest.Quests;
 import net.minecraft.entity.SharedMonsterAttributes;
@@ -49,10 +54,18 @@ public class MatterOverdriveQuests {
     public static GenericQuest gmo;
     public static GenericMultiQuest tradeRoute;
     public static GenericMultiQuest stemBolts;
+    private static QuestLogicConversation tradeRouteConversation;
 
     public static void init(FMLInitializationEvent event) {
         initMatterOverdriveQuests();
         initModdedQuests();
+    }
+
+    /** Resolves the legacy numeric-registry dialog after both quest and dialog initialization. */
+    public static void configureTradeRouteConversation() {
+        if (tradeRouteConversation != null) {
+            tradeRouteConversation.setTargetMessage(MatterOverdriveTradeRouteDialogs.tradeRouteQuestEnd);
+        }
     }
 
     private static void initMatterOverdriveQuests() {
@@ -114,19 +127,25 @@ public class MatterOverdriveQuests {
                         .setStackDisplayName("Hardened Tritanium Spine")));
 
         stemBolts = (GenericMultiQuest) new GenericMultiQuest(
-                new IQuestLogic[]{new QuestLogicTradeRoute(QuestLogicTradeRoute.READ_AGREEMENT,
-                        QuestLogicTradeRoute.AGREEMENT_COPY_NAME, false)}, "stem_bolts", 0)
-                .setAutoComplete(true).setSequential(true);
+                new IQuestLogic[]{new QuestLogicItemInteract(
+                        new QuestItem(new ItemStack(MatterOverdriveItems.isolinear_circuit)
+                                .setStackDisplayName(QuestLogicTradeRoute.AGREEMENT_COPY_NAME)), false)},
+                "stem_bolts", 0).setAutoComplete(true).setSequential(true);
+        tradeRouteConversation = new QuestLogicConversation(EntityVillagerMadScientist.class, null);
         tradeRoute = (GenericMultiQuest) new GenericMultiQuest(new IQuestLogic[]{
-                new QuestLogicTradeRoute(QuestLogicTradeRoute.OPEN_CAPTAIN_CHEST),
-                new QuestLogicTradeRoute(QuestLogicTradeRoute.READ_AGREEMENT),
-                new QuestLogicTradeRoute(QuestLogicTradeRoute.TALK_TO_SCIENTIST)
+                new QuestLogicBlockInteract(MatterOverdriveBlocks.tritaniumCrate[1],
+                        TileEntityTritaniumCrate.class, null, true, false,
+                        new SoundReward(Reference.MOD_ID + ":shield_power_up")),
+                new QuestLogicItemInteract(
+                        new QuestItem(new ItemStack(MatterOverdriveItems.isolinear_circuit)
+                                .setStackDisplayName(QuestLogicTradeRoute.AGREEMENT_NAME)), true),
+                tradeRouteConversation
         }, "trade_route", 180).setAutoComplete(true).setSequential(true);
         tradeRoute.addQuestRewards(
                 new TradeRouteAgreementCopyReward(new ItemStack(MatterOverdriveItems.isolinear_circuit)
                         .setStackDisplayName(QuestLogicTradeRoute.AGREEMENT_COPY_NAME)),
                 new QuestStackReward(new QuestStack(stemBolts)).setCopyNBT("Pos", "PosDimension"),
-                new FailedPigQuestReward());
+                new EntityReward(EntityFailedPig.class, 1, true, 0.5D, -2.0D, 0.5D));
     }
 
     private static void initModdedQuests() {

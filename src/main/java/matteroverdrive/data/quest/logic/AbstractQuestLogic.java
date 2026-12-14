@@ -1,5 +1,6 @@
 package matteroverdrive.data.quest.logic;
 
+import com.google.gson.JsonObject;
 import cpw.mods.fml.common.registry.EntityRegistry;
 import matteroverdrive.api.quest.IQuestLogic;
 import matteroverdrive.api.quest.QuestStack;
@@ -14,6 +15,17 @@ import java.util.Random;
 public abstract class AbstractQuestLogic implements IQuestLogic {
     protected boolean autoComplete;
     protected String id;
+
+    /** Loads the CE quest option shared by legacy-compatible logic adapters. */
+    public void loadFromJson(JsonObject object) {
+        if (object != null && object.has("auto_complete") && !object.get("auto_complete").isJsonNull()) {
+            try {
+                autoComplete = object.get("auto_complete").getAsBoolean();
+            } catch (RuntimeException ignored) {
+                autoComplete = false;
+            }
+        }
+    }
 
     @Override
     public String modifyTitle(QuestStack questStack, String original) {

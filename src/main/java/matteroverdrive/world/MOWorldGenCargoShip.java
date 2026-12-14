@@ -9,6 +9,7 @@ import matteroverdrive.api.quest.QuestStack;
 import matteroverdrive.init.MatterOverdriveBlocks;
 import matteroverdrive.init.MatterOverdriveItems;
 import matteroverdrive.init.MatterOverdriveQuests;
+import matteroverdrive.data.quest.logic.QuestLogicBlockInteract;
 import matteroverdrive.data.quest.logic.QuestLogicTradeRoute;
 import matteroverdrive.tile.TileEntityHoloSign;
 import matteroverdrive.tile.TileEntityTritaniumCrate;
@@ -172,7 +173,8 @@ public class MOWorldGenCargoShip extends MOWorldGenBuilding {
             WeightedRandomChestContent.generateChestContents(random, cargoShipLoot, inventory, 1);
 
             if (colorsMatch(color, 0x69960c) && worker.contractQuest != null) {
-                QuestLogicTradeRoute.setBlockPosition(worker.contractQuest, x, y, z, world.provider.dimensionId);
+                QuestLogicBlockInteract.setBlockPosition(worker.contractQuest, x, y, z,
+                        world.provider.dimensionId);
                 ItemStack agreement = new ItemStack(MatterOverdriveItems.isolinear_circuit)
                         .setStackDisplayName(QuestLogicTradeRoute.AGREEMENT_NAME);
                 ((TileEntityTritaniumCrate) tileEntity).getInventory().addItem(agreement);
