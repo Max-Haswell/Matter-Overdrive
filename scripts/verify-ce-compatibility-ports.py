@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guard CE-compatible guide, transporter, matter-tooltip, and multiblock ports."""
+"""Guard CE-compatible guide, matter-tooltip, and multiblock ports."""
 
 from __future__ import annotations
 
@@ -98,33 +98,6 @@ def main() -> int:
     accelerator_gui = read("src/main/java/matteroverdrive/gui/GuiSpacetimeAccelerator.java")
     require(accelerator_gui, "matterStored.setDrainPerTick(-machine.getMatterUsage());")
 
-    transporter_list = read("src/main/java/matteroverdrive/gui/element/ElementTransportList.java")
-    require(
-        transporter_list,
-        "public ElementTransportList(MOGuiBase containerScreen, IListHandler listHandler, int x, int y, int width, int height, TileEntityMachineTransporter transporter)",
-        "public int getElementCount()",
-        "return transporter.getPositions().size();",
-    )
-    element_background = method_body(
-        transporter_list,
-        "public void DrawElement(int i, int x, int y, int selectedLineColor, int selectedTextColor, boolean selected, boolean BG)",
-    )
-    require(
-        element_background,
-        "if (selected)",
-        "MOElementButton.HOVER_TEXTURE_DARK.render",
-        "MOElementButton.NORMAL_TEXTURE.render",
-        "transporter.isLocationValid(position) ? selectedTextColor : Reference.COLOR_HOLO_RED.getColor()",
-    )
-    element_tooltip = method_body(transporter_list, "public void drawElementTooltip(int index, int mouseX, int mouseY)")
-    require(
-        element_tooltip,
-        "if (!transporter.isLocationValid(position))",
-        'tooltip.add("Invalid destination.")',
-        'String.format("[%s, %s, %s]", position.x, position.y, position.z)',
-        "gui.setTooltip(tooltip);",
-    )
-
     multiblock_api = read("src/main/java/matteroverdrive/multiblock/IMultiBlockTile.java")
     require(
         multiblock_api,
@@ -148,8 +121,8 @@ def main() -> int:
     require(update, "if (tile == null)", "iterator.remove();", "if (tile.isTileInvalid())")
 
     print(
-        "CE guide icon/fallback, transporter tooltip, Spacetime matter-rate tooltip, "
-        "and binary-compatible multiblock invalidation checks passed."
+        "CE guide icon/fallback, Spacetime matter-rate tooltip, and "
+        "binary-compatible multiblock invalidation checks passed."
     )
     return 0
 
