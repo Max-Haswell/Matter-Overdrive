@@ -10,10 +10,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RECIPE_SOURCE = ROOT / "src/main/java/matteroverdrive/init/MatterOverdriveRecipes.java"
 PLATE_RECIPE = re.compile(
-    r"addShapedRecipe\s*\(\s*new ItemStack\s*\(\s*"
+    r"addShaped(?:Ore)?Recipe\s*\(\s*new ItemStack\s*\(\s*"
     r"MatterOverdriveItems\.tritanium_plate(?:\s*,\s*(\d+))?\s*\)\s*,\s*"
     r"((?:\"[^\"]*\"\s*,\s*)+?)'T'\s*,\s*"
-    r"new ItemStack\s*\(\s*MatterOverdriveItems\.tritanium_ingot\s*\)\s*\)",
+    r"(?:new ItemStack\s*\(\s*MatterOverdriveItems\.tritanium_ingot\s*\)|"
+    r"getOreDictionaryIngredients\s*\(\s*\"ingotTritanium\"\s*,\s*"
+    r"new ItemStack\s*\(\s*MatterOverdriveItems\.tritanium_ingot\s*\)\s*\))\s*\)",
     re.DOTALL,
 )
 

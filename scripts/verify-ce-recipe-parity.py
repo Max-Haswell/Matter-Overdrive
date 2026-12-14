@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -95,6 +96,133 @@ def main() -> int:
         if '"ECR"' in item_recipes:
             raise ValueError("Transport Flash Drive recipe must not retain its undefined legacy E ingredient.")
 
+        # Broad CE OreDictionary parity batch: patterns and output metadata stay
+        # legacy-compatible; these checks guard the ingredient tag per recipe.
+        oredict_recipe_tags = {
+            "MatterOverdriveBlocks.replicator": ("ingotIron",),
+            "MatterOverdriveBlocks.network_router": ("ingotIron", "blockGlass"),
+            "MatterOverdriveBlocks.network_switch": ("blockGlass",),
+            "MatterOverdriveBlocks.matter_pipe": ("blockGlass", "ingotIron"),
+            "MatterOverdriveBlocks.network_pipe": ("blockGlass", "ingotIron", "ingotGold"),
+            "MatterOverdriveBlocks.matter_analyzer": ("blockIron",),
+            "MatterOverdriveBlocks.solar_panel": ("blockQuartz", "blockGlass"),
+            "MatterOverdriveBlocks.weapon_station": ("dustGlowstone", "dustRedstone"),
+            "MatterOverdriveBlocks.transporter": ("glowstone",),
+            "MatterOverdriveBlocks.androidStation": ("dustGlowstone", "dustRedstone"),
+            "MatterOverdriveBlocks.starMap": ("dustGlowstone", "dustRedstone"),
+            "MatterOverdriveBlocks.chargingStation": ("gemDilithium",),
+            "MatterOverdriveBlocks.heavy_matter_pipe": ("dustRedstone",),
+            "MatterOverdriveBlocks.inscriber": ("gemDilithium", "dustRedstone", "ingotIron"),
+            "MatterOverdriveBlocks.fusionReactorIO": ("ingotGold",),
+            "MatterOverdriveBlocks.contractMarket": ("ingotTritanium", "ingotGold", "gemEmerald"),
+            "MatterOverdriveBlocks.decorative_vent_bright": ("ingotTritanium",),
+            "MatterOverdriveBlocks.decorative_clean": ("ingotTritanium",),
+            "MatterOverdriveItems.battery": ("ingotTritanium", "gemDilithium", "dustRedstone", "ingotGold"),
+            "MatterOverdriveItems.hc_battery": ("gemDilithium",),
+            "MatterOverdriveItems.matter_scanner": ("ingotIron", "dustRedstone", "ingotGold"),
+            "MatterOverdriveItems.h_compensator": ("gemDilithium",),
+            "MatterOverdriveItems.integration_matrix": ("blockGlass", "enderpearl", "gemDilithium"),
+            "MatterOverdriveItems.machine_casing": ("ingotGold", "ingotTritanium", "dustRedstone"),
+            "MatterOverdriveItems.s_magnet": ("enderpearl", "ingotTritanium", "dustRedstone"),
+            "MatterOverdriveItems.me_conversion_matrix": ("enderpearl", "ingotIron", "gemDilithium"),
+            "MatterOverdriveItems.tritanium_plate": ("ingotTritanium",),
+            "MatterOverdriveItems.pattern_drive": ("enderpearl", "dustRedstone"),
+            "MatterOverdriveItems.security_protocol": ("paper",),
+            "MatterOverdriveItems.forceFieldEmitter": ("gemDilithium", "blockGlass"),
+            "MatterOverdriveItems.networkFlashDrive": ("dustRedstone",),
+            "MatterOverdriveItems.transportFlashDrive": ("ingotIron", "dustRedstone"),
+            "MatterOverdriveItems.omniTool": ("ingotIron",),
+            "MatterOverdriveItems.tritaniumAxe": ("ingotTritanium", "stickWood"),
+            "MatterOverdriveItems.tritaniumPickaxe": ("ingotTritanium", "stickWood"),
+            "MatterOverdriveItems.tritaniumShovel": ("ingotTritanium", "stickWood"),
+            "MatterOverdriveItems.tritaniumSword": ("ingotTritanium", "stickWood"),
+            "MatterOverdriveItems.tritaniumHoe": ("ingotTritanium", "stickWood"),
+            "MatterOverdriveItems.tritaniumHelemet": ("ingotTritanium",),
+            "MatterOverdriveItems.tritaniumChestplate": ("ingotTritanium",),
+            "MatterOverdriveItems.tritaniumLeggings": ("ingotTritanium",),
+            "MatterOverdriveItems.tritaniumBoots": ("ingotTritanium",),
+            "MatterOverdriveItems.isolinear_circuit": ("blockGlass", "dustRedstone", "ingotIron"),
+            "MatterOverdriveItems.sniperScope": ("ingotIron", "paneGlass"),
+            "MatterOverdriveItems.weaponReceiver": ("ingotIron", "dustRedstone", "ingotTritanium"),
+            "MatterOverdriveItems.plasmaCore": ("blockGlass", "ingotIron"),
+            "MatterOverdriveItems.plasmaShotgun": ("ingotIron",),
+            "MatterOverdriveItems.ionSniper": ("ingotIron",),
+        }
+        for output, ore_names in oredict_recipe_tags.items():
+            recipe_body = block_recipes if output.startswith("MatterOverdriveBlocks.") else item_recipes
+            marker = f"addShapedOreRecipe(new ItemStack({output}"
+            matches = [line for line in recipe_body.splitlines() if marker in line]
+            if len(matches) != 1:
+                raise ValueError(f"Expected one OreDictionary recipe for {output}; found {len(matches)}.")
+            line = matches[0]
+            for ore_name in ore_names:
+                expected = (
+                    "getGlassPaneOreIngredients()" if ore_name == "paneGlass"
+                    else f'getOreDictionaryIngredients("{ore_name}"'
+                )
+                if expected not in line:
+                    raise ValueError(f"{output} is missing CE ingredient {ore_name!r}.")
+
+        shaped_ore_wrapper = method_body(recipes, "public static void addShapedOreRecipe(")
+        require(
+            shaped_ore_wrapper,
+            ("addRecipe(new ShapedOreRecipe(output, params));",),
+            "legacy shaped OreDictionary wrapper",
+        )
+        ore_fallbacks = method_body(recipes, "private static ArrayList<ItemStack> getOreDictionaryIngredients(")
+        require(
+            ore_fallbacks,
+            (
+                "addOreDictionaryIngredients(ingredients, oreName);",
+                "for (ItemStack fallback : fallbacks)",
+                "addUniqueIngredient(ingredients, fallback);",
+            ),
+            "generic OreDictionary vanilla fallback",
+        )
+        pane_fallbacks = method_body(recipes, "private static ArrayList<ItemStack> getGlassPaneOreIngredients(")
+        require(
+            pane_fallbacks,
+            (
+                'addOreDictionaryIngredients(ingredients, "paneGlass");',
+                "new ItemStack(Blocks.glass_pane)",
+                "new ItemStack(Blocks.stained_glass_pane, 1, color)",
+            ),
+            "glass-pane OreDictionary fallback",
+        )
+
+        new_shaped_ore_lines = [
+            line for line in block_recipes.splitlines() + item_recipes.splitlines()
+            if "addShapedOreRecipe(new ItemStack(" in line
+        ]
+        if len(new_shaped_ore_lines) != len(oredict_recipe_tags):
+            raise ValueError(
+                f"Expected {len(oredict_recipe_tags)} converted shaped recipes; "
+                f"found {len(new_shaped_ore_lines)}."
+            )
+        for line in new_shaped_ore_lines:
+            output_end = line.find(")", line.find("new ItemStack("))
+            first_key = line.find("'", output_end)
+            pattern_region = line[output_end + 1:first_key]
+            pattern_rows = re.findall(r'"([^"\\]*(?:\\.[^"\\]*)*)"', pattern_region)
+            used_symbols = set("".join(pattern_rows)) - {" "}
+            key_symbols = set(re.findall(r"'([^']*)'\s*,", line[first_key:]))
+            if used_symbols != key_symbols:
+                raise ValueError(
+                    "Shaped OreDictionary recipe symbols differ from its ingredient keys: "
+                    f"used={sorted(used_symbols)}, keys={sorted(key_symbols)}."
+                )
+
+        if "'E', Items.ender_pearl" in next(
+            (line for line in block_recipes.splitlines() if "new ItemStack(MatterOverdriveBlocks.transporter)" in line),
+            "",
+        ):
+            raise ValueError("Transporter recipe retains the unused legacy ender-pearl key.")
+        if "'G', Blocks.glass" in next(
+            (line for line in block_recipes.splitlines() if "new ItemStack(MatterOverdriveBlocks.heavy_matter_pipe" in line),
+            "",
+        ):
+            raise ValueError("Heavy Matter Pipe recipe retains the unused legacy glass key.")
+
         stripe_recipe = method_body(recipes, "private static void registerYellowDecorativeStripeRecipes()")
         require(
             stripe_recipe,
@@ -158,8 +286,8 @@ def main() -> int:
         return fail(str(error))
 
     print(
-        "PASS: CE decorative counts/shapes and wool/dye OreDictionary ingredients are "
-        "preserved with vanilla fallbacks; colored crate IDs and metadata remain unchanged."
+        "PASS: 48 CE shaped recipes map to OreDictionary tags with vanilla fallbacks; "
+        "pattern/key symbols match and decorative, wool/dye, and crate metadata remain intact."
     )
     return 0
 
