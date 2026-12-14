@@ -38,6 +38,7 @@ import matteroverdrive.gui.GuiAndroidHud;
 import matteroverdrive.handler.ConfigurationHandler;
 import matteroverdrive.handler.KeyHandler;
 import matteroverdrive.init.MatterOverdriveItems;
+import matteroverdrive.init.MatterOverdriveBioticStats;
 import matteroverdrive.network.packet.client.PacketAndroidTransformation;
 import matteroverdrive.network.packet.client.PacketSendMinimapInfo;
 import matteroverdrive.network.packet.client.PacketSyncAndroid;
@@ -107,6 +108,7 @@ public class AndroidPlayer implements IEnergyStorage, IAndroid
     NBTTagCompound effects;
     int maxEnergy;
     boolean isAndroid;
+    private boolean hasRunOutOfPower;
     private NBTTagCompound androidFoodStats;
 
     public AndroidPlayer(EntityPlayer player)
@@ -581,7 +583,15 @@ public class AndroidPlayer implements IEnergyStorage, IAndroid
                 if (getEnergyStored() > 0) {
                     manageHasPower();
                     managePotionEffects();
+                    if (hasRunOutOfPower) {
+                        manageStatAttributeModifiers();
+                        hasRunOutOfPower = false;
+                    }
                 } else if (getEnergyStored() <= 0) {
+                    if (!hasRunOutOfPower) {
+                        manageStatAttributeModifiers();
+                        hasRunOutOfPower = true;
+                    }
                     manageOutOfPower();
                 }
 
@@ -925,9 +935,17 @@ public class AndroidPlayer implements IEnergyStorage, IAndroid
 
     private void manageSwimming()
     {
-        if (player.isInWater())
+        if (!player.worldObj.isRemote || !player.isInWater())
         {
-            player.motionY = player.motionY - 0.007;
+            return;
+        }
+
+        int flotationLevel = MatterOverdriveBioticStats.flotation == null ? 0 : getUnlockedLevel(MatterOverdriveBioticStats.flotation);
+        boolean poweredFlotation = flotationLevel > 0
+                && MatterOverdriveBioticStats.flotation.isEnabled(this, flotationLevel);
+        if (!poweredFlotation && player.motionY > 0)
+        {
+            player.motionY -= 0.06;
         }
     }
 
