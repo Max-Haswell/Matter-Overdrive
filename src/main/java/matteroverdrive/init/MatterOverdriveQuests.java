@@ -116,7 +116,7 @@ public class MatterOverdriveQuests {
                 "crash_landing", 60)
                 .addQuestRewards(new ItemStackReward(new ItemStack(MatterOverdriveBlocks.decorative_coils)
                                 .setStackDisplayName("Communication Relay")),
-                        new QuestStackReward(new QuestStack(weMustKnow)).setCopyNBT("Pos"));
+                        new QuestStackReward(new QuestStack(weMustKnow)).setCopyNBT("Pos").setVisible(false));
         gmo = (GenericQuest) new GenericMultiQuest(new IQuestLogic[]{
                 new QuestLogicScanBlock(Blocks.carrots, -1, 12, 24, 10).setOnlyDestoryable(true),
                 new QuestLogicScanBlock(Blocks.potatoes, -1, 12, 24, 10).setOnlyDestoryable(true)
@@ -145,8 +145,8 @@ public class MatterOverdriveQuests {
         }, "trade_route", 180).setAutoComplete(true).setSequential(true);
         tradeRoute.addQuestRewards(
                 new TradeRouteAgreementCopyReward(new ItemStack(MatterOverdriveItems.isolinear_circuit)
-                        .setStackDisplayName(QuestLogicTradeRoute.AGREEMENT_COPY_NAME)),
-                new QuestStackReward(new QuestStack(stemBolts)).setCopyNBT("Pos", "PosDimension"),
+                        .setStackDisplayName(QuestLogicTradeRoute.AGREEMENT_COPY_NAME)).setVisible(false),
+                new QuestStackReward(new QuestStack(stemBolts)).setCopyNBT("Pos", "PosDimension").setVisible(false),
                 new EntityReward(EntityFailedPig.class, 1, true, 0.5D, -2.0D, 0.5D));
     }
 

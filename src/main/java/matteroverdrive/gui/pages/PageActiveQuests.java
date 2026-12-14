@@ -160,18 +160,21 @@ public class PageActiveQuests extends ElementBaseGroup implements IListHandler {
             List<IQuestReward> rewards = new ArrayList<>();
             selectedQuest.addRewards(rewards, Minecraft.getMinecraft().thePlayer);
             questRewards.getElements().clear();
-            questRewards.setSize(questRewards.getWidth(), rewards.size() > 0 ? 20 : 0);
-            for (int i = 0; i < rewards.size(); i++) {
-                if (rewards.get(i) instanceof ItemStackReward) {
-                    ElementItemPreview itemPreview = new ElementItemPreview(gui, i * 20, 1, ((ItemStackReward) rewards.get(i)).getItemStack());
+            int visibleItemRewardCount = 0;
+            for (IQuestReward reward : rewards) {
+                if (reward.isVisible(selectedQuest) && reward instanceof ItemStackReward) {
+                    ElementItemPreview itemPreview = new ElementItemPreview(gui, visibleItemRewardCount * 20, 1,
+                            ((ItemStackReward) reward).getItemStack());
                     itemPreview.setItemSize(1);
                     itemPreview.setRenderOverlay(true);
                     itemPreview.setSize(18, 18);
                     itemPreview.setDrawTooltip(true);
                     itemPreview.setBackground(null);
                     questRewards.addElement(itemPreview);
+                    visibleItemRewardCount++;
                 }
             }
+            questRewards.setSize(questRewards.getWidth(), visibleItemRewardCount > 0 ? 20 : 0);
 
             if (selectedQuest == null) {
                 ((GuiDataPad) gui).completeQuestButton.setEnabled(false);

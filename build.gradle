@@ -432,6 +432,18 @@ task verifyReleaseVariants {
 				'matteroverdrive/data/quest/logic/QuestLogicCraft.class',
 				'matteroverdrive/data/quest/logic/QuestLogicCollectItem.class'
 			]
+			def requiredQuestRewardVisibilityClassPaths = [
+				'matteroverdrive/api/quest/IQuestReward.class',
+				'matteroverdrive/data/quest/rewards/ItemStackReward.class',
+				'matteroverdrive/data/quest/rewards/QuestStackReward.class',
+				'matteroverdrive/gui/pages/PageActiveQuests.class',
+				'matteroverdrive/gui/GuiQuestPreview.class'
+			]
+			def requiredLegacySmallCePortClassPaths = [
+				'matteroverdrive/data/WeightedRandomItemStack.class',
+				'matteroverdrive/api/starmap/PlanetStatType.class',
+				'matteroverdrive/util/MOStringHelper.class'
+			]
 			def requiredWeaponBarrelClassPaths = [
 				'matteroverdrive/items/weapon/module/WeaponModuleBarrel.class',
 				'matteroverdrive/items/weapon/OmniTool.class',
@@ -549,6 +561,35 @@ task verifyReleaseVariants {
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing a CE-compatible craft/collect quest class: " + classPath)
 				}
+				requiredQuestRewardVisibilityClassPaths.each { classPath ->
+					if (releaseZip.getEntry(classPath) == null)
+						throw new GradleException("Release is missing a legacy-compatible quest reward visibility class: " + classPath)
+				}
+				requiredLegacySmallCePortClassPaths.each { classPath ->
+					if (releaseZip.getEntry(classPath) == null)
+						throw new GradleException("Release is missing a legacy-safe CE API adapter: " + classPath)
+				}
+				def questRewardApiClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/api/quest/IQuestReward.class'), 'ISO-8859-1')
+				if (!questRewardApiClassText.contains('isVisible') || !questRewardApiClassText.contains('QuestStack'))
+					throw new GradleException('Release quest reward API is missing its default visibility method.')
+				def itemStackRewardClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/data/quest/rewards/ItemStackReward.class'), 'ISO-8859-1')
+				if (!itemStackRewardClassText.contains('setVisible'))
+					throw new GradleException('Release ItemStackReward is missing quest reward visibility.')
+				['matteroverdrive/gui/pages/PageActiveQuests.class', 'matteroverdrive/gui/GuiQuestPreview.class'].each { classPath ->
+					def questUiClassText = new String(readReleaseEntry(releaseZip, classPath), 'ISO-8859-1')
+					if (!questUiClassText.contains('isVisible'))
+						throw new GradleException("Release quest UI does not filter hidden rewards: " + classPath)
+				}
+				def planetStatTypeClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/api/starmap/PlanetStatType.class'), 'ISO-8859-1')
+				if (!planetStatTypeClassText.contains('getUnlocalizedName') || !planetStatTypeClassText.contains('building_size'))
+					throw new GradleException('Release planet-stat enum is missing the legacy-safe CE localization names.')
+				def weightedItemStackClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/data/WeightedRandomItemStack.class'), 'ISO-8859-1')
+				if (!weightedItemStackClassText.contains('getStack'))
+					throw new GradleException('Release weighted item-stack adapter is missing its legacy stack accessor.')
 				def craftObjectiveClassText = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/data/quest/logic/QuestLogicCraft.class'), 'ISO-8859-1')
 				if (!craftObjectiveClassText.contains('ItemCraftedEvent')

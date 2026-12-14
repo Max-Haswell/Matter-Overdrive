@@ -34,6 +34,15 @@ REQUIRED_TRANSLATIONS = {
     "gui.tooltip.starmap.distance_unit": ("LY", "св. л."),
     "gui.tooltip.starmap.enter": ("Enter", "Открыть"),
     "gui.tooltip.starmap.travel_to": ("Travel To", "Отправиться"),
+    "planet_stat.fleet_size.name": ("Fleet Size", "Размер флота"),
+    "planet_stat.building_size.name": ("Building Size", "Количество зданий"),
+    "planet_stat.ship_build_speed.name": ("Ship Build Speed", "Скорость строительства кораблей"),
+    "planet_stat.building_build_speed.name": ("Building Build Speed", "Скорость строительства зданий"),
+    "planet_stat.matter_storage.name": ("Matter Storage", "Хранилище материи"),
+    "planet_stat.energy_production.name": ("Energy Production", "Производство энергии"),
+    "planet_stat.population_count.name": ("Population Count", "Население"),
+    "planet_stat.happiness.name": ("Happiness", "Уровень счастья"),
+    "planet_stat.matter_production.name": ("Matter Production", "Производство материи"),
 }
 
 

@@ -139,18 +139,21 @@ public class GuiQuestPreview extends MOGuiBase {
         List<IQuestReward> rewards = new ArrayList<>();
         questStack.addRewards(rewards, Minecraft.getMinecraft().thePlayer);
         questRewards.getElements().clear();
-        questRewards.setSize(questRewards.getWidth(), rewards.size() > 0 ? 20 : 0);
-        for (int i = 0; i < rewards.size(); i++) {
-            if (rewards.get(i) instanceof ItemStackReward) {
-                ElementItemPreview itemPreview = new ElementItemPreview(this, i * 20, 1, ((ItemStackReward) rewards.get(i)).getItemStack());
+        int visibleItemRewardCount = 0;
+        for (IQuestReward reward : rewards) {
+            if (reward.isVisible(questStack) && reward instanceof ItemStackReward) {
+                ElementItemPreview itemPreview = new ElementItemPreview(this, visibleItemRewardCount * 20, 1,
+                        ((ItemStackReward) reward).getItemStack());
                 itemPreview.setItemSize(1);
                 itemPreview.setRenderOverlay(true);
                 itemPreview.setSize(18, 18);
                 itemPreview.setDrawTooltip(true);
                 itemPreview.setBackground(null);
                 questRewards.addElement(itemPreview);
+                visibleItemRewardCount++;
             }
         }
+        questRewards.setSize(questRewards.getWidth(), visibleItemRewardCount > 0 ? 20 : 0);
     }
 
     @Override

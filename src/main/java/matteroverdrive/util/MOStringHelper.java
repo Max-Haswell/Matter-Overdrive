@@ -2,6 +2,7 @@ package matteroverdrive.util;
 
 import matteroverdrive.Reference;
 import matteroverdrive.api.inventory.UpgradeTypes;
+import matteroverdrive.api.starmap.PlanetStatType;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
@@ -73,6 +74,10 @@ public class MOStringHelper {
 
     public static String translateToLocal(UpgradeTypes type) {
         return StatCollector.translateToLocal("upgradetype." + type.name() + ".name");
+    }
+
+    public static String translateToLocal(PlanetStatType statType) {
+        return StatCollector.translateToLocal("planet_stat." + statType.getUnlocalizedName() + ".name");
     }
 
     public static String weaponStatTranslateToLocal(int type) {

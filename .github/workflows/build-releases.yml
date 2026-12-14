@@ -138,6 +138,12 @@ jobs:
       - name: Validate CE craft and collect quest objectives
         run: python3 scripts/verify-quest-item-objective-ports.py
 
+      - name: Validate legacy-compatible quest reward visibility
+        run: python3 scripts/verify-quest-reward-visibility.py
+
+      - name: Validate legacy-safe CE API additions
+        run: python3 scripts/verify-legacy-small-ce-api-ports.py
+
       - name: Validate CE Inscriber XML recipes and legacy IMC
         run: python3 scripts/verify-inscriber-recipe-xml.py
 
