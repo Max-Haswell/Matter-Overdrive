@@ -41,6 +41,7 @@ RUSSIAN_SUMMARIES = {
     "Port CE food base with a legacy ItemFood adapter": "Emergency Ration использует CE-совместимую базу на legacy `ItemFood`; сохранены поле, registry ID, пищевая ценность и texture atlas.",
     "Guard Security Protocol metadata on the legacy API": "Security Protocol сохраняет legacy API/owner flow; metadata имён и иконок ограничена диапазоном 0–3.",
     "fix(ci): check Security Protocol class after remapping": "Проверка client/server JAR учитывает переименование Minecraft-методов при Forge reobfuscation.",
+    "Guard Android part modifiers against invalid metadata": "Модификатор здоровья Rogue Android Parts безопасно ограничивает повреждённую metadata, сохраняя UUID для частей 0–3.",
 }
 
 

@@ -98,9 +98,14 @@ public class RogueAndroidParts extends BionicPart implements IBionicPart {
     public Multimap<String, AttributeModifier> getModifiers(AndroidPlayer player, ItemStack itemStack) {
         Multimap multimap = super.getModifiers(player, itemStack);
         if (multimap.isEmpty()) {
-            multimap.put(SharedMonsterAttributes.maxHealth.getAttributeUnlocalizedName(), new AttributeModifier(UUID.fromString(healtModifiersIDs[itemStack.getItemDamage()]), MOStringHelper.translateToLocal("attribute.name." + SharedMonsterAttributes.maxHealth.getAttributeUnlocalizedName()), 1f, 0));
+            int partMetadata = getSafePartMetadata(itemStack);
+            multimap.put(SharedMonsterAttributes.maxHealth.getAttributeUnlocalizedName(), new AttributeModifier(UUID.fromString(healtModifiersIDs[partMetadata]), MOStringHelper.translateToLocal("attribute.name." + SharedMonsterAttributes.maxHealth.getAttributeUnlocalizedName()), 1f, 0));
         }
         return multimap;
+    }
+
+    private int getSafePartMetadata(ItemStack itemStack) {
+        return MathHelper.clamp_int(itemStack.getItemDamage(), 0, healtModifiersIDs.length - 1);
     }
 
     @SideOnly(Side.CLIENT)

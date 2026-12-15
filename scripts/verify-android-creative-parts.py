@@ -92,10 +92,21 @@ def main() -> int:
         if signature not in parts:
             return fail(f"A legacy public RogueAndroidParts method signature is missing: {signature}")
 
+    modifiers_body = method_body(
+        parts, "public Multimap<String, AttributeModifier> getModifiers(AndroidPlayer player, ItemStack itemStack)"
+    )
+    safe_metadata_body = method_body(parts, "private int getSafePartMetadata(ItemStack itemStack)")
+    if modifiers_body is None or "getSafePartMetadata(itemStack)" not in modifiers_body:
+        return fail("Android-part health modifiers must use bounded part metadata.")
+    if safe_metadata_body is None or "MathHelper.clamp_int(itemStack.getItemDamage(), 0, healtModifiersIDs.length - 1)" not in safe_metadata_body:
+        return fail("Android-part metadata must clamp to the last valid health-modifier ID.")
+    if "healtModifiersIDs[itemStack.getItemDamage()]" in parts:
+        return fail("Untrusted Android-part metadata must not index health modifier IDs directly.")
+
     if re.search(r"setByte\(\s*\"(?:type|Variant|mode)\"", parts):
         return fail("A new NBT key replaced the existing legacy 'Type' field.")
 
-    print("PASS: creative tabs expose one melee and one ranged sample per legacy Android part; metadata, Type NBT, and public API remain unchanged.")
+    print("PASS: creative tabs expose melee/ranged legacy parts; metadata, Type NBT, public API, and bounded health-modifier lookup remain compatible.")
     return 0
 
 

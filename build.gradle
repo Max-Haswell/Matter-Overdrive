@@ -950,6 +950,10 @@ task verifyReleaseVariants {
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing the CE melee/ranged Android-part overlay: " + classPath)
 				}
+				def rogueAndroidPartsText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/items/android/RogueAndroidParts.class'), 'ISO-8859-1')
+				if (!rogueAndroidPartsText.contains('getSafePartMetadata'))
+					throw new GradleException('Release Android part class is missing its safe metadata-to-modifier adapter.')
 				requiredAndroidPillClassPaths.each { classPath ->
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing the CE-safe legacy AndroidPill class: " + classPath)
