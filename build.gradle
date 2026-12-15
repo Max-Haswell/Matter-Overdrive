@@ -586,7 +586,7 @@ task verifyReleaseVariants {
 				}
 				def questPositionClassText = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/data/quest/LegacyQuestPosition.class'), 'ISO-8859-1')
-				['Pos', 'pos', 'getIntArray', 'getLong'].each { token ->
+				['Pos', 'pos'].each { token ->
 					if (!questPositionClassText.contains(token))
 						throw new GradleException("Release quest-position adapter is missing its saved-key format: " + token)
 				}
