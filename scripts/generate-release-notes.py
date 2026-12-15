@@ -14,6 +14,12 @@ TEMPLATE = ROOT / ".github/release-notes-template.md"
 RUSSIAN_SUMMARIES_BY_SHA = {
     "7589282": "Добавлены закреплённые runtime- и dev-JAR EventHelper 1.7.10-1.13.8.",
     "888106c": "Добавлены официальный universal JAR и dev/source JAR OpenComputers 1.8.10+667626d.",
+    "8187ad2": [
+        "Matter Tube при установке на грань оси X выбирает повёрнутый вариант.",
+        "Beams при установке на грань оси X выбирает повёрнутый вариант.",
+        "Separator при установке на грань оси X выбирает повёрнутый вариант.",
+        "Wrench переключает обычный и повёрнутый варианты этих блоков, сохраняя legacy metadata 0/1.",
+    ],
 }
 
 RUSSIAN_SUMMARIES = {
@@ -26,7 +32,6 @@ RUSSIAN_SUMMARIES = {
     "Vendor pinned dependency jars": "Добавлены и проверены закреплённые JAR-зависимости.",
     "Use upstream OpenComputers 1.8.10 release": "Подключён официальный OpenComputers 1.8.10+667626d для Minecraft 1.7.10.",
     "Add Russian localization and versioned release publishing": "Добавлена русская локализация; автоматизированы увеличение версии и публикация GitHub Release.",
-    "feat: port decorative axis placement behavior": "Портирована ориентация Matter Tube, Beams и Separator: установка и поворот Wrench используют legacy metadata 0/1.",
 }
 
 
@@ -62,14 +67,19 @@ def changelog_table(previous_tag: str, commit: str, repository: str) -> str:
             [*lines, "| 1 | Релиз пересобран без новых коммитов. | — |"]
         )
 
-    for number, (sha, subject) in enumerate(entries, 1):
-        description = RUSSIAN_SUMMARIES_BY_SHA.get(
+    row_number = 1
+    for sha, subject in entries:
+        descriptions = RUSSIAN_SUMMARIES_BY_SHA.get(
             sha[:7], RUSSIAN_SUMMARIES.get(subject, subject)
         )
-        description = description.replace("|", "\\|").replace("`", "\\`")
+        if isinstance(descriptions, str):
+            descriptions = [descriptions]
         short_sha = sha[:7]
         commit_url = f"https://github.com/{repository}/commit/{sha}"
-        lines.append(f"| {number} | {description} | [`{short_sha}`]({commit_url}) |")
+        for description in descriptions:
+            description = description.replace("|", "\\|").replace("`", "\\`")
+            lines.append(f"| {row_number} | {description} | [`{short_sha}`]({commit_url}) |")
+            row_number += 1
     return "\n".join(lines)
 
 
