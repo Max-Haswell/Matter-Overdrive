@@ -50,12 +50,24 @@ public class MOStringHelper {
 
     public static String formatRemainingTime(float seccounds, boolean shotSufix) {
         if (seccounds > 3600) {
-            return String.format("%s%s", String.valueOf(Math.round(seccounds / 3600)), shotSufix ? "h" : " hr");
+            return formatRemainingTimeUnit(Math.round(seccounds / 3600), "hours", shotSufix, "h", " hr");
         } else if (seccounds > 60 && seccounds < 60 * 60) {
-            return String.format("%s%s", String.valueOf(Math.round(seccounds / 60)), shotSufix ? "m" : " min");
+            return formatRemainingTimeUnit(Math.round(seccounds / 60), "minutes", shotSufix, "m", " min");
         } else {
-            return String.format("%s%s", String.valueOf(Math.round(seccounds)), shotSufix ? "s" : " sec");
+            return formatRemainingTimeUnit(Math.round(seccounds), "seconds", shotSufix, "s", " sec");
         }
+    }
+
+    private static String formatRemainingTimeUnit(int amount, String unit, boolean shortSuffix, String shortUnit, String fallbackSuffix) {
+        if (shortSuffix) {
+            return String.format("%s%s", String.valueOf(amount), shortUnit);
+        }
+
+        String translationKey = "gui.time.unit." + unit;
+        if (hasTranslation(translationKey)) {
+            return String.format(translateToLocal(translationKey), amount);
+        }
+        return String.format("%s%s", String.valueOf(amount), fallbackSuffix);
     }
 
     public static String typingAnimation(String message, int time, int maxTime) {

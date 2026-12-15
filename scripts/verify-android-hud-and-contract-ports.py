@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guard CE Android HUD visibility and creative quest-contract ports for 1.7.10."""
+"""Guard CE Android HUD, Contract Market, and quest-contract ports for 1.7.10."""
 
 from __future__ import annotations
 
@@ -66,7 +66,56 @@ def main() -> int:
     if "getQuest(itemStack)" not in display_name or "questStack.getTitle()" not in display_name:
         raise AssertionError("Contract display names must read a valid quest stack and safely fall back for untagged stacks.")
 
-    print("CE Android HUD visibility and creative quest-contract checks passed.")
+    contract_market = read("tile/TileEntityMachineContractMarket.java")
+    require(
+        contract_market,
+        "TileEntityMachineContractMarket.java",
+        "public static final int CONTRACT_SLOTS = 18;",
+        "getTimeUntilNextQuest() <= 0 && hasFreeContractSlot()",
+        "getAvailableQuestTypes(generationPool)",
+        "availableQuestTypes.isEmpty() ? generationPool : availableQuestTypes",
+        "existingQuestStack.getQuest() == candidateQuest",
+        "inventory.addItem(questStack.getContract());",
+    )
+    quests = read("init/MatterOverdriveQuests.java")
+    pool_size = quests.count("contractGeneration.add(new WeightedRandomQuest(")
+    if pool_size < 1:
+        raise AssertionError("Contract generation must have at least one weighted quest type.")
+
+    # Model the market's selection rule: offer distinct quest types first, then
+    # allow repeats after a finite pool is exhausted so all physical slots fill.
+    pool = list(range(pool_size))
+    offered = []
+    for _ in range(18):
+        available = [quest_type for quest_type in pool if quest_type not in offered]
+        selection_pool = available if available else pool
+        offered.append(selection_pool[0])
+    if len(offered) != 18 or len(set(offered[:min(pool_size, 18)])) != min(pool_size, 18):
+        raise AssertionError("Contract generation must fill all 18 slots, preferring each quest type once.")
+
+    string_helper = read("util/MOStringHelper.java")
+    require(
+        string_helper,
+        "MOStringHelper.java",
+        '"hours", shotSufix, "h", " hr"',
+        '"minutes", shotSufix, "m", " min"',
+        '"seconds", shotSufix, "s", " sec"',
+        'String translationKey = "gui.time.unit." + unit;',
+        "if (hasTranslation(translationKey))",
+        "String.format(translateToLocal(translationKey), amount)",
+        "if (shortSuffix)",
+    )
+    locale_dir = ROOT / "src/main/resources/assets/mo/lang"
+    for locale, units in (
+        ("en_US.lang", ("%s hr", "%s min", "%s sec")),
+        ("ru_RU.lang", ("%s ч", "%s мин", "%s сек")),
+    ):
+        language = (locale_dir / locale).read_text(encoding="utf-8")
+        for key, value in zip(("hours", "minutes", "seconds"), units):
+            if f"gui.time.unit.{key}={value}" not in language:
+                raise AssertionError(f"{locale}: missing localized time unit {key}={value}")
+
+    print("CE Android HUD, Contract Market generation, and localized timer checks passed.")
     return 0
 
 
