@@ -100,7 +100,8 @@ def main() -> int:
         "matteroverdrive/items/SecurityProtocol.class",
         "Release is missing the legacy Security Protocol metadata adapter",
         "getSafeMetadata",
-        "clamp_int",
+        "types",
+        "icons",
     )
     missing_release = [token for token in release_tokens if token not in build]
     if missing_release:

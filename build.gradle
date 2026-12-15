@@ -818,7 +818,7 @@ task verifyReleaseVariants {
 				}
 				def securityProtocolClassText = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/items/SecurityProtocol.class'), 'ISO-8859-1')
-				['getSafeMetadata', 'clamp_int', 'empty', 'claim', 'access', 'remove'].each { token ->
+				['getSafeMetadata', 'types', 'icons', 'empty', 'claim', 'access', 'remove'].each { token ->
 					if (!securityProtocolClassText.contains(token))
 						throw new GradleException("Release Security Protocol class is missing bounded legacy metadata data: " + token)
 				}
