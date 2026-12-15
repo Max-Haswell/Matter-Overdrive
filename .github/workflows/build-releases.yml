@@ -117,6 +117,9 @@ jobs:
       - name: Validate melee/ranged Android-part creative examples
         run: python3 scripts/verify-android-creative-parts.py
 
+      - name: Validate CE creative-tab icon mappings
+        run: python3 scripts/verify-creative-tab-icons.py
+
       - name: Validate Energy Pack configuration and config-event dispatch
         run: python3 scripts/verify-energy-pack-config-port.py
 

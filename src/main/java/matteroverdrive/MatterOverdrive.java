@@ -215,7 +215,7 @@ public class MatterOverdrive {
         tabMatterOverdrive_food.item = MatterOverdriveItems.earl_gray_tea;
         tabMatterOverdrive_ships.item = MatterOverdriveItems.colonizerShip;
         tabMatterOverdrive_buildings.item = MatterOverdriveItems.buildingBase;
-        tabMatterOverdrive_decorative.item = new ItemBlock(MatterOverdriveBlocks.decorative_stripes);
+        tabMatterOverdrive_decorative.item = new ItemBlock(MatterOverdriveBlocks.decorative_tritanium_plate);
     }
 
     private void checkJavaVersion() {
