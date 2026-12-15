@@ -39,6 +39,7 @@ RUSSIAN_SUMMARIES = {
     ],
     "fix(build): resolve missing optional ComputerCraft API": "Добавлена compile-only метка `IPeripheral` для legacy dev JAR; runtime ComputerCraft API не включается в client/server JAR.",
     "Port CE food base with a legacy ItemFood adapter": "Emergency Ration использует CE-совместимую базу на legacy `ItemFood`; сохранены поле, registry ID, пищевая ценность и texture atlas.",
+    "Guard Security Protocol metadata on the legacy API": "Security Protocol сохраняет legacy API/owner flow; metadata имён и иконок ограничена диапазоном 0–3.",
 }
 
 

@@ -102,6 +102,9 @@ jobs:
       - name: Validate CE food base on the legacy ItemFood API
         run: python3 scripts/verify-legacy-food-base.py
 
+      - name: Validate legacy Security Protocol metadata bounds
+        run: python3 scripts/verify-security-protocol-legacy-metadata.py
+
       - name: Validate CE Matter Network, decomposer, and wrench adapters
         run: python3 scripts/verify-ce-matter-network-decomposer-wrench.py
 

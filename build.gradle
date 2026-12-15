@@ -402,6 +402,9 @@ task verifyReleaseVariants {
 			def requiredLegacyFoodAdapterClassPaths = [
 				'matteroverdrive/items/food/MOItemFood.class'
 			]
+			def requiredSecurityProtocolClassPaths = [
+				'matteroverdrive/items/SecurityProtocol.class'
+			]
 			def requiredMatterItemTexturePaths = [
 				'assets/mo/textures/items/2527.png',
 				'assets/mo/textures/items/unknown.png',
@@ -808,6 +811,16 @@ task verifyReleaseVariants {
 				requiredLegacyFoodAdapterClassPaths.each { classPath ->
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing the CE-compatible legacy food base class: " + classPath)
+				}
+				requiredSecurityProtocolClassPaths.each { classPath ->
+					if (releaseZip.getEntry(classPath) == null)
+						throw new GradleException("Release is missing the legacy Security Protocol metadata adapter: " + classPath)
+				}
+				def securityProtocolClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/items/SecurityProtocol.class'), 'ISO-8859-1')
+				['getSafeMetadata', 'clamp_int', 'empty', 'claim', 'access', 'remove'].each { token ->
+					if (!securityProtocolClassText.contains(token))
+						throw new GradleException("Release Security Protocol class is missing bounded legacy metadata data: " + token)
 				}
 				def itemRegistryClassText = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/init/MatterOverdriveItems.class'), 'ISO-8859-1')
