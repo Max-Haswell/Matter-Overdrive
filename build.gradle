@@ -399,6 +399,9 @@ task verifyReleaseVariants {
 				'matteroverdrive/items/MatterItem.class',
 				'matteroverdrive/items/MatterItem$MatterType.class'
 			]
+			def requiredLegacyFoodAdapterClassPaths = [
+				'matteroverdrive/items/food/MOItemFood.class'
+			]
 			def requiredMatterItemTexturePaths = [
 				'assets/mo/textures/items/2527.png',
 				'assets/mo/textures/items/unknown.png',
@@ -801,6 +804,16 @@ task verifyReleaseVariants {
 				requiredMatterItemClassPaths.each { classPath ->
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing the CE matter subtype item class: " + classPath)
+				}
+				requiredLegacyFoodAdapterClassPaths.each { classPath ->
+					if (releaseZip.getEntry(classPath) == null)
+						throw new GradleException("Release is missing the CE-compatible legacy food base class: " + classPath)
+				}
+				def itemRegistryClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/init/MatterOverdriveItems.class'), 'ISO-8859-1')
+				['matteroverdrive/items/food/MOItemFood', 'emergency_ration', 'ItemFood'].each { token ->
+					if (!itemRegistryClassText.contains(token))
+						throw new GradleException("Release emergency ration registration is missing legacy-compatible food data: " + token)
 				}
 				requiredMatterItemTexturePaths.each { resourcePath ->
 					if (releaseZip.getEntry(resourcePath) == null)

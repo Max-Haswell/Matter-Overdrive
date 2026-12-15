@@ -38,6 +38,7 @@ RUSSIAN_SUMMARIES = {
         "Android Pill больше не обращается к отсутствующему legacy player extension; штатный right-click API сохранён.",
     ],
     "fix(build): resolve missing optional ComputerCraft API": "Добавлена compile-only метка `IPeripheral` для legacy dev JAR; runtime ComputerCraft API не включается в client/server JAR.",
+    "Port CE food base with a legacy ItemFood adapter": "Emergency Ration использует CE-совместимую базу на legacy `ItemFood`; сохранены поле, registry ID, пищевая ценность и texture atlas.",
 }
 
 

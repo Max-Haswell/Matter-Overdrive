@@ -11,6 +11,7 @@ import matteroverdrive.items.android.TritaniumSpine;
 import matteroverdrive.items.armor.TritaniumArmor;
 import matteroverdrive.items.food.AndroidPill;
 import matteroverdrive.items.food.EarlGrayTea;
+import matteroverdrive.items.food.MOItemFood;
 import matteroverdrive.items.food.RomulanAle;
 import matteroverdrive.items.includes.MOBaseItem;
 import matteroverdrive.items.starmap.*;
@@ -120,8 +121,7 @@ public class MatterOverdriveItems {
         creative_battery = new CreativeBattery("creative_battery", 1 << 24, Reference.COLOR_HOLO_RED, 8192, 8192);
         hc_battery = new Battery("hc_battery", 1 << 20, Reference.COLOR_YELLOW_STRIPES, 4096, 4096);
         phaser = new Phaser("phaser");
-        emergency_ration = new ItemFood(8, 0.8F, false);
-        emergency_ration.setUnlocalizedName("emergency_ration").setCreativeTab(MatterOverdrive.tabMatterOverdrive_food).setTextureName(Reference.MOD_ID + ":" + "emergency_ration");
+        emergency_ration = new MOItemFood("emergency_ration", 8, 0.8F, false);
         earl_gray_tea = new EarlGrayTea("earl_gray_tea");
         romulan_ale = new RomulanAle("romulan_ale");
         me_conversion_matrix = new MOBaseItem("me_conversion_matrix");
