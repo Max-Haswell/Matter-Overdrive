@@ -26,6 +26,7 @@ RUSSIAN_SUMMARIES = {
     "Vendor pinned dependency jars": "Добавлены и проверены закреплённые JAR-зависимости.",
     "Use upstream OpenComputers 1.8.10 release": "Подключён официальный OpenComputers 1.8.10+667626d для Minecraft 1.7.10.",
     "Add Russian localization and versioned release publishing": "Добавлена русская локализация; автоматизированы увеличение версии и публикация GitHub Release.",
+    "feat: port decorative axis placement behavior": "Портирована ориентация Matter Tube, Beams и Separator: установка и поворот Wrench используют legacy metadata 0/1.",
 }
 
 
