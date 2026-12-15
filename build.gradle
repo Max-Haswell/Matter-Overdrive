@@ -441,6 +441,12 @@ task verifyReleaseVariants {
 				'matteroverdrive/data/quest/logic/QuestLogicCraft.class',
 				'matteroverdrive/data/quest/logic/QuestLogicCollectItem.class'
 			]
+			def requiredQuestPositionClassPaths = [
+				'matteroverdrive/data/quest/LegacyQuestPosition.class',
+				'matteroverdrive/data/quest/logic/QuestLogicPlaceBlock.class',
+				'matteroverdrive/data/quest/logic/QuestLogicTeleport.class',
+				'matteroverdrive/data/quest/logic/QuestLogicBlockInteract.class'
+			]
 			def requiredQuestRewardVisibilityClassPaths = [
 				'matteroverdrive/api/quest/IQuestReward.class',
 				'matteroverdrive/data/quest/rewards/ItemStackReward.class',
@@ -574,6 +580,25 @@ task verifyReleaseVariants {
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing a CE-compatible craft/collect quest class: " + classPath)
 				}
+				requiredQuestPositionClassPaths.each { classPath ->
+					if (releaseZip.getEntry(classPath) == null)
+						throw new GradleException("Release is missing a legacy-compatible quest-position class: " + classPath)
+				}
+				def questPositionClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/data/quest/LegacyQuestPosition.class'), 'ISO-8859-1')
+				['Pos', 'pos', 'getIntArray', 'getLong'].each { token ->
+					if (!questPositionClassText.contains(token))
+						throw new GradleException("Release quest-position adapter is missing its saved-key format: " + token)
+				}
+				def placeBlockClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/data/quest/logic/QuestLogicPlaceBlock.class'), 'ISO-8859-1')
+				if (!placeBlockClassText.contains('MaxPlaced') || !placeBlockClassText.contains('Placed')
+						|| !placeBlockClassText.contains('LegacyQuestPosition'))
+					throw new GradleException('Release placed-block objective is missing progress or CE position support.')
+				def teleportClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/data/quest/logic/QuestLogicTeleport.class'), 'ISO-8859-1')
+				if (!teleportClassText.contains('Teleported') || !teleportClassText.contains('LegacyQuestPosition'))
+					throw new GradleException('Release teleport objective is missing its saved state or CE position support.')
 				requiredQuestRewardVisibilityClassPaths.each { classPath ->
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing a legacy-compatible quest reward visibility class: " + classPath)

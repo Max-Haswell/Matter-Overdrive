@@ -7,6 +7,8 @@ import cpw.mods.fml.common.eventhandler.Event;
 import matteroverdrive.Reference;
 import matteroverdrive.api.quest.IQuestReward;
 import matteroverdrive.api.quest.QuestStack;
+import matteroverdrive.data.BlockPos;
+import matteroverdrive.data.quest.LegacyQuestPosition;
 import matteroverdrive.data.quest.rewards.SoundReward;
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
@@ -223,33 +225,14 @@ public class QuestLogicBlockInteract extends AbstractQuestLogic {
     }
 
     private int[] getTargetPosition(QuestStack questStack) {
-        NBTTagCompound tag = questStack == null ? null : questStack.getTagCompound();
-        if (tag == null) {
-            return null;
-        }
-        if (tag.hasKey(POSITION_TAG)) {
-            int[] position = tag.getIntArray(POSITION_TAG);
-            if (position.length >= 3) {
-                return position;
-            }
-        }
-        if (tag.hasKey("pos")) {
-            return unpackPosition(tag.getLong("pos"));
-        }
-        return null;
+        BlockPos position = LegacyQuestPosition.getPosition(questStack);
+        return position == null ? null : new int[]{position.x, position.y, position.z};
     }
 
     private static long packPosition(int x, int y, int z) {
         return ((long) x & 0x3FFFFFFL) << 38
                 | ((long) z & 0x3FFFFFFL) << 12
                 | ((long) y & 0xFFFL);
-    }
-
-    private static int[] unpackPosition(long position) {
-        int x = (int) (position >> 38);
-        int y = (int) (position << 52 >> 52);
-        int z = (int) (position << 26 >> 38);
-        return new int[]{x, y, z};
     }
 
     private static IQuestReward[] parseInteractionRewards(JsonArray rewardArray) {
