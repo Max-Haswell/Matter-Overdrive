@@ -406,6 +406,9 @@ task verifyReleaseVariants {
 			def requiredAndroidStationGuiClassPaths = [
 				'matteroverdrive/gui/GuiAndroidStation.class'
 			]
+			def requiredAndroidPartClassPaths = [
+				'matteroverdrive/items/android/RogueAndroidParts.class'
+			]
 			def requiredAndroidStationStatFields = [
 				'autoShield', 'stepAssist', 'wirelessCharger', 'inertialDampers',
 				'itemMagnet', 'airDash', 'zeroCalories', 'oxygen'
@@ -883,6 +886,10 @@ task verifyReleaseVariants {
 				requiredAndroidStationGuiClassPaths.each { classPath ->
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing the CE Android Station GUI overlay: " + classPath)
+				}
+				requiredAndroidPartClassPaths.each { classPath ->
+					if (releaseZip.getEntry(classPath) == null)
+						throw new GradleException("Release is missing the CE melee/ranged Android-part overlay: " + classPath)
 				}
 				def androidStationGuiText = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/gui/GuiAndroidStation.class'), 'ISO-8859-1')

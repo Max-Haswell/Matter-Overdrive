@@ -114,6 +114,9 @@ jobs:
       - name: Validate CE Android HUD and quest-contract ports
         run: python3 scripts/verify-android-hud-and-contract-ports.py
 
+      - name: Validate melee/ranged Android-part creative examples
+        run: python3 scripts/verify-android-creative-parts.py
+
       - name: Validate Energy Pack configuration and config-event dispatch
         run: python3 scripts/verify-energy-pack-config-port.py
 
