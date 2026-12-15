@@ -403,6 +403,13 @@ task verifyReleaseVariants {
 			def requiredUpgradePortTexturePaths = [
 				'assets/mo/textures/items/upgrade_muffler.png'
 			]
+			def requiredAndroidStationGuiClassPaths = [
+				'matteroverdrive/gui/GuiAndroidStation.class'
+			]
+			def requiredAndroidStationStatFields = [
+				'autoShield', 'stepAssist', 'wirelessCharger', 'inertialDampers',
+				'itemMagnet', 'airDash', 'zeroCalories', 'oxygen'
+			]
 			def requiredPylonClassPaths = [
 				'matteroverdrive/api/multiblock/MultiblockFormEvent.class',
 				'matteroverdrive/api/multiblock/MultiblockFormEvent$Multiblock.class',
@@ -833,6 +840,16 @@ task verifyReleaseVariants {
 						if (!localeText.readLines().any { line -> line.startsWith(key + '=') })
 							throw new GradleException("Release ${locale} localization is missing a required item/quest/Drone/update key: " + key)
 					}
+				}
+				requiredAndroidStationGuiClassPaths.each { classPath ->
+					if (releaseZip.getEntry(classPath) == null)
+						throw new GradleException("Release is missing the CE Android Station GUI overlay: " + classPath)
+				}
+				def androidStationGuiText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/gui/GuiAndroidStation.class'), 'ISO-8859-1')
+				requiredAndroidStationStatFields.each { statField ->
+					if (!androidStationGuiText.contains(statField))
+						throw new GradleException("Android Station GUI is missing a CE biostat: " + statField)
 				}
 				requiredPylonClassPaths.each { classPath ->
 					if (releaseZip.getEntry(classPath) == null)

@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""Static checks for the CE Android-biotic-stat behavior adapted to legacy 1.7.10."""
+"""Static checks for CE Android biostats and the legacy-adapted station GUI."""
 
 from __future__ import annotations
 
 import math
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 JAVA = ROOT / "src/main/java/matteroverdrive/data/biostats"
+GUI = ROOT / "src/main/java/matteroverdrive/gui/GuiAndroidStation.java"
+GUI_BASE = ROOT / "src/main/java/matteroverdrive/gui/MOGuiBase.java"
+BUILD = ROOT / "build.gradle"
 
 
 def require(path: str, *tokens: str) -> None:
@@ -97,6 +101,109 @@ def main() -> int:
         'EnumChatFormatting.YELLOW + "10"',
     )
 
+    gui = GUI.read_text(encoding="utf-8")
+    gui_base = GUI_BASE.read_text(encoding="utf-8")
+    build = BUILD.read_text(encoding="utf-8")
+    if "'matteroverdrive/gui/GuiAndroidStation.class'" not in build:
+        raise AssertionError("Release verification must require the CE-patched Android Station GUI in both JARs")
+    expected_layout = {
+        "teleport": (0, 0, "UNKNOWN"),
+        "nanobots": (1, 1, "UNKNOWN"),
+        "nanoArmor": (0, 1, "EAST"),
+        "flotation": (2, 0, "UNKNOWN"),
+        "speed": (3, 0, "UNKNOWN"),
+        "highJump": (3, 1, "UP"),
+        "equalizer": (3, 3, "UP"),
+        "shield": (0, 2, "UP"),
+        "attack": (2, 1, "WEST"),
+        "cloak": (0, 3, "UP"),
+        "nightvision": (1, 0, "UNKNOWN"),
+        "minimap": (4, 0, "UNKNOWN"),
+        "flashCooling": (2, 2, "UP"),
+        "shockwave": (2, 3, "UP"),
+        "autoShield": (1, 2, "WEST"),
+        "stepAssist": (5, 0, "UNKNOWN"),
+        "zeroCalories": (4, 2, "UNKNOWN"),
+        "wirelessCharger": (1, 3, "UNKNOWN"),
+        "inertialDampers": (3, 2, "UP"),
+        "itemMagnet": (5, 1, "UNKNOWN"),
+        "airDash": (4, 1, "WEST"),
+        "oxygen": (4, 3, "UP"),
+    }
+    stat_calls = re.findall(
+        r"addStat\(androidPlayer,\s*MatterOverdriveBioticStats\.(\w+),\s*(\d+),\s*(\d+),\s*ForgeDirection\.(\w+)\);",
+        gui,
+    )
+    actual_layout = {name: (int(x), int(y), direction) for name, x, y, direction in stat_calls}
+    if len(stat_calls) != len(expected_layout) or actual_layout != expected_layout:
+        raise AssertionError(
+            "Android Station must expose all 22 CE biostats at their non-overlapping legacy-adapted positions; "
+            f"found {actual_layout!r}"
+        )
+    button_rects = {}
+    for name, (x, y, _) in actual_layout.items():
+        left, top = 54 + x * 30, 36 + y * 30
+        button_rects[name] = (left, top, 22, 22)
+        if left < 0 or top < 0 or left + 22 > 364 or top + 22 > 250:
+            raise AssertionError(f"Android Station biostat {name} is outside the GUI bounds")
+
+    def overlaps(first: tuple[int, int, int, int], second: tuple[int, int, int, int]) -> bool:
+        return (first[0] < second[0] + second[2] and second[0] < first[0] + first[2]
+                and first[1] < second[1] + second[3] and second[1] < first[1] + first[3])
+
+    button_items = list(button_rects.items())
+    for index, (name, rect) in enumerate(button_items):
+        for other_name, other_rect in button_items[index + 1:]:
+            if overlaps(rect, other_rect):
+                raise AssertionError(f"Android Station biostat buttons overlap: {name} and {other_name}")
+
+    equipment_rects = [
+        (x, y, 20, 20)
+        for x in (220, 320)
+        for y in (250 - 110, 250 - 80, 250 - 50)
+    ]
+    if any(overlaps(button, slot) for button in button_rects.values() for slot in equipment_rects):
+        raise AssertionError("Android Station biostat button overlaps a bionic equipment slot")
+
+    for token in (
+        "for (ElementBioStat stat : stats)",
+        "pages.get(0).addElement(stat);",
+        "AddMainPlayerSlots(inventorySlots, this);",
+        "AddHotbarPlayerSlots(inventorySlots, this);",
+        "super(new ContainerAndroidStation(inventoryPlayer, machine), machine, 364, 250);",
+    ):
+        if token not in gui:
+            raise AssertionError(f"GuiAndroidStation: missing required element wiring {token!r}")
+
+    # The legacy slot helper starts at ySize-106 and indexes player slots 9..35;
+    # its first main-inventory row is therefore y=162, below the fourth stat row.
+    for token in (
+        'AddPlayerSlots(45, ySize - 106, container, elements, true, false, "small", null);',
+        'AddPlayerSlots(45, ySize - 27, container, elements, false, true, "small", null);',
+        "y + (18 * (slot.getSlotIndex() / 9))",
+    ):
+        if token not in gui_base:
+            raise AssertionError(f"MOGuiBase: missing expected legacy slot layout {token!r}")
+    player_slot_rects = [
+        (45 + 18 * (slot_index % 9), 250 - 106 + 18 * (slot_index // 9), 18, 18)
+        for slot_index in range(9, 36)
+    ] + [(45 + 18 * slot_index, 250 - 27, 18, 18) for slot_index in range(9)]
+    if any(overlaps(button, slot) for button in button_rects.values() for slot in player_slot_rects):
+        raise AssertionError("Android Station biostat button overlaps a player inventory slot")
+
+    release_stats_block = re.search(
+        r"def requiredAndroidStationStatFields = \[(.*?)\]", build, flags=re.DOTALL
+    )
+    if release_stats_block is None:
+        raise AssertionError("Release verification must enumerate the eight CE-only Android Station biostats")
+    release_stats = set(re.findall(r"'([A-Za-z][A-Za-z0-9]*)'", release_stats_block.group(1)))
+    expected_ce_stats = {
+        "autoShield", "stepAssist", "wirelessCharger", "inertialDampers",
+        "itemMagnet", "airDash", "zeroCalories", "oxygen",
+    }
+    if release_stats != expected_ce_stats:
+        raise AssertionError(f"Release verification must require all and only the eight CE-only biostats; found {release_stats!r}")
+
     player = (ROOT / "src/main/java/matteroverdrive/entity/player/AndroidPlayer.java").read_text(
         encoding="utf-8"
     )
@@ -140,7 +247,7 @@ def main() -> int:
 
     print(
         "PASS: CE biotic ability levels, energy gates, regeneration/health, shield costs, "
-        "teleport delay, flotation and shockwave bounds are statically present."
+        "teleport delay, flotation, shockwave bounds, and the 22-button Android Station layout are statically valid."
     )
     print("NOTE: static checks do not exercise Minecraft runtime, NBT migration, or balance.")
     return 0
