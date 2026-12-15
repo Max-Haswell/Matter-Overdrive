@@ -115,7 +115,22 @@ def main() -> int:
             if f"gui.time.unit.{key}={value}" not in language:
                 raise AssertionError(f"{locale}: missing localized time unit {key}={value}")
 
-    print("CE Android HUD, Contract Market generation, and localized timer checks passed.")
+    android_renderer = read("client/render/entity/EntityRendererRogueAndroid.java")
+    require(
+        android_renderer,
+        "EntityRendererRogueAndroid.java",
+        "texture_hologram",
+        "super.rotateCorpse(entity, ageInTicks, hologram ? 0.0F : rotationYaw, partialTicks);",
+        "hologram ? 0.0F : netHeadYaw",
+        "super.doRender(entity, x, y, z, yaw, partialTicks);",
+        "GL11.glDisable(GL11.GL_CULL_FACE);",
+        "GL11.glEnable(GL11.GL_CULL_FACE);",
+    )
+    do_render = android_renderer.split("public void doRender(", 1)[1].split("\n    }\n}", 1)[0]
+    if any(token in do_render for token in ("this.mainModel.render(", "this.renderPassModel.render(", "this.renderModel(")):
+        raise AssertionError("Rogue Android rendering must use the standard RenderBiped path instead of interleaved manual model draws.")
+
+    print("CE Android HUD, Contract Market, localized timer, and Angelica-compatible renderer checks passed.")
     return 0
 
 
