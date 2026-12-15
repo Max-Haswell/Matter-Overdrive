@@ -441,6 +441,7 @@ gui.label.button.scout=Отправить разведчика
 gui.label.button.new=Новый
 gui.label.button.import=Импорт
 gui.label.button.import.too_far=Направление слишком далеко
+gui.transporter.destination.invalid=Недопустимое место назначения.
 gui.label.auto_line_size=Автоматический размер строки
 gui.label.accept=Принять
 gui.replicator.name=Репликатор шаблонов

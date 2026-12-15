@@ -32,6 +32,11 @@ RUSSIAN_SUMMARIES = {
     "Vendor pinned dependency jars": "Добавлены и проверены закреплённые JAR-зависимости.",
     "Use upstream OpenComputers 1.8.10 release": "Подключён официальный OpenComputers 1.8.10+667626d для Minecraft 1.7.10.",
     "Add Russian localization and versioned release publishing": "Добавлена русская локализация; автоматизированы увеличение версии и публикация GitHub Release.",
+    "Port compatible CE presentation and safety improvements": [
+        "Для Tritanium Lamp добавлена CE-ориентация по оси X; сохранены legacy-текстуры, metadata 0 и registry/API-контракты.",
+        "Для списка назначений Transporter добавлена CE-подсветка выбранной строки и подсказки с координатами либо локализованной ошибкой.",
+        "Android Pill больше не обращается к отсутствующему legacy player extension; штатный right-click API сохранён.",
+    ],
 }
 
 

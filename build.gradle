@@ -409,6 +409,9 @@ task verifyReleaseVariants {
 			def requiredAndroidPartClassPaths = [
 				'matteroverdrive/items/android/RogueAndroidParts.class'
 			]
+			def requiredAndroidPillClassPaths = [
+				'matteroverdrive/items/food/AndroidPill.class'
+			]
 			def requiredAndroidStationStatFields = [
 				'autoShield', 'stepAssist', 'wirelessCharger', 'inertialDampers',
 				'itemMagnet', 'airDash', 'zeroCalories', 'oxygen'
@@ -538,7 +541,11 @@ task verifyReleaseVariants {
 				'matteroverdrive/blocks/BlockMachineHull.class'
 			]
 			def requiredDecorativeAxisClassPaths = [
-				'matteroverdrive/blocks/BlockDecorativeAxis.class'
+				'matteroverdrive/blocks/BlockDecorativeAxis.class',
+				'matteroverdrive/blocks/BlockDecorativeLampAxis.class'
+			]
+			def requiredTransporterDestinationListClassPaths = [
+				'matteroverdrive/gui/element/ElementTransportList.class'
 			]
 			def requiredStructureWorldgenClassPaths = [
 				'matteroverdrive/world/MOAndroidHouseBuilding.class',
@@ -568,10 +575,22 @@ task verifyReleaseVariants {
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing the legacy decorative axis adapter: " + classPath)
 				}
+				requiredTransporterDestinationListClassPaths.each { classPath ->
+					if (releaseZip.getEntry(classPath) == null)
+						throw new GradleException("Release is missing the legacy transporter destination-list adapter: " + classPath)
+				}
+				def transporterDestinationListClass = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/gui/element/ElementTransportList.class'), 'ISO-8859-1')
+				['matteroverdrive/machines/transporter/TileEntityMachineTransporter',
+				 'gui.transporter.destination.invalid'].each { token ->
+					if (!transporterDestinationListClass.contains(token))
+						throw new GradleException("Release transporter destination-list adapter is missing: " + token)
+				}
 				def decorativeAxisRegistry = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/init/MatterOverdriveBlocks.class'), 'ISO-8859-1')
-				['matteroverdrive/blocks/BlockDecorativeAxis', 'decorative.matter_tube',
-				 'decorative.beams', 'decorative.separator'].each { token ->
+				['matteroverdrive/blocks/BlockDecorativeAxis', 'matteroverdrive/blocks/BlockDecorativeLampAxis',
+				 'decorative.matter_tube', 'decorative.beams', 'decorative.separator',
+				 'decorative.tritanium_lamp'].each { token ->
 					if (!decorativeAxisRegistry.contains(token))
 						throw new GradleException("Release block registry is missing the legacy decorative axis adapter: " + token)
 				}
@@ -891,6 +910,14 @@ task verifyReleaseVariants {
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing the CE melee/ranged Android-part overlay: " + classPath)
 				}
+				requiredAndroidPillClassPaths.each { classPath ->
+					if (releaseZip.getEntry(classPath) == null)
+						throw new GradleException("Release is missing the CE-safe legacy AndroidPill class: " + classPath)
+				}
+				def androidPillClass = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/items/food/AndroidPill.class'), 'ISO-8859-1')
+				if (!androidPillClass.contains('AndroidPlayer'))
+					throw new GradleException('Release AndroidPill class is missing its legacy Android player integration.')
 				def androidStationGuiText = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/gui/GuiAndroidStation.class'), 'ISO-8859-1')
 				requiredAndroidStationStatFields.each { statField ->

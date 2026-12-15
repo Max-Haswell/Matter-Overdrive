@@ -149,8 +149,8 @@ public class MatterOverdriveBlocks {
         decorative_floot_tile_white = new BlockDecorative(Material.clay, "decorative.floor_tile_white", "floor_tile_white", 4, 0, 4, 0xa3a49c);
         decorative_white_plate = new BlockDecorative(Material.iron, "decorative.white_plate", "white_plate", 8, 1, 8, 0xe3e3e3);
         decorative_separator = new BlockDecorativeAxis(Material.iron, "decorative.separator", "separator", 8, 1, 8, 0x303837);
-        // Keep the legacy six-face lamp textures; their CE axis model needs a separate renderer port.
-        decorative_tritanium_lamp = (BlockDecorative) new BlockDecorative(Material.iron, "decorative.tritanium_lamp", 2, 1, 4, 0xd4f8f5, new String[]{"tritanium_lamp_bottom", "tritanium_lamp_top", "tritanium_plate_yellow_stripe", "tritanium_plate_yellow_stripe", "tritanium_lamp_sides", "tritanium_lamp_sides"}).setLightLevel(1);
+        // Preserve the six legacy face textures while adapting the CE X-axis state to metadata 1.
+        decorative_tritanium_lamp = (BlockDecorative) new BlockDecorativeLampAxis(Material.iron, "decorative.tritanium_lamp", 2, 1, 4, 0xd4f8f5, new String[]{"tritanium_lamp_bottom", "tritanium_lamp_top", "tritanium_plate_yellow_stripe", "tritanium_plate_yellow_stripe", "tritanium_lamp_sides", "tritanium_lamp_sides"}).setLightLevel(1);
         getDecorative_tritanium_plate_colored = new BlockDecorative(Material.iron, "decorative.tritanium_plate_colored", "tritanium_plate_colorless", 10, 1, 10, 0x505050).setColored(true);
         decorative_engine_exhaust_plasma = (BlockDecorative) new BlockDecorative(Material.cactus, "decorative.engine_exhaust_plasma", "engine_exhaust_plasma", 1, 1, 1, 0x387c9e).setLightLevel(1);
     }

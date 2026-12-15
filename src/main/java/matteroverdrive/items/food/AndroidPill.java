@@ -119,6 +119,9 @@ public class AndroidPill extends ItemFood {
     @Override
     public ItemStack onItemRightClick(ItemStack itemStack, World world, EntityPlayer player) {
         AndroidPlayer androidPlayer = AndroidPlayer.get(player);
+        if (androidPlayer == null) {
+            return itemStack;
+        }
         if (itemStack.getItemDamage() >= 1) {
             if (!androidPlayer.isTurning() && androidPlayer.isAndroid()) {
                 player.setItemInUse(itemStack, this.getMaxItemUseDuration(itemStack));
