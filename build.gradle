@@ -534,6 +534,9 @@ task verifyReleaseVariants {
 				'matteroverdrive/blocks/BlockFluidMoltenTritanium.class',
 				'matteroverdrive/blocks/BlockMachineHull.class'
 			]
+			def requiredDecorativeAxisClassPaths = [
+				'matteroverdrive/blocks/BlockDecorativeAxis.class'
+			]
 			def requiredStructureWorldgenClassPaths = [
 				'matteroverdrive/world/MOAndroidHouseBuilding.class',
 				'matteroverdrive/world/MOWorldGenCrashedSpaceShip.class',
@@ -557,6 +560,17 @@ task verifyReleaseVariants {
 				requiredFluidAndHullClassPaths.each { classPath ->
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing the CE fluid or machine-hull class: " + classPath)
+				}
+				requiredDecorativeAxisClassPaths.each { classPath ->
+					if (releaseZip.getEntry(classPath) == null)
+						throw new GradleException("Release is missing the legacy decorative axis adapter: " + classPath)
+				}
+				def decorativeAxisRegistry = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/init/MatterOverdriveBlocks.class'), 'ISO-8859-1')
+				['matteroverdrive/blocks/BlockDecorativeAxis', 'decorative.matter_tube',
+				 'decorative.beams', 'decorative.separator'].each { token ->
+					if (!decorativeAxisRegistry.contains(token))
+						throw new GradleException("Release block registry is missing the legacy decorative axis adapter: " + token)
 				}
 				def fluidAndHullRegistry = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/init/MatterOverdriveBlocks.class'), 'ISO-8859-1')
