@@ -69,6 +69,13 @@ def main() -> int:
         "transporterDestinationListClass",
         "matteroverdrive/machines/transporter/TileEntityMachineTransporter",
         "gui.transporter.destination.invalid",
+        "optionalApiStub",
+        "src/optionalApiStub/java",
+        "compileClasspath += sourceSets.optionalApiStub.output",
+        "compileJava.dependsOn compileOptionalApiStubJava",
+        "compileServerJava.dependsOn compileOptionalApiStubJava",
+        "Release must not bundle the compile-only ComputerCraft API marker.",
+        "dan200/computercraft/api/peripheral/IPeripheral.class",
     )
     missing_guard = [token for token in guard_tokens if token not in release_build]
     if missing_guard:

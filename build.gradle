@@ -24,15 +24,27 @@ repositories {
 apply plugin: 'forge'
 
 sourceSets {
+	// Compile-only marker for the optional ComputerCraft API referenced by the legacy
+	// development JAR. This source set is deliberately excluded from both release JARs.
+	optionalApiStub {
+		java.srcDir 'src/optionalApiStub/java'
+	}
+	main {
+		compileClasspath += sourceSets.optionalApiStub.output
+	}
 	server {
 		java.srcDir 'src/server/java'
 		compileClasspath += sourceSets.main.output
+		compileClasspath += sourceSets.optionalApiStub.output
 		compileClasspath += configurations.compile
 		runtimeClasspath += output + compileClasspath
 	}
 }
 
 configurations.serverCompile.extendsFrom(configurations.compile)
+
+compileJava.dependsOn compileOptionalApiStubJava
+compileServerJava.dependsOn compileOptionalApiStubJava
 
 [compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
 tasks.withType(JavaCompile).all {
@@ -567,6 +579,8 @@ task verifyReleaseVariants {
 				'dyeLightBlue', 'dyeMagenta', 'dyeOrange', 'dyeWhite'
 			]
 			[clientZip, serverZip].each { releaseZip ->
+				if (releaseZip.getEntry('dan200/computercraft/api/peripheral/IPeripheral.class') != null)
+					throw new GradleException('Release must not bundle the compile-only ComputerCraft API marker.')
 				requiredFluidAndHullClassPaths.each { classPath ->
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing the CE fluid or machine-hull class: " + classPath)

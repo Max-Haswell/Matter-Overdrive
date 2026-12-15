@@ -37,6 +37,7 @@ RUSSIAN_SUMMARIES = {
         "Для списка назначений Transporter добавлена CE-подсветка выбранной строки и подсказки с координатами либо локализованной ошибкой.",
         "Android Pill больше не обращается к отсутствующему legacy player extension; штатный right-click API сохранён.",
     ],
+    "fix(build): resolve missing optional ComputerCraft API": "Добавлена compile-only метка `IPeripheral` для legacy dev JAR; runtime ComputerCraft API не включается в client/server JAR.",
 }
 
 
