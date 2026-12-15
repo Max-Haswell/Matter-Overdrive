@@ -68,6 +68,7 @@ def main() -> int:
                 "public void onPatternStorageChange(int storageId)",
                 "storageId < 0 || storageId >= pattern_storage_slots.length",
                 "worldObj != null && !worldObj.isRemote",
+                "storageStack.getItem() instanceof IMatterPatternStorage",
                 "forceSync();",
             ),
             "Pattern Storage legacy tile callback",
@@ -76,12 +77,19 @@ def main() -> int:
             monitor,
             (
                 "private static final int PATTERN_SYNC_INTERVAL = 10",
-                "List<Long> currentSignature = getPatternSignature();",
+                "List<String> currentSignature = getPatternSignature();",
+                "List<ItemPattern> patterns = ((IMatterDatabase) tile).getPatterns();",
+                "if (patterns == null)",
+                "if (pattern == null)",
+                'pattern.getItemID() + ":" + pattern.getDamage() + ":"',
+                'pattern.getProgress() + ":" + pattern.getCount()',
                 "if (currentSignature.equals(lastPatternSignature))",
                 "sendPatternSnapshot((EntityPlayerMP) crafter)",
             ),
             "legacy Pattern Monitor snapshot fallback",
         )
+        if "pattern.getCount() & 0xff" in monitor or "pattern.getProgress() & 0xff" in monitor:
+            raise ValueError("Pattern monitor signatures must not truncate count/progress and miss snapshots.")
         if "onPatternStorageChange" in database_api:
             raise ValueError("do not add a method to IMatterDatabase: existing base-JAR implementers would be binary-incompatible")
 

@@ -36,7 +36,7 @@ public class QuestFactory {
     @SideOnly(Side.CLIENT)
     public List<String> getFormattedQuestObjective(EntityPlayer entityPlayer, QuestStack questStack, int objectiveInex, int length) {
         List<String> objectiveLines = Minecraft.getMinecraft().fontRenderer.listFormattedStringToWidth(questStack.getObjective(entityPlayer, objectiveInex), length);
-        boolean isObjectiveComplete = questStack.isObjectiveCompleted(Minecraft.getMinecraft().thePlayer, objectiveInex);
+        boolean isObjectiveComplete = questStack.isObjectiveCompleted(entityPlayer, objectiveInex);
         for (int o = 0; o < objectiveLines.size(); o++) {
             String line = "";
             if (isObjectiveComplete) {

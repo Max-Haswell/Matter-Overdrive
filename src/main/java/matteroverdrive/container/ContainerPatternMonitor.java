@@ -22,7 +22,7 @@ import java.util.List;
 public class ContainerPatternMonitor extends ContainerMachine<TileEntityMachinePatternMonitor> {
     private static final int PATTERN_SYNC_INTERVAL = 10;
 
-    private List<Long> lastPatternSignature;
+    private List<String> lastPatternSignature;
     private long lastPatternSyncTick;
 
     public ContainerPatternMonitor(InventoryPlayer inventory, TileEntityMachinePatternMonitor machine) {
@@ -63,7 +63,7 @@ public class ContainerPatternMonitor extends ContainerMachine<TileEntityMachineP
         }
         lastPatternSyncTick = worldTime;
 
-        List<Long> currentSignature = getPatternSignature();
+        List<String> currentSignature = getPatternSignature();
         if (currentSignature.equals(lastPatternSignature)) {
             return;
         }
@@ -80,8 +80,8 @@ public class ContainerPatternMonitor extends ContainerMachine<TileEntityMachineP
         MatterOverdrive.packetPipeline.sendTo(new PacketPatternMonitorSync(machine), player);
     }
 
-    private List<Long> getPatternSignature() {
-        List<Long> signature = new ArrayList<Long>();
+    private List<String> getPatternSignature() {
+        List<String> signature = new ArrayList<String>();
         if (machine == null || machine.getWorldObj() == null) {
             return signature;
         }
@@ -92,12 +92,16 @@ public class ContainerPatternMonitor extends ContainerMachine<TileEntityMachineP
                 continue;
             }
 
-            for (ItemPattern pattern : ((IMatterDatabase) tile).getPatterns()) {
-                long key = ((long) pattern.getItemID() << 32)
-                        | ((long) (pattern.getDamage() & 0xffff) << 16)
-                        | ((long) (pattern.getProgress() & 0xff) << 8)
-                        | (long) (pattern.getCount() & 0xff);
-                signature.add(key);
+            List<ItemPattern> patterns = ((IMatterDatabase) tile).getPatterns();
+            if (patterns == null) {
+                continue;
+            }
+            for (ItemPattern pattern : patterns) {
+                if (pattern == null) {
+                    continue;
+                }
+                signature.add(pattern.getItemID() + ":" + pattern.getDamage() + ":"
+                        + pattern.getProgress() + ":" + pattern.getCount());
             }
         }
 

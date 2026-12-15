@@ -44,6 +44,7 @@ public class WorldGenGravitationalAnomaly extends WorldGenerator implements ICon
                 world.setTileEntity(x, y, z, anomaly);
                 GenPositionWorldData data = MOWorldGen.getWorldPositionData(world);
                 data.addPosition(name, new WorldPosition2D(x, z));
+                return true;
             }
         }
         return false;

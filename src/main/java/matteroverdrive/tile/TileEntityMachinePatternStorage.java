@@ -231,9 +231,10 @@ public class TileEntityMachinePatternStorage extends MOTileEntityMachineEnergy i
             }
         } else {
             for (int slotId : pattern_storage_slots) {
-                if (inventory.getStackInSlot(slotId) != null) {
-                    IMatterPatternStorage storage = (IMatterPatternStorage) inventory.getStackInSlot(slotId).getItem();
-                    if (storage.addItem(inventory.getStackInSlot(slotId), itemStack, amount, simulate)) {
+                ItemStack storageStack = inventory.getStackInSlot(slotId);
+                if (storageStack != null && storageStack.getItem() instanceof IMatterPatternStorage) {
+                    IMatterPatternStorage storage = (IMatterPatternStorage) storageStack.getItem();
+                    if (storage.addItem(storageStack, itemStack, amount, simulate)) {
                         if (!simulate)
                             forceSync();
                         if (info != null)

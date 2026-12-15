@@ -74,10 +74,15 @@ public class PortableDecomposer extends MOItemEnergyContainer {
 
         IFluidHandler handler = (IFluidHandler) world.getTileEntity(x, y, z);
         FluidStack fluidStack = new FluidStack(MatterOverdriveFluids.matterPlasma, available);
-        int filled = handler.fill(ForgeDirection.getOrientation(side), fluidStack, false);
-        filled = Math.max(0, Math.min(available, filled));
-        if (filled > 0) {
-            setMatter(itemStack, Math.max(0.0F, getStoredMatter(itemStack) - filled));
+        int simulatedFill = handler.fill(ForgeDirection.getOrientation(side), fluidStack, false);
+        simulatedFill = Math.max(0, Math.min(available, simulatedFill));
+        if (simulatedFill > 0) {
+            FluidStack committedFluid = new FluidStack(MatterOverdriveFluids.matterPlasma, simulatedFill);
+            int filled = handler.fill(ForgeDirection.getOrientation(side), committedFluid, true);
+            filled = Math.max(0, Math.min(simulatedFill, filled));
+            if (filled > 0) {
+                setMatter(itemStack, Math.max(0.0F, getStoredMatter(itemStack) - filled));
+            }
         }
         return true;
     }

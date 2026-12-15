@@ -17,10 +17,10 @@ public final class LegacyQuestPosition {
     }
 
     public static BlockPos getPosition(QuestStack questStack) {
-        if (questStack == null) {
-            return null;
-        }
-        NBTTagCompound tag = questStack.getTagCompound();
+        return questStack == null ? null : getPositionFromTag(questStack.getTagCompound());
+    }
+
+    public static BlockPos getPositionFromTag(NBTTagCompound tag) {
         if (tag == null) {
             return null;
         }

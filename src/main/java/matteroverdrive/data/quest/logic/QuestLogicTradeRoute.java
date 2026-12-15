@@ -5,6 +5,8 @@ import matteroverdrive.Reference;
 import matteroverdrive.api.events.MOEventDialogInteract;
 import matteroverdrive.api.quest.IQuestReward;
 import matteroverdrive.api.quest.QuestStack;
+import matteroverdrive.data.BlockPos;
+import matteroverdrive.data.quest.LegacyQuestPosition;
 import matteroverdrive.data.quest.rewards.SoundReward;
 import matteroverdrive.entity.EntityVillagerMadScientist;
 import matteroverdrive.init.MatterOverdriveItems;
@@ -125,11 +127,9 @@ public class QuestLogicTradeRoute extends AbstractQuestLogic {
         }
 
         NBTTagCompound questData = questStack.getTagCompound();
-        if (questData == null || !questData.hasKey(POSITION_TAG)) {
-            return false;
-        }
-        int[] position = questData.getIntArray(POSITION_TAG);
-        if (position.length < 3 || event.x != position[0] || event.y != position[1] || event.z != position[2]) {
+        BlockPos position = LegacyQuestPosition.getPosition(questStack);
+        if (questData == null || position == null
+                || event.x != position.x || event.y != position.y || event.z != position.z) {
             return false;
         }
         if (questData.hasKey(DIMENSION_TAG)

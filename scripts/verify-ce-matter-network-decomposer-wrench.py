@@ -216,6 +216,9 @@ def main() -> None:
         JAVA / "items/PortableDecomposer.java",
         "PortableDecomposer(String name, int capacity, int chargeSpeed,",
         "handler.fill(ForgeDirection.getOrientation(side), fluidStack, false)",
+        "new FluidStack(MatterOverdriveFluids.matterPlasma, simulatedFill)",
+        "handler.fill(ForgeDirection.getOrientation(side), committedFluid, true)",
+        "Math.min(simulatedFill, filled)",
         "getStoredMatter(itemStack) - filled",
         "tag.hasKey(\"Matter\", Constants.NBT.TAG_FLOAT)",
         "tag.getInteger(\"Matter\")",
@@ -229,8 +232,13 @@ def main() -> None:
         "itemStack.stackSize = Math.max(0, itemStack.stackSize - itemsTaken)",
     )
     fluid_use = method_body(decomposer, "public boolean onItemUse(ItemStack itemStack")
-    if "world.isRemote" not in fluid_use or "fill(ForgeDirection.getOrientation(side), fluidStack, true)" in fluid_use:
-        raise AssertionError("Matter must only be consumed on the server after a committed fluid fill")
+    if "world.isRemote" not in fluid_use:
+        raise AssertionError("Portable Decomposer fluid transfer must remain server-authoritative")
+    simulation_index = fluid_use.index("handler.fill(ForgeDirection.getOrientation(side), fluidStack, false)")
+    commit_index = fluid_use.index("handler.fill(ForgeDirection.getOrientation(side), committedFluid, true)")
+    consume_index = fluid_use.index("getStoredMatter(itemStack) - filled")
+    if not simulation_index < commit_index < consume_index:
+        raise AssertionError("Matter must only be deducted after the destination commits the simulated fluid amount")
 
     decomposer_cases = (
         ((0.5, 2, 0.5, 2, 1), 1),  # exactly sufficient RF and capacity

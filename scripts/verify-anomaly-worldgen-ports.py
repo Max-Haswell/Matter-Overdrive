@@ -87,6 +87,8 @@ def main() -> int:
             return fail("legacy WorldGenerator.generate descriptor was not preserved")
         if "data.addPosition(name, new WorldPosition2D(x, z))" not in anomaly:
             return fail("gravitational anomaly locations must be saved as X/Z, not X/Y")
+        if "data.addPosition(name, new WorldPosition2D(x, z));\n                return true;" not in anomaly:
+            return fail("WorldGenerator.generate must report success after the anomaly block is placed")
         if "data.addPosition(name, new WorldPosition2D(x, y))" in anomaly:
             return fail("the legacy X/Y coordinate recording bug is still present")
         if "new int[]{-1, 0, 2}" not in anomaly:

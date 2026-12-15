@@ -128,8 +128,8 @@ public class PacketQuestActions extends PacketAbstract
 				if (questStack == null)
 					return null;
 
-				extendedProperties.addQuest(questStack);
-				player.inventory.decrStackSize(slot, 1);
+				if (extendedProperties.tryAddQuest(questStack))
+					player.inventory.decrStackSize(slot, 1);
 			}
 			return null;
 		}

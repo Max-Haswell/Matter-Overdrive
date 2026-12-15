@@ -67,7 +67,8 @@ public class QuestLogicTeleport extends AbstractQuestLogic {
         // Keep the old constructor's fixed target authoritative. CE-generated
         // follow-up contracts instead carry their target in "pos" NBT.
         BlockPos target = pos != null ? pos : LegacyQuestPosition.getPosition(questStack);
-        if (target != null) {
+        // Legacy constructors use 0/0 to mean that no distance window is configured.
+        if (target != null && maxDistance > minDistance) {
             int distance = transportEvent.destination.getDistance(target.x, target.y, target.z);
             if (distance >= maxDistance || distance <= minDistance) {
                 return false;

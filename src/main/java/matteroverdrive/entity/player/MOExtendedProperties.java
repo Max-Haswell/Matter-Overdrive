@@ -74,21 +74,46 @@ public class MOExtendedProperties implements IExtendedEntityProperties {
     }
 
     public void addQuest(QuestStack questStack) {
-        if (!MinecraftForge.EVENT_BUS.post(new MOEventQuest.Added(questStack, player))) {
-            if (isServer()) {
-                if (questData.getActiveQuests().size() <= 0 && questData.getCompletedQuests().size() <= 0) {
+        addQuestInternal(questStack);
+    }
+
+    /**
+     * Server-side acceptance path for contract actions. Unlike the legacy void
+     * API, this reports whether the quest was actually added, so callers only
+     * consume the contract after a successful, non-cancelled addition.
+     */
+    public boolean tryAddQuest(QuestStack questStack) {
+        return isServer() && questStack != null && questStack.canAccept(player, questStack)
+                && addQuestInternal(questStack);
+    }
+
+    private boolean addQuestInternal(QuestStack questStack) {
+        if (questStack == null || player == null
+                || MinecraftForge.EVENT_BUS.post(new MOEventQuest.Added(questStack, player))) {
+            return false;
+        }
+
+        if (isServer()) {
+            boolean needsDataPad = questData.getActiveQuests().size() <= 0
+                    && questData.getCompletedQuests().size() <= 0;
+            QuestStack addedQuest = questData.addQuest(questStack);
+            if (addedQuest != null) {
+                if (needsDataPad) {
                     player.inventory.addItemStackToInventory(new ItemStack(MatterOverdriveItems.dataPad));
                 }
-                QuestStack addedQuest = questData.addQuest(questStack);
-                if (addedQuest != null) {
-                    addedQuest.getQuest().initQuestStack(player.getRNG(), addedQuest, player);
-                    MatterOverdrive.packetPipeline.sendTo(new PacketUpdateQuest(addedQuest, PacketUpdateQuest.ADD_QUEST), (EntityPlayerMP) player);
-                }
-            } else {
-                QuestStack addedQuest = questData.addQuest(questStack);
+                addedQuest.getQuest().initQuestStack(player.getRNG(), addedQuest, player);
+                MatterOverdrive.packetPipeline.sendTo(new PacketUpdateQuest(addedQuest, PacketUpdateQuest.ADD_QUEST),
+                        (EntityPlayerMP) player);
+                return true;
+            }
+        } else {
+            QuestStack addedQuest = questData.addQuest(questStack);
+            if (addedQuest != null) {
                 ClientProxy.questHud.addStartedQuest(addedQuest);
+                return true;
             }
         }
+        return false;
     }
 
     public void update(Side side) {

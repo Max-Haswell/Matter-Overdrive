@@ -5,6 +5,8 @@ import com.google.gson.JsonObject;
 import cpw.mods.fml.common.registry.EntityRegistry;
 import matteroverdrive.api.quest.IQuestReward;
 import matteroverdrive.api.quest.QuestStack;
+import matteroverdrive.data.BlockPos;
+import matteroverdrive.data.quest.LegacyQuestPosition;
 import matteroverdrive.data.quest.QuestNbtParser;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityList;
@@ -21,7 +23,6 @@ import java.util.Map;
 
 /** Reusable legacy implementation of CE's registered-entity quest reward. */
 public class EntityReward implements IQuestReward {
-    private static final String POSITION_TAG = "Pos";
     private static final String DIMENSION_TAG = "PosDimension";
 
     private String entityId;
@@ -98,21 +99,21 @@ public class EntityReward implements IQuestReward {
         double y = entityPlayer.posY + offsetY;
         double z = entityPlayer.posZ + offsetZ;
         NBTTagCompound questData = questStack == null ? null : questStack.getTagCompound();
-        int[] questPosition = positionFromQuestTag ? getQuestPosition(questData) : null;
+        BlockPos questPosition = positionFromQuestTag ? LegacyQuestPosition.getPositionFromTag(questData) : null;
         if (questPosition != null) {
             int targetDimension = questData.hasKey(DIMENSION_TAG)
                     ? questData.getInteger(DIMENSION_TAG) : entityPlayer.worldObj.provider.dimensionId;
             if (targetDimension == entityPlayer.worldObj.provider.dimensionId) {
-                x = questPosition[0] + offsetX;
-                y = questPosition[1] + offsetY;
-                z = questPosition[2] + offsetZ;
+                x = questPosition.x + offsetX;
+                y = questPosition.y + offsetY;
+                z = questPosition.z + offsetZ;
             } else {
                 WorldServer targetWorld = DimensionManager.getWorld(targetDimension);
                 if (targetWorld != null) {
                     spawnWorld = targetWorld;
-                    x = questPosition[0] + offsetX;
-                    y = questPosition[1] + offsetY;
-                    z = questPosition[2] + offsetZ;
+                    x = questPosition.x + offsetX;
+                    y = questPosition.y + offsetY;
+                    z = questPosition.z + offsetZ;
                 }
             }
         }
@@ -186,26 +187,6 @@ public class EntityReward implements IQuestReward {
         if (value != null && !value.isEmpty() && !candidates.contains(value)) {
             candidates.add(value);
         }
-    }
-
-    private static int[] getQuestPosition(NBTTagCompound tag) {
-        if (tag == null) {
-            return null;
-        }
-        if (tag.hasKey(POSITION_TAG)) {
-            int[] position = tag.getIntArray(POSITION_TAG);
-            if (position.length >= 3) {
-                return position;
-            }
-        }
-        if (tag.hasKey("pos")) {
-            long packed = tag.getLong("pos");
-            int x = (int) (packed >> 38);
-            int y = (int) (packed << 52 >> 52);
-            int z = (int) (packed << 26 >> 38);
-            return new int[]{x, y, z};
-        }
-        return null;
     }
 
     private static String stringValue(JsonObject object, String key, String fallback) {

@@ -31,6 +31,15 @@ public class QuestStackReward implements IQuestReward {
         return visible;
     }
 
+    private static void copyPositionTags(NBTTagCompound source, NBTTagCompound target) {
+        for (String key : new String[]{"Pos", "pos"}) {
+            NBTBase position = source.getTag(key);
+            if (position != null) {
+                target.setTag(key, position.copy());
+            }
+        }
+    }
+
     @Override
     public void giveReward(QuestStack completedQuest, EntityPlayer entityPlayer) {
         if (this.questStack != null && this.questStack.canAccept(entityPlayer, this.questStack)) {
@@ -44,6 +53,15 @@ public class QuestStackReward implements IQuestReward {
                     }
 
                     for (String key : copyNBT) {
+                        if ("Pos".equals(key) || "pos".equals(key)) {
+                            // Position keys are aliases across the 1.7.10 and CE
+                            // formats. Copy whichever encodings exist under their
+                            // original keys so packed longs are never mislabeled as
+                            // legacy int arrays (and old saves remain unchanged).
+                            copyPositionTags(completedQuest.getTagCompound(), questStack.getTagCompound());
+                            continue;
+                        }
+
                         NBTBase nbtBase = completedQuest.getTagCompound().getTag(key);
                         if (nbtBase != null) {
                             questStack.getTagCompound().setTag(key, nbtBase.copy());

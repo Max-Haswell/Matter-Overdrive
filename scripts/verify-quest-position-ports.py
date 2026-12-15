@@ -38,6 +38,10 @@ def unpack_position(packed: int) -> tuple[int, int, int]:
     return x, y, z
 
 
+def teleport_distance_allowed(distance: int, minimum: int, maximum: int) -> bool:
+    return maximum <= minimum or (distance > minimum and distance < maximum)
+
+
 def main() -> int:
     try:
         position = read("data/quest/LegacyQuestPosition.java")
@@ -46,6 +50,8 @@ def main() -> int:
             (
                 'LEGACY_POSITION_TAG = "Pos"',
                 'CE_POSITION_TAG = "pos"',
+                "questStack == null ? null : getPositionFromTag(questStack.getTagCompound())",
+                "public static BlockPos getPositionFromTag(NBTTagCompound tag)",
                 "readIntArray(tag, LEGACY_POSITION_TAG)",
                 "tag.hasKey(CE_POSITION_TAG, Constants.NBT.TAG_LONG)",
                 "readIntArray(tag, CE_POSITION_TAG)",
@@ -96,12 +102,36 @@ def main() -> int:
                 "QuestLogicTeleport(BlockPos pos)",
                 "QuestLogicTeleport(BlockPos pos, int minDistance, int maxDistance)",
                 "pos != null ? pos : LegacyQuestPosition.getPosition(questStack)",
+                "target != null && maxDistance > minDistance",
                 "transportEvent.destination.getDistance(target.x, target.y, target.z)",
                 "distance >= maxDistance || distance <= minDistance",
                 'setBoolean("Teleported", true)',
                 'getBoolean("Teleported")',
             ),
             "Legacy transport objective and CE target NBT support",
+        )
+
+        entity_reward = read("data/quest/rewards/EntityReward.java")
+        require(
+            entity_reward,
+            (
+                "LegacyQuestPosition.getPositionFromTag(questData)",
+                "questPosition.x + offsetX",
+                "questPosition.y + offsetY",
+                "questPosition.z + offsetZ",
+            ),
+            "Registered entity reward position decoding",
+        )
+        failed_pig_reward = read("data/quest/rewards/FailedPigQuestReward.java")
+        require(
+            failed_pig_reward,
+            (
+                "LegacyQuestPosition.getPositionFromTag(data)",
+                "position.x + 0.5D",
+                "position.y - 2.0D",
+                "position.z + 0.5D",
+            ),
+            "Legacy failed-pig reward position decoding",
         )
 
         block_interact = read("data/quest/logic/QuestLogicBlockInteract.java")
@@ -121,7 +151,16 @@ def main() -> int:
             if unpack_position(pack_position(*point)) != point:
                 raise ValueError(f"Packed CE BlockPos round-trip failed for {point}.")
 
-        if any(token in position + place_block + teleport + block_interact
+        for distance, minimum, maximum, expected in (
+            (1, 0, 0, True),  # no explicit interval: default constructor accepts a teleport
+            (2, 2, 8, False),
+            (5, 2, 8, True),
+            (8, 2, 8, False),
+        ):
+            if teleport_distance_allowed(distance, minimum, maximum) != expected:
+                raise ValueError(f"Teleport distance-boundary case failed: {(distance, minimum, maximum)}")
+
+        if any(token in position + place_block + teleport + block_interact + entity_reward + failed_pig_reward
                for token in ("net.minecraft.util.math.", "BlockPos.fromLong", "getBlockPos()")):
             raise ValueError("Quest position port references a post-1.7.10 Minecraft API.")
 

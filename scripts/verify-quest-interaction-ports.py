@@ -150,12 +150,37 @@ def main() -> int:
                 "implements IQuestReward",
                 "EntityRegistry.instance().lookupModSpawn(resolvedEntityClass, true)",
                 "positionFromQuestTag",
-                'tag.getIntArray(POSITION_TAG)',
-                'tag.getLong("pos")',
+                "LegacyQuestPosition.getPositionFromTag(questData)",
+                "questPosition.x + offsetX",
+                "questPosition.y + offsetY",
+                "questPosition.z + offsetZ",
                 "entity.setPosition(x, y, z)",
                 "spawnWorld.spawnEntityInWorld(entity)",
             ),
             "Legacy registered entity reward",
+        )
+
+        failed_pig_reward = read("data/quest/rewards/FailedPigQuestReward.java")
+        require(
+            failed_pig_reward,
+            (
+                "LegacyQuestPosition.getPositionFromTag(data)",
+                "position.x + 0.5D",
+                "position.y - 2.0D",
+                "position.z + 0.5D",
+            ),
+            "Legacy failed-pig reward position compatibility",
+        )
+        trade_route_logic = read("data/quest/logic/QuestLogicTradeRoute.java")
+        require(
+            trade_route_logic,
+            (
+                "LegacyQuestPosition.getPosition(questStack)",
+                "event.x != position.x",
+                "event.y != position.y",
+                "event.z != position.z",
+            ),
+            "Legacy Trade Route position compatibility",
         )
 
         quest_registry = read("init/MatterOverdriveQuests.java")
