@@ -4,6 +4,7 @@ import cofh.api.energy.IEnergyStorage;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import matteroverdrive.api.inventory.UpgradeTypes;
+import matteroverdrive.api.multiblock.MultiblockFormEvent;
 import matteroverdrive.client.render.RenderParticlesHandler;
 import matteroverdrive.data.MachineEnergyStorage;
 import matteroverdrive.data.MachineMatterStorage;
@@ -16,6 +17,7 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
+import net.minecraftforge.common.MinecraftForge;
 
 import java.util.EnumSet;
 
@@ -453,8 +455,7 @@ public class TileEntityMachineDimensionalPylon extends MOTileEntityMachineMatter
             for (int minY = clickedY - 2; minY <= clickedY; minY++) {
                 for (int minZ = clickedZ - 1; minZ <= clickedZ; minZ++) {
                     if (canFormAt(world, minX, minY, minZ)) {
-                        formAt(world, minX, minY, minZ);
-                        return true;
+                        return formAt(world, minX, minY, minZ);
                     }
                 }
             }
@@ -485,10 +486,18 @@ public class TileEntityMachineDimensionalPylon extends MOTileEntityMachineMatter
         return true;
     }
 
-    private void formAt(World world, int minX, int minY, int minZ) {
+    private boolean formAt(World world, int minX, int minY, int minZ) {
         int controllerX = minX + 1;
         int controllerY = minY;
         int controllerZ = minZ + 1;
+        if (MinecraftForge.EVENT_BUS.post(new MultiblockFormEvent(world,
+                controllerX, controllerY, controllerZ,
+                world.getBlock(controllerX, controllerY, controllerZ),
+                world.getBlockMetadata(controllerX, controllerY, controllerZ),
+                MultiblockFormEvent.Multiblock.PYLON))) {
+            return false;
+        }
+
         TileEntityMachineDimensionalPylon controller = (TileEntityMachineDimensionalPylon)
                 world.getTileEntity(controllerX, controllerY, controllerZ);
         controller.linkToMain(controllerX, controllerY, controllerZ);
@@ -516,6 +525,7 @@ public class TileEntityMachineDimensionalPylon extends MOTileEntityMachineMatter
         controller.forceSync();
         controller.markDirty();
         world.markBlockForUpdate(controllerX, controllerY, controllerZ);
+        return true;
     }
 
     private void linkToMain(int x, int y, int z) {

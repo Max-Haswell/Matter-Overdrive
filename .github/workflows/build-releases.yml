@@ -57,6 +57,9 @@ jobs:
       - name: Validate CE pylon additive lightning particles
         run: python3 scripts/verify-pylon-particles.py
 
+      - name: Validate cancelable Pylon multiblock formation
+        run: python3 scripts/verify-pylon-multiblock-event.py
+
       - name: Validate the legacy Spacetime Accelerator wave effect
         run: python3 scripts/verify-spacetime-accelerator-wave.py
 

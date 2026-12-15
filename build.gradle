@@ -404,6 +404,8 @@ task verifyReleaseVariants {
 				'assets/mo/textures/items/upgrade_muffler.png'
 			]
 			def requiredPylonClassPaths = [
+				'matteroverdrive/api/multiblock/MultiblockFormEvent.class',
+				'matteroverdrive/api/multiblock/MultiblockFormEvent$Multiblock.class',
 				'matteroverdrive/blocks/BlockPylon.class',
 				'matteroverdrive/client/render/block/RendererBlockPylon.class',
 				'matteroverdrive/client/render/tileentity/TileEntityRendererDimensionalPylon.class',
