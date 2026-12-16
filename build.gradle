@@ -525,8 +525,12 @@ task verifyReleaseVariants {
 				'matteroverdrive/api/quest/IQuest.class',
 				'matteroverdrive/api/quest/Quest.class',
 				'matteroverdrive/util/MOEnergyHelper.class',
+				'matteroverdrive/util/WeaponHelper.class',
 				'matteroverdrive/data/WeightedRandomItemStack.class',
 				'matteroverdrive/api/starmap/PlanetStatType.class',
+				'matteroverdrive/api/weapon/IWeaponStat.class',
+				'matteroverdrive/api/weapon/WeaponStats.class',
+				'matteroverdrive/api/weapon/IWeaponModule.class',
 				'matteroverdrive/data/inventory/Slot.class',
 				'matteroverdrive/data/inventory/PatternStorageSlot.class',
 				'matteroverdrive/container/slot/SlotInventory.class',
@@ -803,6 +807,45 @@ task verifyReleaseVariants {
 				 'destroysBlocks', 'showsGravitationalWaves', '(Lnet/minecraft/item/ItemStack;)Z'].each { token ->
 					if (!blockScannerApiClassText.contains(token))
 						throw new GradleException("Release scanner API is missing a legacy method or CE default hook: " + token)
+				}
+				def legacyWeaponModuleClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/api/weapon/IWeaponModule.class'), 'ISO-8859-1')
+				['modifyWeaponStat', '(ILnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemStack;F)F',
+				 '(Lmatteroverdrive/api/weapon/IWeaponStat;Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemStack;F)F'].each { token ->
+					if (!legacyWeaponModuleClassText.contains(token))
+						throw new GradleException("Release weapon module API is missing a legacy or typed-stat descriptor: " + token)
+				}
+				def legacyWeaponHelperClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/util/WeaponHelper.class'), 'ISO-8859-1')
+				['modifyStat', '(ILnet/minecraft/item/ItemStack;F)F',
+				 '(Lmatteroverdrive/api/weapon/IWeaponStat;Lnet/minecraft/item/ItemStack;F)F',
+				 'hasStat', '(ILnet/minecraft/item/ItemStack;)Z',
+				 '(Lmatteroverdrive/api/weapon/IWeaponStat;Lnet/minecraft/item/ItemStack;)Z'].each { token ->
+					if (!legacyWeaponHelperClassText.contains(token))
+						throw new GradleException("Release WeaponHelper is missing a legacy or typed-stat method descriptor: " + token)
+				}
+				def legacyWeaponStatTextHelperClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/util/MOStringHelper.class'), 'ISO-8859-1')
+				['weaponStatTranslateToLocal', '(I)Ljava/lang/String;',
+				 '(Lmatteroverdrive/api/weapon/IWeaponStat;)Ljava/lang/String;',
+				 'weaponStatToInfo', '(IDZ)Ljava/lang/String;', '(ID)Ljava/lang/String;',
+				 '(Lmatteroverdrive/api/weapon/IWeaponStat;F)Ljava/lang/String;'].each { token ->
+					if (!legacyWeaponStatTextHelperClassText.contains(token))
+						throw new GradleException("Release stat tooltip helper is missing a legacy or typed-stat method descriptor: " + token)
+				}
+				def ceWeaponStatApiClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/api/weapon/IWeaponStat.class'), 'ISO-8859-1')
+				['getName', 'isPositive', '(F)Z'].each { token ->
+					if (!ceWeaponStatApiClassText.contains(token))
+						throw new GradleException("Release CE weapon-stat API is missing method: " + token)
+				}
+				def ceWeaponStatsClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/api/weapon/WeaponStats.class'), 'ISO-8859-1')
+				['DAMAGE', 'BLOCK_DAMAGE', 'EXPLOSION_DAMAGE', 'FIRE_DAMAGE', 'AMMO', 'EFFECT',
+				 'FIRE_RATE', 'HEAL', 'ACCURACY', 'MAX_HEAT', 'RANGE', 'RICOCHET',
+				 'getLegacyStatId', 'ricochet'].each { token ->
+					if (!ceWeaponStatsClassText.contains(token))
+						throw new GradleException("Release CE weapon-stat enum is missing its API/mapping token: " + token)
 				}
 				def dataPadScannerClassText = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/items/DataPad.class'), 'ISO-8859-1')

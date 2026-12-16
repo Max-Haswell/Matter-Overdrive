@@ -3,6 +3,7 @@ package matteroverdrive.util;
 import matteroverdrive.Reference;
 import matteroverdrive.api.inventory.UpgradeTypes;
 import matteroverdrive.api.starmap.PlanetStatType;
+import matteroverdrive.api.weapon.IWeaponStat;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
@@ -96,6 +97,11 @@ public class MOStringHelper {
         return StatCollector.translateToLocal("weaponstat." + type + ".name");
     }
 
+    /** CE typed-stat translation; the legacy numeric translation keys remain available. */
+    public static String weaponStatTranslateToLocal(IWeaponStat type) {
+        return translateToLocal("weaponstat." + type.getName() + ".name");
+    }
+
     public static String toInfo(UpgradeTypes type, double value, boolean good) {
         String info = "";
         if (good)
@@ -106,6 +112,20 @@ public class MOStringHelper {
 
         DecimalFormat format = new DecimalFormat("##");
         info += translateToLocal(type) + ": ";
+        info += format.format(value * 100);
+        return info + "%";
+    }
+
+    /** CE typed-stat tooltip that uses each stat's own beneficial-value rule. */
+    public static String weaponStatToInfo(IWeaponStat stat, float value) {
+        String info = "";
+        if (stat.isPositive(value))
+            info += EnumChatFormatting.GREEN;
+        else
+            info += EnumChatFormatting.RED;
+
+        DecimalFormat format = new DecimalFormat("##");
+        info += weaponStatTranslateToLocal(stat) + ": ";
         info += format.format(value * 100);
         return info + "%";
     }

@@ -388,6 +388,18 @@ weaponstat.5.name=Block Damage
 weaponstat.6.name=Explosion Damage
 weaponstat.7.name=Fire Rate
 weaponstat.8.name=Heal
+weaponstat.damage.name=Damage
+weaponstat.block_damage.name=Block Damage
+weaponstat.explosion_damage.name=Explosion Damage
+weaponstat.fire_damage.name=Fire Damage
+weaponstat.ammo.name=Ammo
+weaponstat.effect.name=Effect
+weaponstat.fire_rate.name=Fire Rate
+weaponstat.heal.name=Heal
+weaponstat.accuracy.name=Accuracy
+weaponstat.max_heat.name=Max Heat
+weaponstat.range.name=Range
+weaponstat.ricochet.name=Ricochet
 
 ##########################################################################################################
 # GUI

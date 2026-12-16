@@ -63,6 +63,9 @@ jobs:
       - name: Validate the legacy Spacetime Accelerator wave effect
         run: python3 scripts/verify-spacetime-accelerator-wave.py
 
+      - name: Validate the legacy-compatible CE typed weapon-stat API
+        run: python3 scripts/verify-weapon-stat-api-port.py
+
       - name: Validate CE weapon-barrel ports
         run: python3 scripts/verify-weapon-barrel-ports.py
 
