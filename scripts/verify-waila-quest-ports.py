@@ -77,6 +77,29 @@ def main() -> int:
             ),
             "Star Map tooltip provider",
         )
+        legacy_starmap = read(JAVA / "tile/TileEntityMachineStarMap.java")
+        require(
+            legacy_starmap,
+            (
+                "int zoomLevel = starMap.getZoomLevel();",
+                "zoomLevel >= 0 && zoomLevel < levels.length",
+                "MOStringHelper.translateToLocal(levels[zoomLevel])",
+                ': "Unknown";',
+            ),
+            "legacy Star Map tooltip fallback",
+        )
+        if "translateToLocal(levels[starMap.zoomLevel])" in legacy_starmap:
+            raise ValueError("legacy Star Map tooltip must not index zoom levels before validating the stored level")
+        build = read(ROOT / "build.gradle")
+        require(
+            build,
+            (
+                "'matteroverdrive/tile/TileEntityMachineStarMap.class'",
+                "'matteroverdrive/compat/modules/waila/provider/StarMap.class'",
+                "starMapTileClassText.contains('Unknown')",
+            ),
+            "client/server Star Map tooltip JAR guard",
+        )
 
         transporter = read(PROVIDERS / "Transporter.java")
         require(
@@ -107,6 +130,7 @@ def main() -> int:
             ("Matter", matter),
             ("Replicator", replicator),
             ("Star Map", starmap),
+            ("Legacy Star Map", legacy_starmap),
             ("Transporter", transporter),
             ("Weapon Station", weapon_station),
         ):
@@ -148,7 +172,7 @@ def main() -> int:
         print(str(error), file=sys.stderr)
         return 1
 
-    print("Legacy WAILA providers and CE Trade Route sound adapter checks passed.")
+    print("Legacy WAILA providers, including both safe Star Map zoom paths, and CE Trade Route sound adapter checks passed.")
     return 0
 
 

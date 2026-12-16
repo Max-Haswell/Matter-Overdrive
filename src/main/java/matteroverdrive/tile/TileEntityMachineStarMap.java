@@ -287,7 +287,13 @@ public class TileEntityMachineStarMap extends MOTileEntityMachineEnergy implemen
 
             String[] levels = new String[]{"gui.tooltip.page.galaxy", "gui.tooltip.page.quadrant", "gui.tooltip.page.star", "gui.tooltip.page.planet", "gui.tooltip.page.planet_stats"};
 
-            currenttip.add(String.format("%s%s: %s%s (%d)", EnumChatFormatting.YELLOW, MOStringHelper.translateToLocal("gui.tooltip.starmap.current_mode"), EnumChatFormatting.WHITE, MOStringHelper.translateToLocal(levels[starMap.zoomLevel]), starMap.zoomLevel));
+            int zoomLevel = starMap.getZoomLevel();
+            String mode = zoomLevel >= 0 && zoomLevel < levels.length
+                    ? MOStringHelper.translateToLocal(levels[zoomLevel])
+                    : "Unknown";
+            currenttip.add(String.format("%s%s: %s%s (%d)", EnumChatFormatting.YELLOW,
+                    MOStringHelper.translateToLocal("gui.tooltip.starmap.current_mode"), EnumChatFormatting.WHITE,
+                    mode, zoomLevel));
 
         } else {
             throw new RuntimeException("Star Map WAILA provider is being used for something that is not a Star Map: " + te.getClass());

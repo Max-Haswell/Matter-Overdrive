@@ -471,6 +471,9 @@ task verifyReleaseVariants {
 				'matteroverdrive/data/quest/logic/QuestLogicTeleport.class',
 				'matteroverdrive/data/quest/logic/QuestLogicBlockInteract.class'
 			]
+			def requiredQuestSyncIndexClassPaths = [
+				'matteroverdrive/entity/player/MOExtendedProperties.class'
+			]
 			def requiredQuestRewardVisibilityClassPaths = [
 				'matteroverdrive/api/quest/IQuestReward.class',
 				'matteroverdrive/data/quest/rewards/ItemStackReward.class',
@@ -569,6 +572,10 @@ task verifyReleaseVariants {
 			def requiredMachineComponentIndexClassPaths = [
 				'matteroverdrive/machines/MOTileEntityMachine.class'
 			]
+			def requiredStarMapTooltipClassPaths = [
+				'matteroverdrive/tile/TileEntityMachineStarMap.class',
+				'matteroverdrive/compat/modules/waila/provider/StarMap.class'
+			]
 			def requiredStructureWorldgenClassPaths = [
 				'matteroverdrive/world/MOAndroidHouseBuilding.class',
 				'matteroverdrive/world/MOWorldGenCrashedSpaceShip.class',
@@ -611,6 +618,14 @@ task verifyReleaseVariants {
 						'matteroverdrive/machines/MOTileEntityMachine.class'), 'ISO-8859-1')
 				if (!machineComponentClassText.contains('isValidComponentIndex'))
 					throw new GradleException('Release machine class is missing its safe component-index adapter.')
+				requiredStarMapTooltipClassPaths.each { classPath ->
+					if (releaseZip.getEntry(classPath) == null)
+						throw new GradleException("Release is missing a Star Map tooltip class: " + classPath)
+				}
+				def starMapTileClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/tile/TileEntityMachineStarMap.class'), 'ISO-8859-1')
+				if (!starMapTileClassText.contains('getWailaBody') || !starMapTileClassText.contains('Unknown'))
+					throw new GradleException('Release legacy Star Map provider is missing its invalid-zoom fallback.')
 				def transporterDestinationListClass = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/gui/element/ElementTransportList.class'), 'ISO-8859-1')
 				['matteroverdrive/machines/transporter/TileEntityMachineTransporter',
@@ -652,6 +667,14 @@ task verifyReleaseVariants {
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing a legacy-compatible quest-position class: " + classPath)
 				}
+				requiredQuestSyncIndexClassPaths.each { classPath ->
+					if (releaseZip.getEntry(classPath) == null)
+						throw new GradleException("Release is missing the client quest synchronization class: " + classPath)
+				}
+				def questSyncClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/entity/player/MOExtendedProperties.class'), 'ISO-8859-1')
+				if (!questSyncClassText.contains('updateQuestFromServer'))
+					throw new GradleException('Release client quest synchronization is missing the bounded update method.')
 				def questPositionClassText = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/data/quest/LegacyQuestPosition.class'), 'ISO-8859-1')
 				['Pos', 'pos'].each { token ->

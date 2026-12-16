@@ -165,6 +165,9 @@ jobs:
       - name: Validate legacy CE quest-position objectives
         run: python3 scripts/verify-quest-position-ports.py
 
+      - name: Validate client quest synchronization index bounds
+        run: python3 scripts/verify-quest-sync-index-bounds.py
+
       - name: Validate legacy-compatible quest reward visibility
         run: python3 scripts/verify-quest-reward-visibility.py
 

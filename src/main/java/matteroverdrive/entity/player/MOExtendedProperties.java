@@ -169,7 +169,7 @@ public class MOExtendedProperties implements IExtendedEntityProperties {
 
     @SideOnly(Side.CLIENT)
     public void updateQuestFromServer(int index, QuestStack questStack) {
-        if (index < getQuestData().getActiveQuests().size()) {
+        if (index >= 0 && index < getQuestData().getActiveQuests().size()) {
             ClientProxy.questHud.addObjectivesChanged(getQuestData().getActiveQuests().get(index), questStack);
             getQuestData().getActiveQuests().set(index, questStack);
         }

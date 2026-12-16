@@ -47,6 +47,7 @@ RUSSIAN_SUMMARIES = {
     "Guard legacy microwave icon side bounds": "Microwave ограничивает side перед обращением к ForgeDirection.OPPOSITES; шесть штатных граней и их текстуры сохранены.",
     "Bound legacy inventory slots and microwave faces": "Planet безопасно отказывает для некорректных IInventory slots; Microwave ограничивает side перед чтением ForgeDirection.OPPOSITES, не меняя валидные slots/грани.",
     "Guard invalid indices in Planet and machine component lists": "Planet безопасно отклоняет некорректные get/remove fleet индексы; MOTileEntityMachine возвращает null для отрицательных/out-of-range component indices, не меняя валидные доступы.",
+    "Guard client quest and Star Map indices": "Клиентская синхронизация quest игнорирует некорректные active-quest индексы; оба WAILA пути Star Map показывают Unknown для повреждённого zoom.",
 }
 
 
