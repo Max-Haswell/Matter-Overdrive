@@ -9,6 +9,7 @@ import cpw.mods.fml.common.network.simpleimpl.MessageContext;
 import matteroverdrive.MatterOverdrive;
 import matteroverdrive.client.RenderHandler;
 import matteroverdrive.client.UpdateChecker;
+import matteroverdrive.client.render.DimensionalRiftsRender;
 import matteroverdrive.client.render.HoloIcons;
 import matteroverdrive.client.render.entity.EntityRendererDrone;
 import matteroverdrive.client.render.block.RendererBlockPylon;
@@ -70,6 +71,7 @@ public class ClientProxy extends CommonProxy {
         super.registerProxies();
 
         renderHandler = new RenderHandler(Minecraft.getMinecraft().theWorld, Minecraft.getMinecraft().getTextureManager());
+        renderHandler.addCustomRenderer(new DimensionalRiftsRender());
         androidHud = new GuiAndroidHud(Minecraft.getMinecraft());
         keyHandler = new KeyHandler();
         mouseHandler = new MouseHandler();

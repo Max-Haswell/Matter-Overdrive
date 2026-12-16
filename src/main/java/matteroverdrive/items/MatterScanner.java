@@ -316,6 +316,11 @@ public class MatterScanner extends MOBaseItem implements IBlockScanner {
     }
 
     @Override
+    public boolean showsGravitationalWaves(ItemStack itemStack) {
+        return false;
+    }
+
+    @Override
     public void onUsingTick(ItemStack scanner, EntityPlayer player, int count) {
         if (isLinked(scanner)) {
             MovingObjectPosition hit = getScanningPos(scanner, player);

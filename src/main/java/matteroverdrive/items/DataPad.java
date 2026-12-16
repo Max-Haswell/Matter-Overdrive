@@ -335,6 +335,14 @@ public class DataPad extends MOBaseItem implements IBlockScanner
         }
         return false;
     }
+
+    @Override
+    public boolean showsGravitationalWaves(ItemStack itemStack)
+    {
+        return itemStack != null && itemStack.hasTagCompound()
+                && itemStack.getTagCompound().getBoolean("showGravWaves");
+    }
+
     public boolean canScan(ItemStack itemStack,Block block)
     {
         if (itemStack.getTagCompound() != null && itemStack.getTagCompound().hasKey("whitelist", Constants.NBT.TAG_LIST))

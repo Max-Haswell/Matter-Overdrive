@@ -512,6 +512,13 @@ task verifyReleaseVariants {
 				'setSendToClient', '(Z)Lmatteroverdrive/data/inventory/Slot;',
 				'sendsToClient', 'onSlotChanged', '()V'
 			]
+			def requiredGravitationalWaveScannerClassPaths = [
+				'matteroverdrive/api/inventory/IBlockScanner.class',
+				'matteroverdrive/items/DataPad.class',
+				'matteroverdrive/items/MatterScanner.class',
+				'matteroverdrive/client/render/DimensionalRiftsRender.class',
+				'matteroverdrive/proxy/ClientProxy.class'
+			]
 			def requiredLegacySmallCePortClassPaths = [
 				'matteroverdrive/api/MatterOverdriveAPI.class',
 				'matteroverdrive/core/Api.class',
@@ -786,6 +793,36 @@ task verifyReleaseVariants {
 						|| !slotInventoryClassText.contains('matteroverdrive/data/inventory/Slot')
 						|| !slotInventoryClassText.contains('(Lnet/minecraft/inventory/IInventory;Lmatteroverdrive/data/inventory/Slot;II)V'))
 					throw new GradleException('Release SlotInventory is missing the generic legacy slot callback bridge.')
+				requiredGravitationalWaveScannerClassPaths.each { classPath ->
+					if (releaseZip.getEntry(classPath) == null)
+						throw new GradleException("Release is missing a CE gravitational-wave scanner class: " + classPath)
+				}
+				def blockScannerApiClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/api/inventory/IBlockScanner.class'), 'ISO-8859-1')
+				['getScanningPos', '(Lnet/minecraft/item/ItemStack;Lnet/minecraft/entity/player/EntityPlayer;)Lnet/minecraft/util/MovingObjectPosition;',
+				 'destroysBlocks', 'showsGravitationalWaves', '(Lnet/minecraft/item/ItemStack;)Z'].each { token ->
+					if (!blockScannerApiClassText.contains(token))
+						throw new GradleException("Release scanner API is missing a legacy method or CE default hook: " + token)
+				}
+				def dataPadScannerClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/items/DataPad.class'), 'ISO-8859-1')
+				if (!dataPadScannerClassText.contains('showGravWaves')
+						|| !dataPadScannerClassText.contains('showsGravitationalWaves'))
+					throw new GradleException('Release Data Pad is missing the opt-in gravitational-wave NBT setting.')
+				def matterScannerClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/items/MatterScanner.class'), 'ISO-8859-1')
+				if (!matterScannerClassText.contains('showsGravitationalWaves'))
+					throw new GradleException('Release Matter Scanner is missing its explicit disabled wave capability.')
+				def dimensionalRiftsRendererClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/client/render/DimensionalRiftsRender.class'), 'ISO-8859-1')
+				if (!dimensionalRiftsRendererClassText.contains('showsGravitationalWaves')
+						|| !dimensionalRiftsRendererClassText.contains('getValueAt')
+						|| !dimensionalRiftsRendererClassText.contains('onRenderWorldLast'))
+					throw new GradleException('Release dimensional-rifts renderer is missing the optional scanner field path.')
+				def clientProxyClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/proxy/ClientProxy.class'), 'ISO-8859-1')
+				if (!clientProxyClassText.contains('DimensionalRiftsRender'))
+					throw new GradleException('Release client proxy does not register the dimensional-rifts renderer.')
 				requiredCeLegacyBehaviorAdapterClassPaths.each { classPath ->
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing a selective legacy CE behavior adapter: " + classPath)
