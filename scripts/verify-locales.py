@@ -47,6 +47,8 @@ REQUIRED_TRANSLATIONS = {
     "gui.config.spawn_range": ("Spawn radius", "Радиус появления"),
     "gui.config.spawn_delay": ("Spawn delay [20 ticks = 1 second]", "Задержка появления [20 тиков = 1 с]"),
     "gui.config.team": ("Scoreboard team", "Команда в таблице очков"),
+    "config.android_hud.show_entity": ("Show Entity HUD elements", "Показывать HUD-информацию о сущностях"),
+    "config.android_hud.hud_movement": ("HUD Movement", "Движение интерфейса андроида"),
 }
 
 

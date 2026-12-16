@@ -660,7 +660,9 @@ config.android_hud.minimap.position=Положение мини-карты
 config.android_hud.color=Цвет интерфейса
 config.android_hud.opacity=Непрозрачность интерфейса
 config.android_hud.hide_vanilla=Скрывать стандартный интерфейс
+config.android_hud.show_entity=Показывать HUD-информацию о сущностях
 config.android_hud.opacity_background=Непрозрачность фона элементов интерфейса
+config.android_hud.hud_movement=Движение интерфейса андроида
 config.compatibility.name=Совместимость
 
 # Уведомления

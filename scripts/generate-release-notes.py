@@ -51,6 +51,7 @@ RUSSIAN_SUMMARIES = {
     "Localize invalid Star Map zoom fallback": "Fallback для некорректного zoom Star Map локализован на английский и русский в новом и legacy WAILA providers.",
     "Port CE biostat prerequisite levels": "CE-предпосылки Android-способностей требуют первый уровень родительского навыка; локализованные подсказки показывают параметры следующего уровня без выхода за максимум.",
     "Port CE tooltip presentation and restore Android spawner localization": "В tooltip биостатов добавлено CE-оформление; восстановлены EN/RU-подписи четырёх существующих параметров Rogue Android Spawner без изменения gameplay и значений конфигурации.",
+    "Port configurable Android entity HUD visibility": "Добавлено переключение entity-информации в Android HUD с сохранением включённого значения по умолчанию; переведены новые и ранее отсутствовавшие EN/RU подписи настроек.",
 }
 
 

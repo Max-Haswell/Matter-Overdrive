@@ -115,6 +115,61 @@ def main() -> int:
             if f"gui.time.unit.{key}={value}" not in language:
                 raise AssertionError(f"{locale}: missing localized time unit {key}={value}")
 
+    android_hud = read("gui/GuiAndroidHud.java")
+    require(
+        android_hud,
+        "GuiAndroidHud.java",
+        "public class GuiAndroidHud extends Gui implements IConfigSubscriber",
+        'public static final ResourceLocation glitch_tex = new ResourceLocation(Reference.PATH_GUI + "glitch.png");',
+        'public static final ResourceLocation spinner_tex = new ResourceLocation(Reference.PATH_ELEMENTS + "spinner.png");',
+        'public static final ResourceLocation top_element_bg = new ResourceLocation(Reference.PATH_ELEMENTS + "android_bg_element.png");',
+        'public static final ResourceLocation cloak_overlay = new ResourceLocation(Reference.PATH_ELEMENTS + "cloak_overlay.png");',
+        "public static boolean showRadial = false;",
+        "public static double radialDeltaX, radialDeltaY, radialAngle;",
+        "public final AndroidHudMinimap hudMinimap;",
+        "public final AndroidHudStats hudStats;",
+        "public final AndroidHudBionicStats bionicStats;",
+        "public static float hudRotationYawSmooth;",
+        "public static float hudRotationPitchSmooth;",
+        "public Color baseGuiColor;",
+        "public float opacity;",
+        "public float opacityBackground;",
+        "public boolean hideVanillaHudElements;",
+        "public boolean hudMovement;",
+        "public GuiAndroidHud(Minecraft mc)",
+        "public void renderTick(TickEvent.RenderTickEvent event)",
+        "public void onRenderExperienceBar(RenderGameOverlayEvent event)",
+        "public void renderCrosshair(RenderGameOverlayEvent event)",
+        "public void renderRadialMenu(RenderGameOverlayEvent event)",
+        "public void renderHud(RenderGameOverlayEvent event)",
+        "public void renderHurt(AndroidPlayer player, RenderGameOverlayEvent event)",
+        "public void renderGlitch(AndroidPlayer player, RenderGameOverlayEvent event)",
+        "public void onConfigChanged(ConfigurationHandler config)",
+        '"show_entity_info_hud_element", true',
+        '"config.android_hud.show_entity"',
+        "RenderMatterScannerInfoHandler.showEntityHudElements = prop.getBoolean();",
+    )
+    scanner_hud = read("client/render/RenderMatterScannerInfoHandler.java")
+    require(
+        scanner_hud,
+        "RenderMatterScannerInfoHandler.java",
+        "public class RenderMatterScannerInfoHandler implements IWorldLastRenderer",
+        "public static boolean showEntityHudElements = true;",
+        "public ResourceLocation spinnerTexture = new ResourceLocation(Reference.PATH_ELEMENTS + \"spinner.png\");",
+        "public void onRenderWorldLast(RenderHandler renderHandler, RenderWorldLastEvent event)",
+        "public static void rotateFromSide(ForgeDirection side, float yaw)",
+        "renderEntityInfo(position.entityHit, position, player, playerPos, ticks);",
+    )
+    render_info = scanner_hud.split(
+        "private void renderInfo(EntityPlayer player, MovingObjectPosition", 1
+    )[1].split("private void renderBlockInfo", 1)[0]
+    if "position.typeOfHit == MovingObjectPosition.MovingObjectType.ENTITY" not in render_info:
+        raise AssertionError("Entity-HUD visibility must remain scoped to the entity-hit path.")
+    if "if (position.entityHit != null && showEntityHudElements)" not in render_info:
+        raise AssertionError("Entity information must be controlled by the optional Android HUD setting.")
+    if render_info.count("showEntityHudElements") != 1:
+        raise AssertionError("The Android HUD toggle must not affect block scanner information.")
+
     android_renderer = read("client/render/entity/EntityRendererRogueAndroid.java")
     require(
         android_renderer,
@@ -130,7 +185,7 @@ def main() -> int:
     if any(token in do_render for token in ("this.mainModel.render(", "this.renderPassModel.render(", "this.renderModel(")):
         raise AssertionError("Rogue Android rendering must use the standard RenderBiped path instead of interleaved manual model draws.")
 
-    print("CE Android HUD, Contract Market, localized timer, and Angelica-compatible renderer checks passed.")
+    print("CE Android HUD entity toggle, Contract Market, localized timer, and Angelica-compatible renderer checks passed.")
     return 0
 
 

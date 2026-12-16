@@ -424,6 +424,10 @@ task verifyReleaseVariants {
 			def requiredAndroidStationGuiClassPaths = [
 				'matteroverdrive/gui/GuiAndroidStation.class'
 			]
+			def requiredAndroidHudConfigClassPaths = [
+				'matteroverdrive/gui/GuiAndroidHud.class',
+				'matteroverdrive/client/render/RenderMatterScannerInfoHandler.class'
+			]
 			def requiredAndroidPartClassPaths = [
 				'matteroverdrive/items/android/RogueAndroidParts.class'
 			]
@@ -983,7 +987,8 @@ task verifyReleaseVariants {
 					'config.client.check_for_updates.name', 'alert.new_update',
 					'info.mo.updater.download', 'info.mo.updater.hover',
 					'gui.microwave.name', 'gui.tooltip.slot.foodfurnace', 'gui.tooltip.parent',
-					'gui.config.spawn_amount', 'gui.config.spawn_range', 'gui.config.spawn_delay', 'gui.config.team'
+					'gui.config.spawn_amount', 'gui.config.spawn_range', 'gui.config.spawn_delay', 'gui.config.team',
+					'config.android_hud.show_entity', 'config.android_hud.hud_movement'
 				]
 				['en_US', 'ru_RU'].each { locale ->
 					def localeText = new String(readReleaseEntry(releaseZip,
@@ -997,6 +1002,21 @@ task verifyReleaseVariants {
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing the CE Android Station GUI overlay: " + classPath)
 				}
+				requiredAndroidHudConfigClassPaths.each { classPath ->
+					if (releaseZip.getEntry(classPath) == null)
+						throw new GradleException("Release is missing the legacy Android HUD config adapter: " + classPath)
+				}
+				def androidHudConfigClass = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/gui/GuiAndroidHud.class'), 'ISO-8859-1')
+				if (!androidHudConfigClass.contains('show_entity_info_hud_element')
+						|| !androidHudConfigClass.contains('config.android_hud.show_entity')
+						|| !androidHudConfigClass.contains('RenderMatterScannerInfoHandler'))
+					throw new GradleException('Release Android HUD config is missing the entity-info toggle adapter.')
+				def scannerHudClass = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/client/render/RenderMatterScannerInfoHandler.class'), 'ISO-8859-1')
+				if (!scannerHudClass.contains('showEntityHudElements')
+						|| !scannerHudClass.contains('renderEntityInfo'))
+					throw new GradleException('Release scanner HUD is missing the entity-information visibility gate.')
 				requiredBioticRootClassPaths.each { classPath ->
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing the CE biotic prerequisite-level adapter: " + classPath)
