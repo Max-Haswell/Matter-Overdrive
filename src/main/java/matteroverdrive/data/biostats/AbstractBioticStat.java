@@ -15,6 +15,7 @@ public abstract class AbstractBioticStat implements IBionicStat {
     int xp;
     String name;
     IBionicStat root;
+    private int rootRequiredLevel = -1;
     List<IBionicStat> competitors;
     List<ItemStack> requiredItems;
     List<IBionicStat> enabledBlacklist;
@@ -53,8 +54,8 @@ public abstract class AbstractBioticStat implements IBionicStat {
 
     @Override
     public boolean canBeUnlocked(AndroidPlayer android, int level) {
-        //if the root is not unlocked then this stat can't be unlocked
-        if (root != null && !android.isUnlocked(root, root.maxLevel())) {
+        // A root may require a specific level; the legacy one-argument setter keeps its max-level rule.
+        if (root != null && !android.isUnlocked(root, getRootRequiredLevel())) {
             return false;
         }
         //if any of the competitors are unlocked then this stat can't be unlocked
@@ -116,18 +117,23 @@ public abstract class AbstractBioticStat implements IBionicStat {
             name += String.format(" [%s/%s]", level, maxLevel());
         }
         list.add(EnumChatFormatting.WHITE + name);
-        String details = getDetails(level);
+        int previewLevel = Math.max(0, Math.min(level + 1, maxLevel()));
+        String details = getDetails(previewLevel);
         String[] detailsSplit = details.split("/n/");
         for (String detail : detailsSplit) {
             list.add(EnumChatFormatting.GRAY + detail);
         }
 
-        String requires = "";
-
         if (root != null) {
-            requires += EnumChatFormatting.GOLD + String.format("[%s%s]", root.getDisplayName(android, 0), root.maxLevel() > 1 ? " " + root.maxLevel() : "");
+            int requiredRootLevel = getRootRequiredLevel();
+            String rootLevel = requiredRootLevel > 1 ? " " + requiredRootLevel : "";
+            list.add(EnumChatFormatting.DARK_AQUA
+                    + MOStringHelper.translateToLocal("gui.tooltip.parent") + ": "
+                    + EnumChatFormatting.GOLD
+                    + String.format("[%s%s]", root.getDisplayName(android, 0), rootLevel));
         }
 
+        String requires = "";
         if (requiredItems.size() > 0) {
             for (ItemStack itemStack : requiredItems) {
                 if (!requires.isEmpty()) {
@@ -198,6 +204,29 @@ public abstract class AbstractBioticStat implements IBionicStat {
 
     public void setRoot(IBionicStat stat) {
         this.root = stat;
+        this.rootRequiredLevel = -1;
+    }
+
+    /**
+     * Set a CE-style prerequisite level while retaining the legacy one-argument setter contract.
+     *
+     * @param stat prerequisite stat, or {@code null} to clear the prerequisite
+     * @param requiredLevel minimum prerequisite level (clamped to its available levels)
+     */
+    public void setRoot(IBionicStat stat, int requiredLevel) {
+        this.root = stat;
+        this.rootRequiredLevel = stat == null ? -1 : Math.max(1, requiredLevel);
+    }
+
+    private int getRootRequiredLevel() {
+        if (root == null) {
+            return 0;
+        }
+        if (rootRequiredLevel < 0) {
+            return root.maxLevel();
+        }
+        int maximumRootLevel = Math.max(1, root.maxLevel());
+        return Math.max(1, Math.min(rootRequiredLevel, maximumRootLevel));
     }
 
     public void addCompetitor(IBionicStat stat) {

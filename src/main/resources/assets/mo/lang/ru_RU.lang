@@ -413,6 +413,7 @@ gui.tooltip.matter=Материя
 gui.tooltip.matter.none=Нет
 gui.tooltip.energy.io=Ввод/вывод
 gui.tooltip.requires=Требуется
+gui.tooltip.parent=Предшествующая способность
 gui.tooltip.scout_button=Отправьте разведывательные корабли, чтобы исследовать планету и начать строительство.
 gui.tooltip.slot.bionic.head=Голова
 gui.tooltip.slot.bionic.arms=Руки

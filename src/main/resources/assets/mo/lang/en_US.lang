@@ -443,6 +443,7 @@ gui.tooltip.matter=Matter
 gui.tooltip.matter.none=None
 gui.tooltip.energy.io=Input/Output
 gui.tooltip.requires=Requires
+gui.tooltip.parent=Parent ability
 gui.tooltip.scout_button=Send Scout Ships to explore the planet and start building
 gui.tooltip.slot.bionic.head=Head
 gui.tooltip.slot.bionic.arms=Arms

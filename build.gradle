@@ -434,6 +434,10 @@ task verifyReleaseVariants {
 				'autoShield', 'stepAssist', 'wirelessCharger', 'inertialDampers',
 				'itemMagnet', 'airDash', 'zeroCalories', 'oxygen'
 			]
+			def requiredBioticRootClassPaths = [
+				'matteroverdrive/data/biostats/AbstractBioticStat.class',
+				'matteroverdrive/init/MatterOverdriveBioticStats.class'
+			]
 			def requiredPylonClassPaths = [
 				'matteroverdrive/api/multiblock/MultiblockFormEvent.class',
 				'matteroverdrive/api/multiblock/MultiblockFormEvent$Multiblock.class',
@@ -978,7 +982,7 @@ task verifyReleaseVariants {
 					'entity.drone.name', 'entity.drone.claimed', 'entity.drone.following', 'entity.drone.parked',
 					'config.client.check_for_updates.name', 'alert.new_update',
 					'info.mo.updater.download', 'info.mo.updater.hover',
-					'gui.microwave.name', 'gui.tooltip.slot.foodfurnace'
+					'gui.microwave.name', 'gui.tooltip.slot.foodfurnace', 'gui.tooltip.parent'
 				]
 				['en_US', 'ru_RU'].each { locale ->
 					def localeText = new String(readReleaseEntry(releaseZip,
@@ -992,6 +996,16 @@ task verifyReleaseVariants {
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing the CE Android Station GUI overlay: " + classPath)
 				}
+				requiredBioticRootClassPaths.each { classPath ->
+					if (releaseZip.getEntry(classPath) == null)
+						throw new GradleException("Release is missing the CE biotic prerequisite-level adapter: " + classPath)
+				}
+				def bioticRootClass = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/data/biostats/AbstractBioticStat.class'), 'ISO-8859-1')
+				if (!bioticRootClass.contains('rootRequiredLevel')
+						|| !bioticRootClass.contains('getRootRequiredLevel')
+						|| !bioticRootClass.contains('gui.tooltip.parent'))
+					throw new GradleException('Release biotic stat class is missing its localized parent prerequisite adapter.')
 				requiredAndroidPartClassPaths.each { classPath ->
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing the CE melee/ranged Android-part overlay: " + classPath)

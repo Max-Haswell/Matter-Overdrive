@@ -65,7 +65,7 @@ public class MatterOverdriveBioticStats {
         teleport.addToEnabledBlacklist(shield);
 
         nanobots.addReqiredItm(new ItemStack(MatterOverdriveItems.me_conversion_matrix));
-        nanoArmor.setRoot(nanobots);
+        nanoArmor.setRoot(nanobots, 1);
         nanoArmor.addCompetitor(attack);
         nanoArmor.addReqiredItm(new ItemStack(MatterOverdriveItems.androidParts, 1, 0));
         nanoArmor.addReqiredItm(new ItemStack(MatterOverdriveItems.androidParts, 2, 1));
@@ -76,37 +76,37 @@ public class MatterOverdriveBioticStats {
         nightvision.addReqiredItm(new ItemStack(Items.spider_eye, 2));
         speed.addReqiredItm(new ItemStack(MatterOverdriveItems.item_upgrade, 2, 1));
 
-        highJump.setRoot(speed);
+        highJump.setRoot(speed, 1);
         highJump.addToEnabledBlacklist(shield);
         highJump.addReqiredItm(new ItemStack(MatterOverdriveItems.item_upgrade, 1, 4));
-        equalizer.setRoot(highJump);
+        equalizer.setRoot(highJump, 1);
 
-        shield.setRoot(nanoArmor);
+        shield.setRoot(nanoArmor, 1);
         shield.addReqiredItm(new ItemStack(MatterOverdriveItems.forceFieldEmitter, 1));
         attack.addCompetitor(nanoArmor);
-        attack.setRoot(nanobots);
+        attack.setRoot(nanobots, 1);
         attack.addReqiredItm(new ItemStack(MatterOverdriveItems.energyPack, 16));
 
-        cloak.setRoot(shield);
+        cloak.setRoot(shield, 1);
         cloak.addReqiredItm(new ItemStack(MatterOverdriveItems.forceFieldEmitter, 4));
         minimap.addReqiredItm(new ItemStack(Items.compass));
-        flashCooling.setRoot(attack);
+        flashCooling.setRoot(attack, 1);
         flashCooling.addReqiredItm(new ItemStack(Items.water_bucket));
-        shockwave.setRoot(flashCooling);
+        shockwave.setRoot(flashCooling, 1);
         shockwave.addReqiredItm(new ItemStack(MatterOverdriveItems.item_upgrade, 1, 5));
 
-        autoShield.setRoot(shield);
+        autoShield.setRoot(shield, 1);
         autoShield.addReqiredItm(new ItemStack(MatterOverdriveItems.forceFieldEmitter, 4));
         stepAssist.addReqiredItm(new ItemStack(MatterOverdriveItems.androidParts, 2, 2));
         stepAssist.addReqiredItm(new ItemStack(MatterOverdriveItems.tritaniumSpine));
         wirelessCharger.addReqiredItm(new ItemStack(MatterOverdriveItems.item_upgrade, 1, 2));
-        inertialDampers.setRoot(highJump);
+        inertialDampers.setRoot(highJump, 1);
         inertialDampers.addReqiredItm(new ItemStack(Items.slime_ball, 2));
         itemMagnet.addReqiredItm(new ItemStack(MatterOverdriveItems.s_magnet));
-        airDash.setRoot(highJump);
+        airDash.setRoot(highJump, 1);
         airDash.addReqiredItm(new ItemStack(MatterOverdriveItems.androidParts, 2, 2));
         zeroCalories.addReqiredItm(new ItemStack(MatterOverdriveItems.emergency_ration, 64));
-        oxygen.setRoot(zeroCalories);
+        oxygen.setRoot(zeroCalories, 1);
         oxygen.addReqiredItm(new ItemStack(MatterOverdriveItems.artifact));
     }
 

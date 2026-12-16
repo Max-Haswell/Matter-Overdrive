@@ -11,6 +11,9 @@ ROOT = Path(__file__).resolve().parents[1]
 JAVA = ROOT / "src/main/java/matteroverdrive/data/biostats"
 GUI = ROOT / "src/main/java/matteroverdrive/gui/GuiAndroidStation.java"
 GUI_BASE = ROOT / "src/main/java/matteroverdrive/gui/MOGuiBase.java"
+STAT_REGISTRY = ROOT / "src/main/java/matteroverdrive/init/MatterOverdriveBioticStats.java"
+ENGLISH = ROOT / "src/main/resources/assets/mo/lang/en_US.lang"
+RUSSIAN = ROOT / "src/main/resources/assets/mo/lang/ru_RU.lang"
 BUILD = ROOT / "build.gradle"
 
 
@@ -100,6 +103,67 @@ def main() -> int:
         "androidPlayer.getPlayer(), 10);",
         'EnumChatFormatting.YELLOW + "10"',
     )
+
+    abstract_stat = (JAVA / "AbstractBioticStat.java").read_text(encoding="utf-8")
+    stat_registry = STAT_REGISTRY.read_text(encoding="utf-8")
+    for token in (
+        "private int rootRequiredLevel = -1;",
+        "android.isUnlocked(root, getRootRequiredLevel())",
+        "public void setRoot(IBionicStat stat)",
+        "this.rootRequiredLevel = -1;",
+        "public void setRoot(IBionicStat stat, int requiredLevel)",
+        "Math.max(1, requiredLevel)",
+        "private int getRootRequiredLevel()",
+        "rootRequiredLevel < 0",
+        "return root.maxLevel();",
+        "Math.min(rootRequiredLevel, maximumRootLevel)",
+        "int previewLevel = Math.max(0, Math.min(level + 1, maxLevel()));",
+        "String details = getDetails(previewLevel);",
+        'MOStringHelper.translateToLocal("gui.tooltip.parent")',
+    ):
+        if token not in abstract_stat:
+            raise AssertionError(f"AbstractBioticStat: missing root prerequisite behavior {token!r}")
+    legacy_root_setter = re.search(
+        r"public void setRoot\(IBionicStat stat\)\s*\{([^}]*)\}", abstract_stat
+    )
+    if legacy_root_setter is None or "this.rootRequiredLevel = -1;" not in legacy_root_setter.group(1):
+        raise AssertionError("AbstractBioticStat must keep the binary-compatible one-argument max-level root setter")
+    ce_root_relationships = {
+        "nanoArmor": "nanobots",
+        "highJump": "speed",
+        "equalizer": "highJump",
+        "shield": "nanoArmor",
+        "attack": "nanobots",
+        "cloak": "shield",
+        "flashCooling": "attack",
+        "shockwave": "flashCooling",
+        "autoShield": "shield",
+        "inertialDampers": "highJump",
+        "airDash": "highJump",
+        "oxygen": "zeroCalories",
+    }
+    for stat, root in ce_root_relationships.items():
+        if f"{stat}.setRoot({root}, 1);" not in stat_registry:
+            raise AssertionError(f"CE biostat {stat} must explicitly require level 1 of root {root}")
+    if re.search(r"\.setRoot\(\w+\);", stat_registry):
+        raise AssertionError("Built-in CE biostats must use explicit prerequisite levels")
+    for locale, path in (("en_US", ENGLISH), ("ru_RU", RUSSIAN)):
+        entries = {
+            line.partition("=")[0]: line.partition("=")[2]
+            for line in path.read_text(encoding="utf-8").splitlines()
+            if "=" in line and not line.lstrip().startswith("#")
+        }
+        if not entries.get("gui.tooltip.parent", "").strip():
+            raise AssertionError(f"{locale} localization is missing gui.tooltip.parent")
+    biotic_release_guards = (
+        "matteroverdrive/data/biostats/AbstractBioticStat.class",
+        "matteroverdrive/init/MatterOverdriveBioticStats.class",
+        "'gui.tooltip.parent'",
+    )
+    build = BUILD.read_text(encoding="utf-8")
+    for token in biotic_release_guards:
+        if token not in build:
+            raise AssertionError(f"Release workflow must guard the CE biotic root port: {token!r}")
 
     gui = GUI.read_text(encoding="utf-8")
     gui_base = GUI_BASE.read_text(encoding="utf-8")
@@ -234,6 +298,12 @@ def main() -> int:
         if token not in android_tick:
             raise AssertionError(f"AndroidPlayer.onAndroidTick: missing power-transition update {token!r}")
 
+    # CE stat descriptions preview the next unlock level, capped at the supported maximum.
+    preview_level = lambda current, maximum: max(0, min(current + 1, maximum))
+    assert preview_level(0, 4) == 1
+    assert preview_level(3, 4) == 4
+    assert preview_level(4, 4) == 4
+
     # Formula-level regression checks for the candidate-derived values.
     assert math.isclose(0.05 * 20, 1.0)
     assert 32 * 20 == 640
@@ -246,8 +316,8 @@ def main() -> int:
     assert 20 * 12 == 240
 
     print(
-        "PASS: CE biotic ability levels, energy gates, regeneration/health, shield costs, "
-        "teleport delay, flotation, shockwave bounds, and the 22-button Android Station layout are statically valid."
+        "PASS: CE biotic ability levels, energy gates, regeneration/health, shield costs, teleport delay, "
+        "flotation, shockwave bounds, root prerequisites and localized tooltips, and the 22-button Android Station layout are statically valid."
     )
     print("NOTE: static checks do not exercise Minecraft runtime, NBT migration, or balance.")
     return 0
