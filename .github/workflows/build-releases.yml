@@ -162,6 +162,9 @@ jobs:
       - name: Validate CE craft and collect quest objectives
         run: python3 scripts/verify-quest-item-objective-ports.py
 
+      - name: Validate legacy-compatible CE block-scan quest API
+        run: python3 scripts/verify-quest-scan-block-ce-api.py
+
       - name: Validate legacy CE quest-position objectives
         run: python3 scripts/verify-quest-position-ports.py
 

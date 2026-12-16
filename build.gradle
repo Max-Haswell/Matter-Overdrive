@@ -479,6 +479,9 @@ task verifyReleaseVariants {
 				'matteroverdrive/data/quest/logic/QuestLogicCraft.class',
 				'matteroverdrive/data/quest/logic/QuestLogicCollectItem.class'
 			]
+			def requiredQuestScanBlockClassPaths = [
+				'matteroverdrive/data/quest/logic/QuestLogicScanBlock.class'
+			]
 			def requiredQuestPositionClassPaths = [
 				'matteroverdrive/data/quest/LegacyQuestPosition.class',
 				'matteroverdrive/data/quest/logic/QuestLogicPlaceBlock.class',
@@ -696,6 +699,21 @@ task verifyReleaseVariants {
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing a CE-compatible craft/collect quest class: " + classPath)
 				}
+				requiredQuestScanBlockClassPaths.each { classPath ->
+					if (releaseZip.getEntry(classPath) == null)
+						throw new GradleException("Release is missing the CE-compatible legacy block-scan quest API: " + classPath)
+				}
+				def questScanBlockClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/data/quest/logic/QuestLogicScanBlock.class'), 'ISO-8859-1')
+				['setOnlyDestoryable', 'setOnlyDestroyable', '(Z)Lmatteroverdrive/data/quest/logic/QuestLogicScanBlock;',
+				 '(Lnet/minecraft/block/Block;IIII)V', 'MaxBlockScan', 'BlockScan'].each { token ->
+					if (!questScanBlockClassText.contains(token))
+						throw new GradleException("Release block-scan quest adapter is missing a legacy/CE API contract: " + token)
+				}
+				def blockScanQuestRegistrationClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/init/MatterOverdriveQuests.class'), 'ISO-8859-1')
+				if (!blockScanQuestRegistrationClassText.contains('setOnlyDestroyable'))
+					throw new GradleException('Release scanner quests do not use the CE-spelled destroyable setter.')
 				requiredQuestPositionClassPaths.each { classPath ->
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing a legacy-compatible quest-position class: " + classPath)

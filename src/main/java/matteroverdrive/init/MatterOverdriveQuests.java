@@ -118,8 +118,8 @@ public class MatterOverdriveQuests {
                                 .setStackDisplayName("Communication Relay")),
                         new QuestStackReward(new QuestStack(weMustKnow)).setCopyNBT("Pos").setVisible(false));
         gmo = (GenericQuest) new GenericMultiQuest(new IQuestLogic[]{
-                new QuestLogicScanBlock(Blocks.carrots, -1, 12, 24, 10).setOnlyDestoryable(true),
-                new QuestLogicScanBlock(Blocks.potatoes, -1, 12, 24, 10).setOnlyDestoryable(true)
+                new QuestLogicScanBlock(Blocks.carrots, -1, 12, 24, 10).setOnlyDestroyable(true),
+                new QuestLogicScanBlock(Blocks.potatoes, -1, 12, 24, 10).setOnlyDestroyable(true)
         }, "gmo", 0).setAutoComplete(true).setSequential(true)
                 .addQuestRewards(new ItemStackReward(MatterOverdrive.androidPartsFactory.addAttributeToPart(
                         MatterOverdrive.androidPartsFactory.addAttributeToPart(
