@@ -41,6 +41,9 @@ public class BlockMicrowave extends MOBlockMachine {
     @Override
     @SideOnly(Side.CLIENT)
     public IIcon getIcon(int side, int meta) {
+        if (side < 0 || side >= ForgeDirection.OPPOSITES.length) {
+            return this.blockIcon;
+        }
         if (side == meta) {
             return frontIcon;
         } else if (ForgeDirection.OPPOSITES[side] == meta) {

@@ -485,7 +485,8 @@ task verifyReleaseVariants {
 				'matteroverdrive/gui/element/ElementTaskList.class',
 				'matteroverdrive/gui/element/ElementTextList.class',
 				'matteroverdrive/gui/element/list/ListElementQuest.class',
-				'matteroverdrive/starmap/data/SpaceBody.class'
+				'matteroverdrive/starmap/data/SpaceBody.class',
+				'matteroverdrive/starmap/data/Planet.class'
 			]
 			def requiredWeaponBarrelClassPaths = [
 				'matteroverdrive/items/weapon/module/WeaponModuleBarrel.class',
@@ -690,6 +691,10 @@ task verifyReleaseVariants {
 					if (!spaceBodyClassText.contains(token))
 						throw new GradleException("Release SpaceBody is missing a legacy or additive CE name contract: " + token)
 				}
+				def planetClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/starmap/data/Planet.class'), 'ISO-8859-1')
+				if (!planetClassText.contains('isValidInventorySlot'))
+					throw new GradleException('Release Planet class is missing its bounded legacy IInventory adapter.')
 				def taskListClassText = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/gui/element/ElementTaskList.class'), 'ISO-8859-1')
 				if (!taskListClassText.contains('handleElementButtonClick') || !taskListClassText.contains('DropTask'))
@@ -788,8 +793,9 @@ task verifyReleaseVariants {
 				def microwaveBlockText = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/blocks/BlockMicrowave.class'), 'ISO-8859-1')
 				if (!microwaveBlockText.contains('TileEntityMicrowave')
-						|| !microwaveBlockText.contains('setHasGui'))
-					throw new GradleException('Release microwave block is not linked to its GUI machine tile.')
+						|| !microwaveBlockText.contains('setHasGui')
+						|| !microwaveBlockText.contains('OPPOSITES'))
+					throw new GradleException('Release microwave block is missing its GUI machine tile or legacy-facing guard.')
 				def microwaveTileText = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/tile/TileEntityMicrowave.class'), 'ISO-8859-1')
 				if (!microwaveTileText.contains('FurnaceRecipes')

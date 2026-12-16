@@ -45,15 +45,21 @@ def main() -> int:
     if "setBoundingBox(" in holo:
         raise AssertionError("do not copy the provisional candidate's inverted HoloSign bounding box")
 
-    require(
+    microwave = require(
         JAVA / "blocks/BlockMicrowave.java",
         "setHardness(20.0F)",
         "setResistance(9.0F)",
         'setHarvestLevel("pickaxe", 2)',
         "setHasGui(true)",
+        "if (side < 0 || side >= ForgeDirection.OPPOSITES.length) {\n            return this.blockIcon;\n        }",
     )
+    if "ForgeDirection.OPPOSITES[side]" not in microwave:
+        raise AssertionError("Microwave back-face lookup must keep its six-way legacy orientation mapping.")
+    build = (ROOT / "build.gradle").read_text(encoding="utf-8")
+    if "|| !microwaveBlockText.contains('OPPOSITES')" not in build:
+        raise AssertionError("Client/server JAR verification must retain the microwave orientation-guard check.")
 
-    print("PASS: three provisional CE block-property ports retain legacy entry points and safe HoloSign bounds.")
+    print("PASS: CE block-property ports retain legacy entry points, safe HoloSign bounds, and bounded microwave icon sides.")
     return 0
 
 

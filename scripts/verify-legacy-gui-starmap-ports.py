@@ -87,7 +87,10 @@ def main() -> int:
             raise ValueError("quest-list rendering and text measurement must use the list-box renderer")
 
         space_body = (JAVA / "starmap/data/SpaceBody.java").read_text(encoding="utf-8")
+        planet_body = (JAVA / "starmap/data/Planet.java").read_text(encoding="utf-8")
+        build = (ROOT / "build.gradle").read_text(encoding="utf-8")
         space_code = strip_comments(space_body)
+        planet_code = strip_comments(planet_body)
         require(
             space_code,
             (
@@ -111,13 +114,33 @@ def main() -> int:
         if "net.minecraft.util.text" in space_code or "net.minecraftforge.fml.common.network.ByteBufUtils" in space_code:
             raise ValueError("SpaceBody overlay must retain the Forge/Minecraft 1.7.10 APIs")
 
+        require(
+            method_body(planet_code, "private boolean isValidInventorySlot(int slot)"),
+            ("return slot >= 0 && slot < SLOT_COUNT;",),
+            "Planet legacy inventory slot bounds",
+        )
+        for signature, tokens in (
+            ("public ItemStack getStackInSlot(int slot)", ("isValidInventorySlot(slot)", "return inventory[slot];")),
+            ("public ItemStack decrStackSize(int slot, int size)", ("!isValidInventorySlot(slot) || size <= 0", "return null;")),
+            ("public ItemStack getStackInSlotOnClosing(int slot)", ("!isValidInventorySlot(slot)", "return null;")),
+            ("public void setInventorySlotContents(int slot, ItemStack stack)", ("isValidInventorySlot(slot)", "inventory[slot] = stack;")),
+            (
+                "public boolean isItemValidForSlot(int slot, ItemStack stack)",
+                ("!isValidInventorySlot(slot) || stack == null", "stack.getItem() instanceof IBuilding", "stack.getItem() instanceof IShip"),
+            ),
+        ):
+            require(method_body(planet_code, signature), tokens, f"Planet IInventory bounds ({signature})")
+
+        if "matteroverdrive/starmap/data/Planet.class" not in build or "planetClassText.contains('isValidInventorySlot')" not in build:
+            raise ValueError("Client/server JAR guards must include Planet's bounded legacy IInventory adapter")
+
     except (OSError, UnicodeError, ValueError) as error:
         print(f"FAIL: {error}", file=sys.stderr)
         return 1
 
     print(
-        "PASS: task-list callbacks, GUI-owned text rendering, and additive SpaceBody names "
-        "retain legacy-compatible 1.7.10 contracts."
+        "PASS: task-list callbacks, GUI-owned text rendering, SpaceBody names, and Planet IInventory "
+        "bounds retain legacy-compatible 1.7.10 contracts."
     )
     return 0
 

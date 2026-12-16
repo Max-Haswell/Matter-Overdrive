@@ -44,6 +44,8 @@ RUSSIAN_SUMMARIES = {
     "Guard Android part modifiers against invalid metadata": "Модификатор здоровья Rogue Android Parts безопасно ограничивает повреждённую metadata, сохраняя UUID для частей 0–3.",
     "Guard weapon barrel metadata in legacy renderers": "Имена и иконки стволов используют безопасные metadata bounds и legacy icon fallback до регистрации subtype textures; варианты 0–5 и registry/API остаются прежними.",
     "Guard icon fallback for metadata items": "Security Protocol и Rogue Android Parts ограничивают metadata, возвращают legacy itemIcon до готовности subtype-иконок; цикл Security Protocol также нормализует повреждённые значения, сохраняя валидные варианты/API.",
+    "Guard legacy microwave icon side bounds": "Microwave ограничивает side перед обращением к ForgeDirection.OPPOSITES; шесть штатных граней и их текстуры сохранены.",
+    "Bound legacy inventory slots and microwave faces": "Planet безопасно отказывает для некорректных IInventory slots; Microwave ограничивает side перед чтением ForgeDirection.OPPOSITES, не меняя валидные slots/грани.",
 }
 
 

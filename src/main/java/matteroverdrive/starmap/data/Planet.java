@@ -537,9 +537,13 @@ public class Planet extends SpaceBody implements IInventory {
         return SLOT_COUNT;
     }
 
+    private boolean isValidInventorySlot(int slot) {
+        return slot >= 0 && slot < SLOT_COUNT;
+    }
+
     @Override
     public ItemStack getStackInSlot(int slot) {
-        if (slot >= 0 && slot < getSizeInventory()) {
+        if (isValidInventorySlot(slot)) {
             return inventory[slot];
         }
         return null;
@@ -547,6 +551,9 @@ public class Planet extends SpaceBody implements IInventory {
 
     @Override
     public ItemStack decrStackSize(int slot, int size) {
+        if (!isValidInventorySlot(slot) || size <= 0) {
+            return null;
+        }
         if (inventory[slot] != null) {
             ItemStack itemstack;
 
@@ -571,6 +578,9 @@ public class Planet extends SpaceBody implements IInventory {
 
     @Override
     public ItemStack getStackInSlotOnClosing(int slot) {
+        if (!isValidInventorySlot(slot)) {
+            return null;
+        }
         if (inventory[slot] != null) {
             ItemStack stack = inventory[slot];
             inventory[slot] = null;
@@ -590,7 +600,7 @@ public class Planet extends SpaceBody implements IInventory {
 
     @Override
     public void setInventorySlotContents(int slot, ItemStack stack) {
-        if (slot < inventory.length) {
+        if (isValidInventorySlot(slot)) {
             inventory[slot] = stack;
 
             if (stack != null && stack.stackSize > this.getInventoryStackLimit()) {
@@ -641,6 +651,9 @@ public class Planet extends SpaceBody implements IInventory {
 
     @Override
     public boolean isItemValidForSlot(int slot, ItemStack stack) {
+        if (!isValidInventorySlot(slot) || stack == null) {
+            return false;
+        }
         if (slot < SLOT_COUNT / 2) {
             return stack.getItem() instanceof IBuilding;
         } else {
