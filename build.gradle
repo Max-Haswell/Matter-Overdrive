@@ -428,6 +428,11 @@ task verifyReleaseVariants {
 				'matteroverdrive/gui/GuiAndroidHud.class',
 				'matteroverdrive/client/render/RenderMatterScannerInfoHandler.class'
 			]
+			def requiredNamedDialogRegistryClassPaths = [
+				'matteroverdrive/api/dialog/IDialogRegistry.class',
+				'matteroverdrive/dialog/DialogRegistry.class',
+				'matteroverdrive/init/MatterOverdriveDialogs.class'
+			]
 			def requiredAndroidPartClassPaths = [
 				'matteroverdrive/items/android/RogueAndroidParts.class'
 			]
@@ -1017,6 +1022,25 @@ task verifyReleaseVariants {
 				if (!scannerHudClass.contains('showEntityHudElements')
 						|| !scannerHudClass.contains('renderEntityInfo'))
 					throw new GradleException('Release scanner HUD is missing the entity-information visibility gate.')
+				requiredNamedDialogRegistryClassPaths.each { classPath ->
+					if (releaseZip.getEntry(classPath) == null)
+						throw new GradleException("Release is missing a named dialog registry adapter: " + classPath)
+				}
+				def dialogRegistryApiClass = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/api/dialog/IDialogRegistry.class'), 'ISO-8859-1')
+				if (!dialogRegistryApiClass.contains('registerMessage'))
+					throw new GradleException('Release dialog registry API is missing named-registration support.')
+				def namedDialogRegistryClass = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/dialog/DialogRegistry.class'), 'ISO-8859-1')
+				if (!namedDialogRegistryClass.contains('namedDialogMessages')
+						|| !namedDialogRegistryClass.contains('registerMessage'))
+					throw new GradleException('Release dialog registry is missing the named-resource adapter.')
+				def namedDialogInitClass = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/init/MatterOverdriveDialogs.class'), 'ISO-8859-1')
+				['back', 'quit', 'back_home', 'trade'].each { dialogName ->
+					if (!namedDialogInitClass.contains(dialogName))
+						throw new GradleException('Release common dialogs are missing a stable named ID: ' + dialogName)
+				}
 				requiredBioticRootClassPaths.each { classPath ->
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing the CE biotic prerequisite-level adapter: " + classPath)

@@ -47,6 +47,54 @@ def main() -> int:
         if "ItemStack.EMPTY" in weighted_code or ".isEmpty()" in weighted_code:
             raise ValueError("Weighted ItemStack adapter must not depend on the post-1.7 ItemStack API.")
 
+        dialog_api = (JAVA / "api/dialog/IDialogRegistry.java").read_text(encoding="utf-8")
+        require(
+            dialog_api,
+            (
+                "import net.minecraft.util.ResourceLocation;",
+                "default void registerMessage(ResourceLocation name, IDialogMessage message)",
+                "registerMessage(message);",
+            ),
+            "Legacy-compatible named dialog registration API",
+        )
+        dialog_registry = (JAVA / "dialog/DialogRegistry.java").read_text(encoding="utf-8")
+        require(
+            dialog_registry,
+            (
+                "public class DialogRegistry implements IDialogRegistry",
+                "private final Map<ResourceLocation, IDialogMessage> namedDialogMessages;",
+                "public IDialogMessage getMessage(ResourceLocation id)",
+                "return namedDialogMessages.get(id);",
+                "public void registerMessage(ResourceLocation name, IDialogMessage message)",
+                "namedDialogMessages.put(name, message);",
+            ),
+            "Legacy named dialog registry adapter",
+        )
+        named_registration = dialog_registry.split(
+            "public void registerMessage(ResourceLocation name, IDialogMessage message)", 1
+        )[1].split("\n    }", 1)[0]
+        duplicate_check = named_registration.find("namedDialogMessages.containsKey(name)")
+        numeric_registration = named_registration.find("registerMessage(message);")
+        named_insert = named_registration.find("namedDialogMessages.put(name, message);")
+        if min(duplicate_check, numeric_registration, named_insert) < 0 or not (
+            duplicate_check < numeric_registration < named_insert
+        ):
+            raise ValueError("Named dialogs must reject duplicate IDs before preserving numeric registration and adding the name.")
+
+        dialog_init = (JAVA / "init/MatterOverdriveDialogs.java").read_text(encoding="utf-8")
+        require(
+            dialog_init,
+            (
+                "public static void init(FMLInitializationEvent event, ConfigurationHandler configurationHandler, IDialogRegistry registry)",
+                'new ResourceLocation(Reference.MOD_ID, "back"), backMessage',
+                'new ResourceLocation(Reference.MOD_ID, "quit"), quitMessage',
+                'new ResourceLocation(Reference.MOD_ID, "back_home"), backHomeMessage',
+                'new ResourceLocation(Reference.MOD_ID, "trade"), trade',
+                "EntityVillagerMadScientist.registerDialogMessages(registry, event.getSide());",
+            ),
+            "Legacy built-in dialog named registrations",
+        )
+
         planet_stats = (JAVA / "api/starmap/PlanetStatType.java").read_text(encoding="utf-8")
         actual_stats = re.findall(r'^\s*([A-Z_]+)\("([a-z_]+)"\)', planet_stats, re.MULTILINE)
         if actual_stats != EXPECTED_STATS:
@@ -80,7 +128,7 @@ def main() -> int:
         print(f"FAIL: {error}", file=sys.stderr)
         return 1
 
-    print("PASS: CE planet-stat names and empty weighted stacks use additive legacy-safe 1.7.10 APIs.")
+    print("PASS: CE planet-stat names, empty weighted stacks, and named dialog registration use additive legacy-safe 1.7.10 APIs.")
     return 0
 
 

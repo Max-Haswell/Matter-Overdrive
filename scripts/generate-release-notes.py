@@ -52,6 +52,7 @@ RUSSIAN_SUMMARIES = {
     "Port CE biostat prerequisite levels": "CE-предпосылки Android-способностей требуют первый уровень родительского навыка; локализованные подсказки показывают параметры следующего уровня без выхода за максимум.",
     "Port CE tooltip presentation and restore Android spawner localization": "В tooltip биостатов добавлено CE-оформление; восстановлены EN/RU-подписи четырёх существующих параметров Rogue Android Spawner без изменения gameplay и значений конфигурации.",
     "Port configurable Android entity HUD visibility": "Добавлено переключение entity-информации в Android HUD с сохранением включённого значения по умолчанию; переведены новые и ранее отсутствовавшие EN/RU подписи настроек.",
+    "Port CE named dialog registry API with legacy compatibility": "Добавлена named-регистрация четырёх общих диалогов по ResourceLocation с сохранением числовых ID и совместимости существующих реализаций IDialogRegistry.",
 }
 
 
