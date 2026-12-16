@@ -119,6 +119,11 @@ def main() -> int:
             ("return slot >= 0 && slot < SLOT_COUNT;",),
             "Planet legacy inventory slot bounds",
         )
+        require(
+            method_body(planet_code, "private boolean isValidFleetIndex(int index)"),
+            ("return index >= 0 && index < fleet.size();",),
+            "Planet fleet index bounds",
+        )
         for signature, tokens in (
             ("public ItemStack getStackInSlot(int slot)", ("isValidInventorySlot(slot)", "return inventory[slot];")),
             ("public ItemStack decrStackSize(int slot, int size)", ("!isValidInventorySlot(slot) || size <= 0", "return null;")),
@@ -128,19 +133,25 @@ def main() -> int:
                 "public boolean isItemValidForSlot(int slot, ItemStack stack)",
                 ("!isValidInventorySlot(slot) || stack == null", "stack.getItem() instanceof IBuilding", "stack.getItem() instanceof IShip"),
             ),
+            ("public ItemStack getShip(int at)", ("isValidFleetIndex(at) ? fleet.get(at) : null",)),
+            ("public ItemStack removeShip(int at)", ("isValidFleetIndex(at)", "fleet.remove(at)", "return null;")),
         ):
-            require(method_body(planet_code, signature), tokens, f"Planet IInventory bounds ({signature})")
+            require(method_body(planet_code, signature), tokens, f"Planet IInventory/index bounds ({signature})")
 
-        if "matteroverdrive/starmap/data/Planet.class" not in build or "planetClassText.contains('isValidInventorySlot')" not in build:
-            raise ValueError("Client/server JAR guards must include Planet's bounded legacy IInventory adapter")
+        if (
+            "matteroverdrive/starmap/data/Planet.class" not in build
+            or "planetClassText.contains('isValidInventorySlot')" not in build
+            or "planetClassText.contains('isValidFleetIndex')" not in build
+        ):
+            raise ValueError("Client/server JAR guards must include Planet's bounded inventory/fleet index adapters")
 
     except (OSError, UnicodeError, ValueError) as error:
         print(f"FAIL: {error}", file=sys.stderr)
         return 1
 
     print(
-        "PASS: task-list callbacks, GUI-owned text rendering, SpaceBody names, and Planet IInventory "
-        "bounds retain legacy-compatible 1.7.10 contracts."
+        "PASS: task-list callbacks, GUI-owned text rendering, SpaceBody names, and Planet inventory/fleet indices "
+        "retain legacy-compatible 1.7.10 bounds."
     )
     return 0
 

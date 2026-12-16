@@ -566,6 +566,9 @@ task verifyReleaseVariants {
 			def requiredTransporterDestinationListClassPaths = [
 				'matteroverdrive/gui/element/ElementTransportList.class'
 			]
+			def requiredMachineComponentIndexClassPaths = [
+				'matteroverdrive/machines/MOTileEntityMachine.class'
+			]
 			def requiredStructureWorldgenClassPaths = [
 				'matteroverdrive/world/MOAndroidHouseBuilding.class',
 				'matteroverdrive/world/MOWorldGenCrashedSpaceShip.class',
@@ -600,6 +603,14 @@ task verifyReleaseVariants {
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing the legacy transporter destination-list adapter: " + classPath)
 				}
+				requiredMachineComponentIndexClassPaths.each { classPath ->
+					if (releaseZip.getEntry(classPath) == null)
+						throw new GradleException("Release is missing the machine component-index guard: " + classPath)
+				}
+				def machineComponentClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/machines/MOTileEntityMachine.class'), 'ISO-8859-1')
+				if (!machineComponentClassText.contains('isValidComponentIndex'))
+					throw new GradleException('Release machine class is missing its safe component-index adapter.')
 				def transporterDestinationListClass = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/gui/element/ElementTransportList.class'), 'ISO-8859-1')
 				['matteroverdrive/machines/transporter/TileEntityMachineTransporter',
@@ -693,8 +704,9 @@ task verifyReleaseVariants {
 				}
 				def planetClassText = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/starmap/data/Planet.class'), 'ISO-8859-1')
-				if (!planetClassText.contains('isValidInventorySlot'))
-					throw new GradleException('Release Planet class is missing its bounded legacy IInventory adapter.')
+				if (!planetClassText.contains('isValidInventorySlot')
+						|| !planetClassText.contains('isValidFleetIndex'))
+					throw new GradleException('Release Planet class is missing its bounded legacy inventory/fleet index adapters.')
 				def taskListClassText = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/gui/element/ElementTaskList.class'), 'ISO-8859-1')
 				if (!taskListClassText.contains('handleElementButtonClick') || !taskListClassText.contains('DropTask'))

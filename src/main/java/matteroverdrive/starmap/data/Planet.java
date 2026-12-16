@@ -386,7 +386,7 @@ public class Planet extends SpaceBody implements IInventory {
     }
 
     public ItemStack getShip(int at) {
-        return fleet.get(at);
+        return isValidFleetIndex(at) ? fleet.get(at) : null;
     }
 
     public int getPopulation() {
@@ -430,8 +430,12 @@ public class Planet extends SpaceBody implements IInventory {
         return false;
     }
 
+    private boolean isValidFleetIndex(int index) {
+        return index >= 0 && index < fleet.size();
+    }
+
     public ItemStack removeShip(int at) {
-        if (at < fleet.size()) return fleet.remove(at);
+        if (isValidFleetIndex(at)) return fleet.remove(at);
         else return null;
     }
 

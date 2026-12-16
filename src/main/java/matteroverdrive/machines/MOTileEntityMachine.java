@@ -773,13 +773,18 @@ public abstract class MOTileEntityMachine extends MOTileEntity implements IMOTil
     {
         return components.remove(component);
     }
+    private boolean isValidComponentIndex(int index)
+    {
+        return index >= 0 && index < components.size();
+    }
+
     public IMachineComponent removeComponent(int index)
     {
-        return components.remove(index);
+        return isValidComponentIndex(index) ? components.remove(index) : null;
     }
     public IMachineComponent getComponent(int index)
     {
-        return components.get(index);
+        return isValidComponentIndex(index) ? components.get(index) : null;
     }
     public <T extends IMachineComponent> T getComponent(Class<T> componentClasss)
     {
