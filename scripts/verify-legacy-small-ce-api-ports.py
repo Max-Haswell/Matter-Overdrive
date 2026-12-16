@@ -57,15 +57,31 @@ def main() -> int:
             ),
             "Legacy-compatible named dialog registration API",
         )
+        mo_runtime_exception = (JAVA / "api/exceptions/MORuntimeException.java").read_text(encoding="utf-8")
+        require(
+            mo_runtime_exception,
+            (
+                "public class MORuntimeException extends RuntimeException",
+                "private static final long serialVersionUID = 2098661208456481956L;",
+                "public MORuntimeException(String message)",
+                "public MORuntimeException(String message, Throwable cause)",
+                "public MORuntimeException(Throwable cause)",
+            ),
+            "CE-compatible runtime exception API",
+        )
+
         dialog_registry = (JAVA / "dialog/DialogRegistry.java").read_text(encoding="utf-8")
         require(
             dialog_registry,
             (
                 "public class DialogRegistry implements IDialogRegistry",
+                "import matteroverdrive.api.exceptions.MORuntimeException;",
                 "private final Map<ResourceLocation, IDialogMessage> namedDialogMessages;",
                 "public IDialogMessage getMessage(ResourceLocation id)",
                 "return namedDialogMessages.get(id);",
                 "public void registerMessage(ResourceLocation name, IDialogMessage message)",
+                "throw new MORuntimeException(\"Dialog name and message must not be null.\");",
+                "throw new MORuntimeException(\"Dialog message name is already registered: \" + name);",
                 "namedDialogMessages.put(name, message);",
             ),
             "Legacy named dialog registry adapter",

@@ -2,6 +2,7 @@ package matteroverdrive.dialog;
 
 import matteroverdrive.api.dialog.IDialogMessage;
 import matteroverdrive.api.dialog.IDialogRegistry;
+import matteroverdrive.api.exceptions.MORuntimeException;
 import net.minecraft.util.ResourceLocation;
 
 import java.util.HashMap;
@@ -43,10 +44,10 @@ public class DialogRegistry implements IDialogRegistry {
     @Override
     public void registerMessage(ResourceLocation name, IDialogMessage message) {
         if (name == null || message == null) {
-            throw new IllegalArgumentException("Dialog name and message must not be null.");
+            throw new MORuntimeException("Dialog name and message must not be null.");
         }
         if (namedDialogMessages.containsKey(name)) {
-            throw new IllegalArgumentException("Dialog message name is already registered: " + name);
+            throw new MORuntimeException("Dialog message name is already registered: " + name);
         }
         registerMessage(message);
         namedDialogMessages.put(name, message);

@@ -430,6 +430,7 @@ task verifyReleaseVariants {
 			]
 			def requiredNamedDialogRegistryClassPaths = [
 				'matteroverdrive/api/dialog/IDialogRegistry.class',
+				'matteroverdrive/api/exceptions/MORuntimeException.class',
 				'matteroverdrive/dialog/DialogRegistry.class',
 				'matteroverdrive/init/MatterOverdriveDialogs.class'
 			]
@@ -1033,8 +1034,9 @@ task verifyReleaseVariants {
 				def namedDialogRegistryClass = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/dialog/DialogRegistry.class'), 'ISO-8859-1')
 				if (!namedDialogRegistryClass.contains('namedDialogMessages')
-						|| !namedDialogRegistryClass.contains('registerMessage'))
-					throw new GradleException('Release dialog registry is missing the named-resource adapter.')
+						|| !namedDialogRegistryClass.contains('registerMessage')
+						|| !namedDialogRegistryClass.contains('MORuntimeException'))
+					throw new GradleException('Release dialog registry is missing the named-resource adapter or CE runtime exception.')
 				def namedDialogInitClass = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/init/MatterOverdriveDialogs.class'), 'ISO-8859-1')
 				['back', 'quit', 'back_home', 'trade'].each { dialogName ->
