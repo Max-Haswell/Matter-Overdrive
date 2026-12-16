@@ -74,12 +74,12 @@ def main() -> int:
 
         legacy_setter = method_body(source, "public QuestLogicScanBlock setOnlyDestoryable(")
         ce_setter = method_body(source, "public QuestLogicScanBlock setOnlyDestroyable(")
-        if "this.onlyDestoryable = true;" not in legacy_setter:
-            raise ValueError("The original misspelled legacy setter's behavior must remain available.")
+        if "return setOnlyDestroyable(onlyDestoryable);" not in legacy_setter:
+            raise ValueError("The legacy misspelled setter must remain callable and delegate its argument.")
         if "this.onlyDestoryable = onlyDestroyable;" not in ce_setter:
             raise ValueError("The CE-spelled setter must honor both true and false arguments.")
-        if "this.onlyDestoryable = true;" in ce_setter:
-            raise ValueError("The CE-spelled setter must not silently ignore its boolean argument.")
+        if "this.onlyDestoryable = true;" in legacy_setter or "this.onlyDestoryable = true;" in ce_setter:
+            raise ValueError("Neither block-scan setter may silently force the destroyable-only option on.")
 
         for method in (
             "modifyInfo",

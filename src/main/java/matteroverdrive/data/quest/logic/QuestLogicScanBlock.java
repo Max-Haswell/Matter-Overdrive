@@ -127,16 +127,12 @@ public class QuestLogicScanBlock extends QuestLogicBlock {
         getTag(questStack).setShort("BlockScan", (short) blockScan);
     }
 
-    /**
-     * Retains the legacy misspelling and its historical always-enabled behavior
-     * for binary and source compatibility.
-     */
+    /** Retains the legacy misspelling while honoring the supplied value. */
     public QuestLogicScanBlock setOnlyDestoryable(boolean onlyDestoryable) {
-        this.onlyDestoryable = true;
-        return this;
+        return setOnlyDestroyable(onlyDestoryable);
     }
 
-    /** CE-compatible spelling; unlike the legacy typo, honors the argument. */
+    /** CE-compatible spelling of the legacy destroyable-only option. */
     public QuestLogicScanBlock setOnlyDestroyable(boolean onlyDestroyable) {
         this.onlyDestoryable = onlyDestroyable;
         return this;
