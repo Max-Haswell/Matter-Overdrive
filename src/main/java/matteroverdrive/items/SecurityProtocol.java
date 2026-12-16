@@ -63,7 +63,11 @@ public class SecurityProtocol extends MOBaseItem {
     @Override
     @SideOnly(Side.CLIENT)
     public IIcon getIconFromDamage(int damage) {
-        return icons[getSafeMetadata(damage)];
+        if (icons == null) {
+            return itemIcon;
+        }
+        IIcon icon = icons[getSafeMetadata(damage)];
+        return icon == null ? itemIcon : icon;
     }
 
     @Override
@@ -87,7 +91,7 @@ public class SecurityProtocol extends MOBaseItem {
         } else if (stack.getTagCompound().getString("Owner").equals(player.getGameProfile().getId().toString())
                 || player.capabilities.isCreativeMode) {
             if (player.isSneaking()) {
-                int damage = stack.getItemDamage() + 1;
+                int damage = getSafeMetadata(stack.getItemDamage()) + 1;
                 if (damage >= types.length) {
                     damage = 1;
                 }

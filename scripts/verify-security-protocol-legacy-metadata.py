@@ -47,7 +47,11 @@ def main() -> int:
         "getSafeMetadata(damage)",
         "types[getSafeMetadata(stack.getItemDamage())]",
         "MathHelper.clamp_int(damage, 0, types.length - 1)",
-        "icons[getSafeMetadata(damage)]",
+        "if (icons == null)",
+        "return itemIcon;",
+        "IIcon icon = icons[getSafeMetadata(damage)];",
+        "return icon == null ? itemIcon : icon;",
+        "getSafeMetadata(stack.getItemDamage()) + 1",
         "if (damage >= types.length)",
         "((MOTileEntityMachine) tileEntity).claim(stack)",
         "((MOTileEntityMachine) tileEntity).unclaim(stack)",
@@ -111,7 +115,7 @@ def main() -> int:
     if workflow.count(step_name) != 1 or "python3 scripts/verify-security-protocol-legacy-metadata.py" not in workflow:
         return fail("The Security Protocol verifier must run exactly once in the release workflow.")
 
-    print("PASS: Security Protocol keeps its legacy API, registry, owner flow, and safely clamps metadata to 0..3.")
+    print("PASS: Security Protocol keeps its legacy API, registry, owner flow, bounded metadata lookups, and base-icon fallback.")
     return 0
 
 

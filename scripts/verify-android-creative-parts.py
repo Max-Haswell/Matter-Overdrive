@@ -92,6 +92,27 @@ def main() -> int:
         if signature not in parts:
             return fail(f"A legacy public RogueAndroidParts method signature is missing: {signature}")
 
+    name_body = method_body(parts, "public String getUnlocalizedName(ItemStack stack)")
+    if name_body is None or any(
+        token not in name_body
+        for token in (
+            "int metadata = MathHelper.clamp_int(stack.getItemDamage(), 0, names.length - 1);",
+            'names[metadata]',
+        )
+    ):
+        return fail("Android-part names must clamp metadata using the actual variant-array length.")
+
+    icon_body = method_body(parts, "public IIcon getIconFromDamage(int damage)")
+    if icon_body is None or any(
+        token not in icon_body
+        for token in (
+            "int j = MathHelper.clamp_int(damage, 0, names.length - 1);",
+            "IIcon icon = this.icons[j];",
+            "return icon == null ? itemIcon : icon;",
+        )
+    ):
+        return fail("Invalid part metadata must clamp to a valid icon and fall back before subtype icons register.")
+
     modifiers_body = method_body(
         parts, "public Multimap<String, AttributeModifier> getModifiers(AndroidPlayer player, ItemStack itemStack)"
     )
@@ -106,7 +127,7 @@ def main() -> int:
     if re.search(r"setByte\(\s*\"(?:type|Variant|mode)\"", parts):
         return fail("A new NBT key replaced the existing legacy 'Type' field.")
 
-    print("PASS: creative tabs expose melee/ranged legacy parts; metadata, Type NBT, public API, and bounded health-modifier lookup remain compatible.")
+    print("PASS: creative tabs expose melee/ranged legacy parts; metadata, Type NBT, public API, and bounded icon/modifier lookups remain compatible.")
     return 0
 
 

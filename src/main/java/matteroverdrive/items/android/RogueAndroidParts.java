@@ -60,8 +60,8 @@ public class RogueAndroidParts extends BionicPart implements IBionicPart {
 
     @Override
     public String getUnlocalizedName(ItemStack stack) {
-        int i = MathHelper.clamp_int(stack.getItemDamage(), 0, 3);
-        return super.getUnlocalizedName() + "." + names[MathHelper.clamp_int(i, 0, names.length - 1)];
+        int metadata = MathHelper.clamp_int(stack.getItemDamage(), 0, names.length - 1);
+        return super.getUnlocalizedName() + "." + names[metadata];
     }
 
     @Override
@@ -81,7 +81,8 @@ public class RogueAndroidParts extends BionicPart implements IBionicPart {
     @SideOnly(Side.CLIENT)
     public IIcon getIconFromDamage(int damage) {
         int j = MathHelper.clamp_int(damage, 0, names.length - 1);
-        return this.icons[j];
+        IIcon icon = this.icons[j];
+        return icon == null ? itemIcon : icon;
     }
 
     @Override
