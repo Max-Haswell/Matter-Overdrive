@@ -427,6 +427,7 @@ gui.tooltip.page.quadrant=Quadrant
 gui.tooltip.page.star=Planetary System
 gui.tooltip.page.planet=Planet
 gui.tooltip.page.planet_stats=Planet Stats
+gui.tooltip.page.unknown=Unknown
 planet_stat.fleet_size.name=Fleet Size
 planet_stat.building_size.name=Building Size
 planet_stat.ship_build_speed.name=Ship Build Speed

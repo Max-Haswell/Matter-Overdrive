@@ -290,7 +290,7 @@ public class TileEntityMachineStarMap extends MOTileEntityMachineEnergy implemen
             int zoomLevel = starMap.getZoomLevel();
             String mode = zoomLevel >= 0 && zoomLevel < levels.length
                     ? MOStringHelper.translateToLocal(levels[zoomLevel])
-                    : "Unknown";
+                    : MOStringHelper.translateToLocal("gui.tooltip.page.unknown");
             currenttip.add(String.format("%s%s: %s%s (%d)", EnumChatFormatting.YELLOW,
                     MOStringHelper.translateToLocal("gui.tooltip.starmap.current_mode"), EnumChatFormatting.WHITE,
                     mode, zoomLevel));

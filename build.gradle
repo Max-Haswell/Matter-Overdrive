@@ -624,8 +624,13 @@ task verifyReleaseVariants {
 				}
 				def starMapTileClassText = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/tile/TileEntityMachineStarMap.class'), 'ISO-8859-1')
-				if (!starMapTileClassText.contains('getWailaBody') || !starMapTileClassText.contains('Unknown'))
-					throw new GradleException('Release legacy Star Map provider is missing its invalid-zoom fallback.')
+				if (!starMapTileClassText.contains('getWailaBody')
+						|| !starMapTileClassText.contains('gui.tooltip.page.unknown'))
+					throw new GradleException('Release legacy Star Map provider is missing its localized invalid-zoom fallback.')
+				def starMapProviderClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/compat/modules/waila/provider/StarMap.class'), 'ISO-8859-1')
+				if (!starMapProviderClassText.contains('gui.tooltip.page.unknown'))
+					throw new GradleException('Release registered Star Map provider is missing its localized invalid-zoom fallback.')
 				def transporterDestinationListClass = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/gui/element/ElementTransportList.class'), 'ISO-8859-1')
 				['matteroverdrive/machines/transporter/TileEntityMachineTransporter',

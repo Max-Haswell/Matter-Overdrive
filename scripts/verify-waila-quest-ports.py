@@ -74,6 +74,7 @@ def main() -> int:
                 "zoomLevel >= 0 && zoomLevel < LEVELS.length",
                 '"gui.tooltip.starmap.current_mode"',
                 '"gui.tooltip.page.planet_stats"',
+                '"gui.tooltip.page.unknown"',
             ),
             "Star Map tooltip provider",
         )
@@ -84,7 +85,7 @@ def main() -> int:
                 "int zoomLevel = starMap.getZoomLevel();",
                 "zoomLevel >= 0 && zoomLevel < levels.length",
                 "MOStringHelper.translateToLocal(levels[zoomLevel])",
-                ': "Unknown";',
+                'MOStringHelper.translateToLocal("gui.tooltip.page.unknown")',
             ),
             "legacy Star Map tooltip fallback",
         )
@@ -96,9 +97,20 @@ def main() -> int:
             (
                 "'matteroverdrive/tile/TileEntityMachineStarMap.class'",
                 "'matteroverdrive/compat/modules/waila/provider/StarMap.class'",
-                "starMapTileClassText.contains('Unknown')",
+                "starMapTileClassText.contains('gui.tooltip.page.unknown')",
+                "starMapProviderClassText.contains('gui.tooltip.page.unknown')",
             ),
             "client/server Star Map tooltip JAR guard",
+        )
+        require(
+            read(ROOT / "src/main/resources/assets/mo/lang/en_US.lang"),
+            ("gui.tooltip.page.unknown=Unknown",),
+            "English invalid Star Map zoom fallback",
+        )
+        require(
+            read(ROOT / "src/main/resources/assets/mo/lang/ru_RU.lang"),
+            ("gui.tooltip.page.unknown=Неизвестно",),
+            "Russian invalid Star Map zoom fallback",
         )
 
         transporter = read(PROVIDERS / "Transporter.java")

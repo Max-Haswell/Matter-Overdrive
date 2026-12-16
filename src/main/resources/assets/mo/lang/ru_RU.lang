@@ -397,6 +397,7 @@ gui.tooltip.page.quadrant=Квадрант
 gui.tooltip.page.star=Звёздная система
 gui.tooltip.page.planet=Планета
 gui.tooltip.page.planet_stats=Статистика планеты
+gui.tooltip.page.unknown=Неизвестно
 planet_stat.fleet_size.name=Размер флота
 planet_stat.building_size.name=Количество зданий
 planet_stat.ship_build_speed.name=Скорость строительства кораблей

@@ -32,7 +32,7 @@ public class StarMap implements IWailaBodyProvider {
         int zoomLevel = ((TileEntityMachineStarMap) tileEntity).getZoomLevel();
         String mode = zoomLevel >= 0 && zoomLevel < LEVELS.length
                 ? MOStringHelper.translateToLocal(LEVELS[zoomLevel])
-                : "Unknown";
+                : MOStringHelper.translateToLocal("gui.tooltip.page.unknown");
         currenttip.add(String.format("%s%s: %s%s (%d)", EnumChatFormatting.YELLOW,
                 MOStringHelper.translateToLocal("gui.tooltip.starmap.current_mode"),
                 EnumChatFormatting.WHITE, mode, zoomLevel));
