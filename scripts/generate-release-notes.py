@@ -54,6 +54,7 @@ RUSSIAN_SUMMARIES = {
     "Port configurable Android entity HUD visibility": "Добавлено переключение entity-информации в Android HUD с сохранением включённого значения по умолчанию; переведены новые и ранее отсутствовавшие EN/RU подписи настроек.",
     "Port CE named dialog registry API with legacy compatibility": "Добавлена named-регистрация четырёх общих диалогов по ResourceLocation с сохранением числовых ID и совместимости реализаций IDialogRegistry.",
     "Add CE runtime exception for dialog registry errors": "Добавлен CE-совместимый MORuntimeException; повторные named-dialog IDs отклоняются до изменения числового реестра.",
+    "Port additive CE quest and energy APIs": "Добавлены legacy-safe Quest name/JSON/registry/reward helpers и long-форматирование энергии; сохранены старые 1.7.10 event/constructor contracts и обозначение RF.",
 }
 
 

@@ -111,6 +111,69 @@ def main() -> int:
             "Legacy built-in dialog named registrations",
         )
 
+        quest_api = (JAVA / "api/quest/IQuest.java").read_text(encoding="utf-8")
+        require(
+            quest_api,
+            (
+                "public interface IQuest",
+                "default String getName()",
+                "return getClass().getSimpleName();",
+                "boolean onEvent(QuestStack questStack, Event event, EntityPlayer entityPlayer);",
+                "void addToRewards(QuestStack questStack, EntityPlayer entityPlayer, List<IQuestReward> rewards);",
+            ),
+            "Binary-compatible CE quest name API",
+        )
+        quest_api_code = re.sub(r"//[^\n]*|/\*[\s\S]*?\*/", "", quest_api)
+        if "QuestState" in quest_api_code or re.search(r"^\s*String\s+getName\s*\(\s*\)\s*;", quest_api_code, re.MULTILINE):
+            raise ValueError("The legacy IQuest API must keep its boolean event method and a default, not abstract, name accessor.")
+
+        quest_base = (JAVA / "api/quest/Quest.java").read_text(encoding="utf-8")
+        require(
+            quest_base,
+            (
+                "public abstract class Quest implements IQuest",
+                "protected String title;",
+                "protected int xpReward;",
+                "protected List<IQuestReward> questRewards;",
+                "public Quest(String title, int xpReward)",
+                "public Quest(String title, JsonObject jsonObject)",
+                "this(title, getXpReward(jsonObject));",
+                "public static IQuest getQuestFromName(String name)",
+                "MatterOverdrive.quests.getQuestByName(name)",
+                "public String getName()",
+                "return title;",
+                "public Quest addQuestRewards(IQuestReward... questRewards)",
+                "public Quest addQuestRewards(List<IQuestReward> rewards)",
+                "this.questRewards.addAll(rewards);",
+                'jsonObject.has("xp")',
+                "element.getAsJsonPrimitive().isNumber()",
+            ),
+            "Legacy-compatible CE quest metadata and helper adapters",
+        )
+        if "QuestState" in quest_base:
+            raise ValueError("The Quest overlay must preserve the legacy boolean event/state API.")
+
+        energy_helper = (JAVA / "util/MOEnergyHelper.java").read_text(encoding="utf-8")
+        require(
+            energy_helper,
+            (
+                'public static final String ENERGY_UNIT = " RF";',
+                "public static String formatEnergy(int energy, int capacity)",
+                "public static String formatEnergy(int energy)",
+                "public static String formatEnergy(String prefix, int energy)",
+                "public static String formatEnergy(long energy, long capacity)",
+                "public static String formatEnergy(long energy)",
+                "public static String formatEnergy(String prefix, long energy)",
+                "public static boolean extractExactAmount(IEnergyProvider provider, ForgeDirection direction, int amount, boolean simulate)",
+                "public static boolean isEnergyContainerItem(ItemStack itemStack)",
+                "public static int insertEnergyIntoAdjacentEnergyReceiver(TileEntity tileEntity, int side, int amount, boolean simulate)",
+                "((IEnergyContainerItem) itemStack.getItem()).extractEnergy(itemStack, amount, simulate)",
+            ),
+            "Legacy CoFH RF helper with additive CE long-format overloads",
+        )
+        if "net.minecraftforge.energy" in energy_helper or 'ENERGY_UNIT = " FE"' in energy_helper:
+            raise ValueError("The energy-format API must preserve the 1.7.10 CoFH/RF contract.")
+
         planet_stats = (JAVA / "api/starmap/PlanetStatType.java").read_text(encoding="utf-8")
         actual_stats = re.findall(r'^\s*([A-Z_]+)\("([a-z_]+)"\)', planet_stats, re.MULTILINE)
         if actual_stats != EXPECTED_STATS:
@@ -144,7 +207,7 @@ def main() -> int:
         print(f"FAIL: {error}", file=sys.stderr)
         return 1
 
-    print("PASS: CE planet-stat names, empty weighted stacks, and named dialog registration use additive legacy-safe 1.7.10 APIs.")
+    print("PASS: CE quest helpers, RF formatting, planet-stat names, empty weighted stacks, and named dialog registration retain legacy-safe 1.7.10 APIs.")
     return 0
 
 

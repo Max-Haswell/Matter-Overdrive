@@ -496,6 +496,9 @@ task verifyReleaseVariants {
 				'matteroverdrive/gui/GuiQuestPreview.class'
 			]
 			def requiredLegacySmallCePortClassPaths = [
+				'matteroverdrive/api/quest/IQuest.class',
+				'matteroverdrive/api/quest/Quest.class',
+				'matteroverdrive/util/MOEnergyHelper.class',
 				'matteroverdrive/data/WeightedRandomItemStack.class',
 				'matteroverdrive/api/starmap/PlanetStatType.class',
 				'matteroverdrive/util/MOStringHelper.class',
@@ -716,6 +719,27 @@ task verifyReleaseVariants {
 				requiredLegacySmallCePortClassPaths.each { classPath ->
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing a legacy-safe CE API adapter: " + classPath)
+				}
+				def legacyQuestApiClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/api/quest/IQuest.class'), 'ISO-8859-1')
+				['getName', 'getSimpleName', 'onEvent'].each { token ->
+					if (!legacyQuestApiClassText.contains(token))
+						throw new GradleException("Release IQuest API is missing the additive, legacy-compatible method: " + token)
+				}
+				if (legacyQuestApiClassText.contains('QuestState'))
+					throw new GradleException('Release IQuest API must preserve the legacy boolean quest-event contract.')
+				def legacyQuestBaseClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/api/quest/Quest.class'), 'ISO-8859-1')
+				['getQuestFromName', 'addQuestRewards', 'getName', 'getTitle', 'getAsInt', 'xp'].each { token ->
+					if (!legacyQuestBaseClassText.contains(token))
+						throw new GradleException("Release Quest API overlay is missing its CE adapter: " + token)
+				}
+				def legacyEnergyHelperClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/util/MOEnergyHelper.class'), 'ISO-8859-1')
+				['formatEnergy', ' RF', 'extractExactAmount', '(JJ)Ljava/lang/String;',
+				 '(J)Ljava/lang/String;', '(Ljava/lang/String;J)Ljava/lang/String;'].each { token ->
+					if (!legacyEnergyHelperClassText.contains(token))
+						throw new GradleException("Release energy helper is missing its legacy RF/CE long-format contract: " + token)
 				}
 				def questRewardApiClassText = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/api/quest/IQuestReward.class'), 'ISO-8859-1')
