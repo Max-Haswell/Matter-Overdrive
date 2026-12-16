@@ -42,6 +42,7 @@ RUSSIAN_SUMMARIES = {
     "Guard Security Protocol metadata on the legacy API": "Security Protocol сохраняет legacy API/owner flow; metadata имён и иконок ограничена диапазоном 0–3.",
     "fix(ci): check Security Protocol class after remapping": "Проверка client/server JAR учитывает переименование Minecraft-методов при Forge reobfuscation.",
     "Guard Android part modifiers against invalid metadata": "Модификатор здоровья Rogue Android Parts безопасно ограничивает повреждённую metadata, сохраняя UUID для частей 0–3.",
+    "Guard weapon barrel metadata in legacy renderers": "Имена и иконки стволов используют безопасный fallback для повреждённой metadata; варианты 0–5 и их registry/API остаются прежними.",
 }
 
 

@@ -17,6 +17,7 @@ import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.IIcon;
+import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.oredict.ShapedOreRecipe;
 
@@ -210,16 +211,16 @@ public class WeaponModuleBarrel extends MOBaseItem implements IWeaponModule {
     @Override
     @SideOnly(Side.CLIENT)
     public IIcon getIconFromDamage(int damage) {
-        if (damage >= 0 && damage < icons.length) {
-            return icons[damage];
-        }
-        return null;
+        return icons[getSafeMetadata(damage)];
     }
 
     @Override
     public String getUnlocalizedName(ItemStack itemStack) {
-        int damage = itemStack.getItemDamage();
-        return this.getUnlocalizedName() + "." + names[damage];
+        return this.getUnlocalizedName() + "." + names[getSafeMetadata(itemStack.getItemDamage())];
+    }
+
+    private int getSafeMetadata(int damage) {
+        return MathHelper.clamp_int(damage, 0, names.length - 1);
     }
 
     @Override

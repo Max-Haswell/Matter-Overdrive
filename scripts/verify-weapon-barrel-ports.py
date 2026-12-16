@@ -39,6 +39,7 @@ def language_entries(relative: str) -> dict[str, str]:
 def main() -> int:
     try:
         barrel = read("src/main/java/matteroverdrive/items/weapon/module/WeaponModuleBarrel.java")
+        build = read("build.gradle")
         expected_metadata = {
             "DAMAGE_BARREL_ID": 0,
             "FIRE_BARREL_ID": 1,
@@ -87,6 +88,22 @@ def main() -> int:
         require(
             '":barrel_" + names[i]' in barrel,
             "Barrel subtype icons are not registered through the legacy item icon path.",
+        )
+        require(
+            "private int getSafeMetadata(int damage)" in barrel
+            and "MathHelper.clamp_int(damage, 0, names.length - 1)" in barrel
+            and "return icons[getSafeMetadata(damage)];" in barrel
+            and 'names[getSafeMetadata(itemStack.getItemDamage())]' in barrel,
+            "Invalid barrel metadata must be clamped before icon or localization array lookups.",
+        )
+        require(
+            "icons[damage]" not in barrel and "names[damage]" not in barrel,
+            "Weapon barrel item metadata must never index variant arrays directly.",
+        )
+        require(
+            "['doomsday', 'block', 'ShapedOreRecipe', 'blockGlass', 'gemDilithium', 'getSafeMetadata'].each { token ->" in build
+            and "Release barrel class is missing CE subtype or legacy recipe data" in build,
+            "Both release JARs must contain the bounded barrel metadata adapter.",
         )
 
         omni = read("src/main/java/matteroverdrive/items/weapon/OmniTool.java")

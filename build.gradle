@@ -727,7 +727,7 @@ task verifyReleaseVariants {
 				}
 				def weaponBarrelClassText = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/items/weapon/module/WeaponModuleBarrel.class'), 'ISO-8859-1')
-				['doomsday', 'block', 'ShapedOreRecipe', 'blockGlass', 'gemDilithium'].each { token ->
+				['doomsday', 'block', 'ShapedOreRecipe', 'blockGlass', 'gemDilithium', 'getSafeMetadata'].each { token ->
 					if (!weaponBarrelClassText.contains(token))
 						throw new GradleException("Release barrel class is missing CE subtype or legacy recipe data: " + token)
 				}
