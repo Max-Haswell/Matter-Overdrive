@@ -174,6 +174,62 @@ def main() -> int:
         if "net.minecraftforge.energy" in energy_helper or 'ENERGY_UNIT = " FE"' in energy_helper:
             raise ValueError("The energy-format API must preserve the 1.7.10 CoFH/RF contract.")
 
+        ce_api = (JAVA / "api/MatterOverdriveAPI.java").read_text(encoding="utf-8")
+        require(
+            ce_api,
+            (
+                "public interface MatterOverdriveAPI extends IMOApi",
+                "static MatterOverdriveAPI getInstance()",
+                "return (MatterOverdriveAPI) MOApi.instance();",
+                "IMatterRegistry getMatterRegistry();",
+                "IAndroidStatRegistry getAndroidStatRegistry();",
+                "IDialogRegistry getDialogRegistry();",
+                "IAndroidStatRenderRegistry getAndroidStatRenderRegistry();",
+                "IBionicPartRenderRegistry getBionicStatRenderRegistry();",
+                "IStarmapRenderRegistry getStarmapRenderRegistry();",
+            ),
+            "Legacy-safe CE MatterOverdriveAPI alias",
+        )
+        if ce_api.count("@SideOnly(Side.CLIENT)") != 3:
+            raise ValueError("The CE API's three renderer getters must remain client-only on Forge 1.7.10.")
+        ce_api_code = re.sub(r"//[^\n]*|/\*[\s\S]*?\*/", "", ce_api)
+        if any(token in ce_api_code for token in ("BlockPos", "net.minecraft.util.math", "net.minecraftforge.energy", "CapabilityEnergy")):
+            raise ValueError("The CE API alias must use only the legacy 1.7.10 registry interfaces.")
+
+        legacy_core_api = (JAVA / "core/Api.java").read_text(encoding="utf-8")
+        require(
+            legacy_core_api,
+            (
+                "public abstract class Api implements IMOApi, MatterOverdriveAPI",
+                "public static final Api INSTANCE = new Api()",
+                "public IMatterRegistry getMatterRegistry()",
+                "return MatterOverdrive.matterRegistry;",
+                "public IAndroidStatRegistry getAndroidStatRegistry()",
+                "return MatterOverdrive.statRegistry;",
+                "public IDialogRegistry getDialogRegistry()",
+                "return MatterOverdrive.dialogRegistry;",
+                "public IAndroidStatRenderRegistry getAndroidStatRenderRegistry()",
+                "public IStarmapRenderRegistry getStarmapRenderRegistry()",
+            ),
+            "Shared legacy/CE API singleton",
+        )
+        if "return null;" not in legacy_core_api:
+            raise ValueError("The legacy Bionic renderer getter's existing null behavior must remain unchanged.")
+
+        build_release = (ROOT / "build.gradle").read_text(encoding="utf-8")
+        require(
+            build_release,
+            (
+                "'matteroverdrive/api/MatterOverdriveAPI.class'",
+                "'matteroverdrive/core/Api.class'",
+                "requiredLegacySmallCePortClassPaths.each",
+            ),
+            "Client/server JAR guards for the CE API alias and shared singleton",
+        )
+        workflow = (ROOT / ".github/workflows/build-releases.yml").read_text(encoding="utf-8")
+        if workflow.count("scripts/verify-legacy-small-ce-api-ports.py") != 1:
+            raise ValueError("The CE API alias check must run exactly once in the full release workflow.")
+
         planet_stats = (JAVA / "api/starmap/PlanetStatType.java").read_text(encoding="utf-8")
         actual_stats = re.findall(r'^\s*([A-Z_]+)\("([a-z_]+)"\)', planet_stats, re.MULTILINE)
         if actual_stats != EXPECTED_STATS:
@@ -207,7 +263,7 @@ def main() -> int:
         print(f"FAIL: {error}", file=sys.stderr)
         return 1
 
-    print("PASS: CE quest helpers, RF formatting, planet-stat names, empty weighted stacks, and named dialog registration retain legacy-safe 1.7.10 APIs.")
+    print("PASS: CE API aliases, quest helpers, RF formatting, planet-stat names, empty weighted stacks, and named dialog registration retain legacy-safe 1.7.10 contracts.")
     return 0
 
 

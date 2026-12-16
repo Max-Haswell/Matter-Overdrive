@@ -499,6 +499,8 @@ task verifyReleaseVariants {
 				'matteroverdrive/gui/GuiQuestPreview.class'
 			]
 			def requiredLegacySmallCePortClassPaths = [
+				'matteroverdrive/api/MatterOverdriveAPI.class',
+				'matteroverdrive/core/Api.class',
 				'matteroverdrive/api/quest/IQuest.class',
 				'matteroverdrive/api/quest/Quest.class',
 				'matteroverdrive/util/MOEnergyHelper.class',
