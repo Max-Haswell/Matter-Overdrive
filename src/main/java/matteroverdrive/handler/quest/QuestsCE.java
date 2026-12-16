@@ -24,6 +24,9 @@ public class QuestsCE extends Quests {
 
     @Override
     public void registerQuestAt(Integer id, String name, IQuest quest) {
+        if (registeredQuestInstances.contains(quest)) {
+            throw new RuntimeException(name + " Quest is already registered");
+        }
         super.registerQuestAt(id, name, quest);
         registeredQuestInstances.add(quest);
     }

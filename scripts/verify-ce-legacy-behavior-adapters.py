@@ -209,6 +209,7 @@ def main() -> int:
                 'throw new RuntimeException(name + " Quest is already registered");',
                 "super.registerQuest(name, quest);",
                 "public void registerQuestAt(Integer id, String name, IQuest quest)",
+                'throw new RuntimeException(name + " Quest is already registered");',
                 "super.registerQuestAt(id, name, quest);",
             ),
             "CE duplicate-quest-instance guard on the legacy registry",
@@ -222,10 +223,11 @@ def main() -> int:
             raise ValueError("Quest registry duplicate detection must run before adding the quest to the legacy registry.")
         quest_at = method_body(quests, "public void registerQuestAt(Integer id, String name, IQuest quest)")
         if not (
-            quest_at.find("super.registerQuestAt(id, name, quest);")
+            quest_at.find("registeredQuestInstances.contains(quest)")
+            < quest_at.find("super.registerQuestAt(id, name, quest);")
             < quest_at.find("registeredQuestInstances.add(quest);")
         ):
-            raise ValueError("Quest instances registered at a fixed legacy ID must also be tracked for duplicate detection.")
+            raise ValueError("Fixed-ID quest registration must reject duplicates before updating the legacy registry and track successful instances.")
 
         mod = read("src/main/java/matteroverdrive/MatterOverdrive.java")
         require(
