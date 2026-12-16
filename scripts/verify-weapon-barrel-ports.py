@@ -92,7 +92,7 @@ def main() -> int:
         require(
             "private int getSafeMetadata(int damage)" in barrel
             and "MathHelper.clamp_int(damage, 0, names.length - 1)" in barrel
-            and "return icons[getSafeMetadata(damage)];" in barrel
+            and "return icons == null ? itemIcon : icons[getSafeMetadata(damage)];" in barrel
             and 'names[getSafeMetadata(itemStack.getItemDamage())]' in barrel,
             "Invalid barrel metadata must be clamped before icon or localization array lookups.",
         )

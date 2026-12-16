@@ -211,7 +211,7 @@ public class WeaponModuleBarrel extends MOBaseItem implements IWeaponModule {
     @Override
     @SideOnly(Side.CLIENT)
     public IIcon getIconFromDamage(int damage) {
-        return icons[getSafeMetadata(damage)];
+        return icons == null ? itemIcon : icons[getSafeMetadata(damage)];
     }
 
     @Override

@@ -84,6 +84,7 @@ def shortcode_damage_values(text: str, item_name: str) -> set[int]:
 def main() -> int:
     try:
         guides = GUIDES.read_text(encoding="utf-8")
+        holo_sights = read("src/main/java/matteroverdrive/items/weapon/module/WeaponModuleHoloSights.java")
         en_entries = read("src/main/resources/assets/mo/lang/en_US.lang")
         ru_entries = read("src/main/resources/assets/mo/lang/ru_RU.lang")
 
@@ -103,6 +104,13 @@ def main() -> int:
         legacy_last_entry = guides.index("MatterOverdriveBlocks.chargingStation")
         ce_entry_start = guides.index("// Add CE-era guides only after the legacy entries")
         require(ce_entry_start > legacy_last_entry, "New guide entries must follow all legacy entries to preserve their IDs.")
+        require(
+            'VARIANT_NAMES = {"normal", "wide", "small", "dot"}' in holo_sights
+            and "return damage >= 0 && damage < VARIANT_NAMES.length ? damage : 0;" in holo_sights
+            and "VARIANT_NAMES[getVariant(stack)]" in holo_sights
+            and "return icons == null ? itemIcon : icons[variant];" in holo_sights,
+            "Holo Sight metadata must be bounded before name/icon lookup and tolerate icons not yet registered.",
+        )
 
         for key in (
             "guide.entry.weapon.modules.holo_sights.name",

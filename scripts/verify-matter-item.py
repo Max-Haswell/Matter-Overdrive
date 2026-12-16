@@ -66,7 +66,11 @@ def main() -> int:
         "matterItem = new MatterItem(\"matter\");",
         "matterItem.register();",
         "for (int metadata = 0; metadata < SUB_ITEM_NAMES.length; metadata++)",
+        "metadata >= 0 && metadata < SUB_ITEM_NAMES.length ? metadata : 0",
         "MatterType.values()[getVariantIndex(metadata)]",
+        'SUB_ITEM_NAMES[getVariantIndex(metadata)]',
+        "int metadata = getVariantIndex(damage);",
+        "return icons == null ? itemIcon : icons[metadata];",
     )
     for snippet in required_code:
         if snippet not in item_source + registry_source:
