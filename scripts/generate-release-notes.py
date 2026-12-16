@@ -49,7 +49,8 @@ RUSSIAN_SUMMARIES = {
     "Guard invalid indices in Planet and machine component lists": "Planet безопасно отклоняет некорректные get/remove fleet индексы; MOTileEntityMachine возвращает null для отрицательных/out-of-range component indices, не меняя валидные доступы.",
     "Guard client quest and Star Map indices": "Клиентская синхронизация quest игнорирует некорректные active-quest индексы; оба WAILA пути Star Map безопасно показывают Unknown/Неизвестно для повреждённого zoom.",
     "Localize invalid Star Map zoom fallback": "Fallback для некорректного zoom Star Map локализован на английский и русский в новом и legacy WAILA providers.",
-    "Port CE biostat prerequisite levels": "CE-предпосылки Android-способностей требуют первый уровень родительского навыка; подсказки локализованы и показывают параметры следующего уровня без выхода за максимум.",
+    "Port CE biostat prerequisite levels": "CE-предпосылки Android-способностей требуют первый уровень родительского навыка; локализованные подсказки показывают параметры следующего уровня без выхода за максимум.",
+    "Port CE tooltip presentation and restore Android spawner localization": "В tooltip биостатов добавлено CE-оформление; восстановлены EN/RU-подписи четырёх существующих параметров Rogue Android Spawner без изменения gameplay и значений конфигурации.",
 }
 
 

@@ -474,6 +474,10 @@ gui.redstone_mode.disabled=Отключён
 gui.config.redstone=Сигнал красного камня
 gui.config.owner=Владелец
 gui.config.mnet.address=Адрес
+gui.config.spawn_amount=Количество андроидов
+gui.config.spawn_range=Радиус появления
+gui.config.spawn_delay=Задержка появления [20 тиков = 1 с]
+gui.config.team=Команда в таблице очков
 gui.android_hud.transforming.line.0=Загрузка системы
 gui.android_hud.transforming.line.1=Формирование нейронных связей
 gui.android_hud.transforming.line.2=Настройка нейронных конфигураций

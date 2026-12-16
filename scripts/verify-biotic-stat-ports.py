@@ -119,6 +119,10 @@ def main() -> int:
         "Math.min(rootRequiredLevel, maximumRootLevel)",
         "int previewLevel = Math.max(0, Math.min(level + 1, maxLevel()));",
         "String details = getDetails(previewLevel);",
+        "EnumChatFormatting.BOLD + getDisplayName(android, level)",
+        "EnumChatFormatting.RESET + String.format(\" [%s/%s]\", level, maxLevel())",
+        "EnumChatFormatting.DARK_GREEN.toString() + itemStack.stackSize + \" x \"",
+        "EnumChatFormatting.DARK_AQUA\n                    + MOStringHelper.translateToLocal(\"gui.tooltip.requires\")",
         'MOStringHelper.translateToLocal("gui.tooltip.parent")',
     ):
         if token not in abstract_stat:

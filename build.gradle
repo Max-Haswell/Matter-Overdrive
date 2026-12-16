@@ -982,14 +982,15 @@ task verifyReleaseVariants {
 					'entity.drone.name', 'entity.drone.claimed', 'entity.drone.following', 'entity.drone.parked',
 					'config.client.check_for_updates.name', 'alert.new_update',
 					'info.mo.updater.download', 'info.mo.updater.hover',
-					'gui.microwave.name', 'gui.tooltip.slot.foodfurnace', 'gui.tooltip.parent'
+					'gui.microwave.name', 'gui.tooltip.slot.foodfurnace', 'gui.tooltip.parent',
+					'gui.config.spawn_amount', 'gui.config.spawn_range', 'gui.config.spawn_delay', 'gui.config.team'
 				]
 				['en_US', 'ru_RU'].each { locale ->
 					def localeText = new String(readReleaseEntry(releaseZip,
 							"assets/mo/lang/${locale}.lang"), 'UTF-8')
 					requiredReleaseLocaleKeys.each { key ->
 						if (!localeText.readLines().any { line -> line.startsWith(key + '=') })
-							throw new GradleException("Release ${locale} localization is missing a required item/quest/Drone/update key: " + key)
+							throw new GradleException("Release ${locale} localization is missing a required key: " + key)
 					}
 				}
 				requiredAndroidStationGuiClassPaths.each { classPath ->
@@ -1004,8 +1005,11 @@ task verifyReleaseVariants {
 						'matteroverdrive/data/biostats/AbstractBioticStat.class'), 'ISO-8859-1')
 				if (!bioticRootClass.contains('rootRequiredLevel')
 						|| !bioticRootClass.contains('getRootRequiredLevel')
-						|| !bioticRootClass.contains('gui.tooltip.parent'))
-					throw new GradleException('Release biotic stat class is missing its localized parent prerequisite adapter.')
+						|| !bioticRootClass.contains('gui.tooltip.parent')
+						|| !bioticRootClass.contains('BOLD')
+						|| !bioticRootClass.contains('DARK_GREEN')
+						|| !bioticRootClass.contains('DARK_AQUA'))
+					throw new GradleException('Release biotic stat class is missing CE prerequisite or tooltip presentation adapters.')
 				requiredAndroidPartClassPaths.each { classPath ->
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing the CE melee/ranged Android-part overlay: " + classPath)

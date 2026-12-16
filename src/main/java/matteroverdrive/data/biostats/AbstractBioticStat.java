@@ -112,9 +112,9 @@ public abstract class AbstractBioticStat implements IBionicStat {
 
     @Override
     public void onTooltip(AndroidPlayer android, int level, List<String> list, int mouseX, int mouseY) {
-        String name = getDisplayName(android, level);
+        String name = EnumChatFormatting.BOLD + getDisplayName(android, level);
         if (maxLevel() > 1) {
-            name += String.format(" [%s/%s]", level, maxLevel());
+            name += EnumChatFormatting.RESET + String.format(" [%s/%s]", level, maxLevel());
         }
         list.add(EnumChatFormatting.WHITE + name);
         int previewLevel = Math.max(0, Math.min(level + 1, maxLevel()));
@@ -140,15 +140,16 @@ public abstract class AbstractBioticStat implements IBionicStat {
                     requires += EnumChatFormatting.GRAY + ", ";
                 }
                 if (itemStack.stackSize > 1) {
-                    requires += EnumChatFormatting.WHITE.toString() + itemStack.stackSize + "x";
+                    requires += EnumChatFormatting.DARK_GREEN.toString() + itemStack.stackSize + " x ";
                 }
 
-                requires += EnumChatFormatting.WHITE + "[" + itemStack.getDisplayName() + "]";
+                requires += EnumChatFormatting.DARK_GREEN + itemStack.getDisplayName();
             }
         }
 
         if (!requires.isEmpty()) {
-            list.add(MOStringHelper.translateToLocal("gui.tooltip.requires") + ": " + requires);
+            list.add(EnumChatFormatting.DARK_AQUA
+                    + MOStringHelper.translateToLocal("gui.tooltip.requires") + ": " + requires);
         }
 
         if (competitors.size() > 0) {

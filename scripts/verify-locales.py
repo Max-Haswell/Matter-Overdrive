@@ -43,6 +43,10 @@ REQUIRED_TRANSLATIONS = {
     "planet_stat.population_count.name": ("Population Count", "Население"),
     "planet_stat.happiness.name": ("Happiness", "Уровень счастья"),
     "planet_stat.matter_production.name": ("Matter Production", "Производство материи"),
+    "gui.config.spawn_amount": ("Spawn amount", "Количество андроидов"),
+    "gui.config.spawn_range": ("Spawn radius", "Радиус появления"),
+    "gui.config.spawn_delay": ("Spawn delay [20 ticks = 1 second]", "Задержка появления [20 тиков = 1 с]"),
+    "gui.config.team": ("Scoreboard team", "Команда в таблице очков"),
 }
 
 

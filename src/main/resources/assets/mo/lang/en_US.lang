@@ -510,6 +510,10 @@ gui.redstone_mode.disabled=Disabled
 gui.config.redstone=Redstone
 gui.config.owner=Owner
 gui.config.mnet.address=Address
+gui.config.spawn_amount=Spawn amount
+gui.config.spawn_range=Spawn radius
+gui.config.spawn_delay=Spawn delay [20 ticks = 1 second]
+gui.config.team=Scoreboard team
 
 gui.android_hud.transforming.line.0=Booting up System
 gui.android_hud.transforming.line.1=Constructing Neural Pathways
