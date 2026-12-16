@@ -180,6 +180,9 @@ jobs:
       - name: Validate legacy CE GUI and starmap compatibility ports
         run: python3 scripts/verify-legacy-gui-starmap-ports.py
 
+      - name: Validate selective CE behavior adapters on legacy tile and quest APIs
+        run: python3 scripts/verify-ce-legacy-behavior-adapters.py
+
       - name: Validate legacy transporter destination-list highlighting and tooltips
         run: python3 scripts/verify-transporter-destination-list.py
 

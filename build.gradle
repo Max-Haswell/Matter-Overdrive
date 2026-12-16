@@ -508,6 +508,17 @@ task verifyReleaseVariants {
 				'matteroverdrive/starmap/data/SpaceBody.class',
 				'matteroverdrive/starmap/data/Planet.class'
 			]
+			def requiredCeLegacyBehaviorAdapterClassPaths = [
+				'matteroverdrive/blocks/BlockMatterRecyclerCE.class',
+				'matteroverdrive/blocks/BlockChargingStationCE.class',
+				'matteroverdrive/tile/TileEntityMachineMatterRecyclerCE.class',
+				'matteroverdrive/tile/TileEntityMachineChargingStationCE.class',
+				'matteroverdrive/handler/quest/QuestsCE.class',
+				'matteroverdrive/data/MinimapEntityInfo.class',
+				'matteroverdrive/init/MatterOverdriveBlocks.class',
+				'matteroverdrive/handler/GuiHandler.class',
+				'matteroverdrive/MatterOverdrive.class'
+			]
 			def requiredWeaponBarrelClassPaths = [
 				'matteroverdrive/items/weapon/module/WeaponModuleBarrel.class',
 				'matteroverdrive/items/weapon/OmniTool.class',
@@ -719,6 +730,31 @@ task verifyReleaseVariants {
 				requiredLegacySmallCePortClassPaths.each { classPath ->
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing a legacy-safe CE API adapter: " + classPath)
+				}
+				requiredCeLegacyBehaviorAdapterClassPaths.each { classPath ->
+					if (releaseZip.getEntry(classPath) == null)
+						throw new GradleException("Release is missing a selective legacy CE behavior adapter: " + classPath)
+				}
+				def recyclerBehaviorClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/tile/TileEntityMachineMatterRecyclerCE.class'), 'ISO-8859-1')
+				['isRecycling', 'getRedstoneActive', 'Muffler'].each { token ->
+					if (!recyclerBehaviorClassText.contains(token))
+						throw new GradleException("Release Recycler adapter is missing CE behavior: " + token)
+				}
+				def chargingRangeClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/tile/TileEntityMachineChargingStationCE.class'), 'ISO-8859-1')
+				if (!chargingRangeClassText.contains('getRange') || !chargingRangeClassText.contains('getRage'))
+					throw new GradleException('Release Charging Station adapter must expose getRange and preserve getRage.')
+				def questsAdapterClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/handler/quest/QuestsCE.class'), 'ISO-8859-1')
+				if (!questsAdapterClassText.contains('registeredQuestInstances')
+						|| !questsAdapterClassText.contains('Quest is already registered'))
+					throw new GradleException('Release quest registry is missing its duplicate-instance guard.')
+				def minimapAdapterClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/data/MinimapEntityInfo.class'), 'ISO-8859-1')
+				['writeBoolean', 'writeInt', 'readBoolean', 'readInt'].each { token ->
+					if (!minimapAdapterClassText.contains(token))
+						throw new GradleException("Release minimap marker changed its legacy boolean/int wire contract: " + token)
 				}
 				def legacyQuestApiClassText = new String(readReleaseEntry(releaseZip,
 						'matteroverdrive/api/quest/IQuest.class'), 'ISO-8859-1')

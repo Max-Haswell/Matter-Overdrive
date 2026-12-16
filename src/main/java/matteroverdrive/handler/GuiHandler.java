@@ -57,6 +57,7 @@ public class GuiHandler implements IGuiHandler {
             registerGui(TileEntityMachineNetworkSwitch.class, GuiNetworkSwitch.class);
             registerGui(TileEntityMachineTransporter.class, GuiTransporter.class);
             registerGui(TileEntityMachineMatterRecycler.class, GuiRecycler.class);
+            registerGui(TileEntityMachineMatterRecyclerCE.class, GuiRecycler.class);
             registerGui(TileEntityMicrowave.class, GuiMicrowave.class);
             registerGui(TileEntityMachineSpacetimeAccelerator.class, GuiSpacetimeAccelerator.class);
             registerGuiAndContainer(TileEntityMachineFusionReactorController.class, GuiFusionReactor.class, ContainerFusionReactor.class);
@@ -64,6 +65,7 @@ public class GuiHandler implements IGuiHandler {
             registerGuiAndContainer(TileEntityMachineStarMap.class, GuiStarMap.class, ContainerStarMap.class);
             registerGui(TileEntityHoloSign.class, GuiHoloSign.class);
             registerGui(TileEntityMachineChargingStation.class, GuiChargingStation.class);
+            registerGui(TileEntityMachineChargingStationCE.class, GuiChargingStation.class);
             registerGuiAndContainer(TileEntityInscriber.class, GuiInscriber.class, ContainerInscriber.class);
             registerGui(TileEntityMachineContractMarket.class, GuiContractMarket.class);
             registerGuiAndContainer(TileEntityAndroidSpawner.class, GuiAndroidSpawner.class, ContainerAndroidSpawner.class);

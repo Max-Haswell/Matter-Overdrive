@@ -110,10 +110,10 @@ public class MatterOverdriveBlocks {
         gravitational_stabilizer = new BlockGravitationalStabilizer(Material.iron, "gravitational_stabilizer");
         fusion_reactor_controller = new BlockFusionReactorController(Material.iron, "fusion_reactor_controller");
         fusion_reactor_coil = new BlockFusionReactorCoil(Material.iron, "fusion_reactor_coil");
-        recycler = new BlockMatterRecycler(Material.iron, "matter_recycler");
+        recycler = new BlockMatterRecyclerCE(Material.iron, "matter_recycler");
         androidStation = new BlockAndroidStation(Material.iron, "android_station");
         starMap = new BlockStarMap(Material.iron, "star_map");
-        chargingStation = new BlockChargingStation(Material.iron, "charging_station");
+        chargingStation = new BlockChargingStationCE(Material.iron, "charging_station");
         heavy_matter_pipe = new BlockHeavyMatterPipe(Material.iron, "heavy_matter_pipe");
         holoSign = new BlockHoloSign(Material.iron, "holo_sign");
         forceGlass = new ForceGlass(Material.glass, "force_glass");

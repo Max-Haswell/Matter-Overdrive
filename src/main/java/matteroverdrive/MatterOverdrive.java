@@ -16,6 +16,7 @@ import matteroverdrive.entity.player.AndroidPlayer;
 import matteroverdrive.data.quest.logic.QuestLogicBecomeAndroidConversation;
 import matteroverdrive.handler.*;
 import matteroverdrive.handler.quest.Quests;
+import matteroverdrive.handler.quest.QuestsCE;
 import matteroverdrive.imc.MOIMCHandler;
 import matteroverdrive.init.*;
 import matteroverdrive.matter_network.MatterNetworkRegistry;
@@ -89,7 +90,7 @@ public class MatterOverdrive {
         matterRegistrationHandler = new MatterRegistrationHandler(event.getModConfigurationDirectory().getAbsolutePath() + File.separator + "MatterMegadrive" + File.separator + "Registry" + ".matter");
         weaponFactory = new WeaponFactory();
         androidPartsFactory = new AndroidPartsFactory();
-        quests = new Quests();
+        quests = new QuestsCE();
         questFactory = new QuestFactory();
         dialogFactory = new DialogFactory(dialogRegistry);
         blockHandler = new BlockHandler();
