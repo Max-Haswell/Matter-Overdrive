@@ -3,7 +3,6 @@ package matteroverdrive.container.slot;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import matteroverdrive.client.render.HoloIcon;
-import matteroverdrive.data.inventory.PatternStorageSlot;
 import matteroverdrive.data.inventory.Slot;
 import net.minecraft.inventory.IInventory;
 import net.minecraft.item.ItemStack;
@@ -43,8 +42,6 @@ public class SlotInventory extends MOSlot {
     @Override
     public void onSlotChanged() {
         super.onSlotChanged();
-        if (slot instanceof PatternStorageSlot) {
-            ((PatternStorageSlot) slot).onSlotChanged();
-        }
+        slot.onSlotChanged();
     }
 }

@@ -44,6 +44,7 @@ public class PatternStorageSlot extends Slot {
     }
 
     /** Notify the owning legacy machine when this drive slot changes. */
+    @Override
     public void onSlotChanged() {
         if (database != null) {
             database.onPatternStorageChange(storageId);

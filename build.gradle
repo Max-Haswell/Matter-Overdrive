@@ -498,6 +498,20 @@ task verifyReleaseVariants {
 				'matteroverdrive/gui/pages/PageActiveQuests.class',
 				'matteroverdrive/gui/GuiQuestPreview.class'
 			]
+			def requiredLegacySlotBinaryTokens = [
+				'<init>', '(Z)V',
+				'isValidForSlot', '(Lnet/minecraft/item/ItemStack;)Z',
+				'getHoloIcon', '()Lmatteroverdrive/client/render/HoloIcon;',
+				'getItem', '()Lnet/minecraft/item/ItemStack;',
+				'setItem', '(Lnet/minecraft/item/ItemStack;)V',
+				'getId', '()I', 'setId', '(I)V',
+				'drops', '()Z', 'setDrops', '(Z)V',
+				'keepOnDismantle', '()Z', 'isMainSlot', '()Z', 'setMainSlot', '(Z)V',
+				'setKeepOnDismante', '(Z)V', 'getMaxStackSize', '()I',
+				'getUnlocalizedTooltip', '()Ljava/lang/String;',
+				'setSendToClient', '(Z)Lmatteroverdrive/data/inventory/Slot;',
+				'sendsToClient', 'onSlotChanged', '()V'
+			]
 			def requiredLegacySmallCePortClassPaths = [
 				'matteroverdrive/api/MatterOverdriveAPI.class',
 				'matteroverdrive/core/Api.class',
@@ -506,6 +520,9 @@ task verifyReleaseVariants {
 				'matteroverdrive/util/MOEnergyHelper.class',
 				'matteroverdrive/data/WeightedRandomItemStack.class',
 				'matteroverdrive/api/starmap/PlanetStatType.class',
+				'matteroverdrive/data/inventory/Slot.class',
+				'matteroverdrive/data/inventory/PatternStorageSlot.class',
+				'matteroverdrive/container/slot/SlotInventory.class',
 				'matteroverdrive/util/MOStringHelper.class',
 				'matteroverdrive/gui/element/ElementTaskList.class',
 				'matteroverdrive/gui/element/ElementTextList.class',
@@ -751,6 +768,24 @@ task verifyReleaseVariants {
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing a legacy-safe CE API adapter: " + classPath)
 				}
+				def logicalSlotClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/data/inventory/Slot.class'), 'ISO-8859-1')
+				requiredLegacySlotBinaryTokens.each { token ->
+					if (!logicalSlotClassText.contains(token))
+						throw new GradleException("Release logical machine slot changed a legacy method/token contract: " + token)
+				}
+				def patternStorageSlotClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/data/inventory/PatternStorageSlot.class'), 'ISO-8859-1')
+				if (!patternStorageSlotClassText.contains('onSlotChanged')
+						|| !patternStorageSlotClassText.contains('<init>')
+						|| !patternStorageSlotClassText.contains('(Z)V'))
+					throw new GradleException('Release Pattern Storage slot is missing its callback or original boolean constructor.')
+				def slotInventoryClassText = new String(readReleaseEntry(releaseZip,
+						'matteroverdrive/container/slot/SlotInventory.class'), 'ISO-8859-1')
+				if (!slotInventoryClassText.contains('onSlotChanged')
+						|| !slotInventoryClassText.contains('matteroverdrive/data/inventory/Slot')
+						|| !slotInventoryClassText.contains('(Lnet/minecraft/inventory/IInventory;Lmatteroverdrive/data/inventory/Slot;II)V'))
+					throw new GradleException('Release SlotInventory is missing the generic legacy slot callback bridge.')
 				requiredCeLegacyBehaviorAdapterClassPaths.each { classPath ->
 					if (releaseZip.getEntry(classPath) == null)
 						throw new GradleException("Release is missing a selective legacy CE behavior adapter: " + classPath)
