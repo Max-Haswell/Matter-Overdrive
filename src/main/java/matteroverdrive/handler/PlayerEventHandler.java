@@ -69,6 +69,13 @@ public class PlayerEventHandler {
             }
         }
 
+        if (event.phase.equals(TickEvent.Phase.END) && event.side == Side.SERVER) {
+            AndroidPlayer androidPlayer = AndroidPlayer.get(event.player);
+            if (androidPlayer != null && androidPlayer.isAndroid() && AndroidPlayer.REMOVE_POTION_EFFECTS) {
+                event.player.clearActivePotions();
+            }
+        }
+
         //used to stop the item refreshing when using weapons and changing their data
         //this also happens on SMP and stops the beam weapons from working properly
         //Minecraft stops he using of items each time they change their NBT. This makes is so the weapons refresh and jitter.

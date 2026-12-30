@@ -3,7 +3,6 @@ package matteroverdrive.entity.player;
 import cofh.api.energy.IEnergyContainerItem;
 import cofh.api.energy.IEnergyStorage;
 import com.google.common.collect.Multimap;
-import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import matteroverdrive.MatterOverdrive;
@@ -53,8 +52,6 @@ import net.minecraftforge.event.entity.living.LivingFallEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import org.apache.logging.log4j.Level;
-import com.emoniph.witchery.common.ExtendedPlayer;
-import com.emoniph.witchery.util.TransformCreature;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -352,6 +349,9 @@ public class AndroidPlayer implements IEnergyStorage, IAndroid {
         if (isAndroid) {
             previousBionicPatts = new ItemStack[5];
             manageStatAttributeModifiers();
+            if (REMOVE_POTION_EFFECTS && player != null) {
+                player.clearActivePotions();
+            }
         } else {
             clearAllStatAttributeModifiers();
             clearAllEquipmentAttributeModifiers();
@@ -437,6 +437,7 @@ public class AndroidPlayer implements IEnergyStorage, IAndroid {
     public void onAndroidTick(Side side) {
         if (side.isServer()) {
             if (isAndroid()) {
+                managePotionEffects();
                 if (getEnergyStored() > 0) {
                     if (getPlayer().getFoodStats().needFood() && getEnergyStored() > 0) {
                         int foodNeeded = 20 - getPlayer().getFoodStats().getFoodLevel();
@@ -445,7 +446,6 @@ public class AndroidPlayer implements IEnergyStorage, IAndroid {
                     }
 
                     manageHasPower();
-                    managePotionEffects();
                 } else if (getEnergyStored() <= 0) {
                     manageOutOfPower();
                 }
@@ -693,16 +693,8 @@ public class AndroidPlayer implements IEnergyStorage, IAndroid {
     }
 
     private void managePotionEffects() {
-        if (isAndroid() && REMOVE_POTION_EFFECTS) {
-            if (Loader.isModLoaded("witchery")) {
-                ExtendedPlayer playerEx = ExtendedPlayer.get(player);
-                TransformCreature creatureType = playerEx.getCreatureType();
-                if (creatureType != TransformCreature.WOLFMAN && creatureType != TransformCreature.WOLF) {
-                        player.clearActivePotions();
-                }
-            } else {
-                player.clearActivePotions();
-            }
+        if (isAndroid() && REMOVE_POTION_EFFECTS && player != null) {
+            player.clearActivePotions();
         }
     }
 
