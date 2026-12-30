@@ -35,6 +35,9 @@ public class PacketPatternMonitorCommands extends TileEntityUpdatePacket {
         command = buf.readInt();
         if (command == COMMAND_REQUEST) {
             int size = buf.readInt();
+            if (size < 0 || size > 4096) {
+                size = 0;
+            }
             for (int i = 0; i < size; i++) {
                 patterns.add(new ItemPattern(buf));
             }

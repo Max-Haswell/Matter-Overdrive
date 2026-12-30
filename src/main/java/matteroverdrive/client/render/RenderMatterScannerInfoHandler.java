@@ -39,11 +39,12 @@ public class RenderMatterScannerInfoHandler implements IWorldLastRenderer {
     public void onRenderWorldLast(RenderHandler renderHandler, RenderWorldLastEvent event) {
         ItemStack heldItem = Minecraft.getMinecraft().thePlayer.getHeldItem();
 
+        AndroidPlayer androidPlayer = AndroidPlayer.get(Minecraft.getMinecraft().thePlayer);
         if (isScanning(heldItem)) {
             glPushMatrix();
             renderInfo(Minecraft.getMinecraft().thePlayer, heldItem, event.partialTicks);
             glPopMatrix();
-        } else if (AndroidPlayer.get(Minecraft.getMinecraft().thePlayer).isAndroid()) {
+        } else if (androidPlayer != null && androidPlayer.isAndroid()) {
             renderInfo(Minecraft.getMinecraft().thePlayer, Minecraft.getMinecraft().objectMouseOver, null, event.partialTicks);
         }
     }

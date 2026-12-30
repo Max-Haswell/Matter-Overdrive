@@ -172,7 +172,8 @@ public class EntityVillagerMadScientist extends EntityVillager implements IDialo
             MatterOverdrive.dialogFactory.addOnlyVisibleOptions(player, this, mainJunkieMessage, canYouConvert, MatterOverdriveDialogs.trade, cocktailOfAscension, cocktailOfAscensionComplete, MatterOverdriveDialogs.quitMessage);
             return mainJunkieMessage;
         } else {
-            if (AndroidPlayer.get(player).isAndroid()) {
+            AndroidPlayer androidPlayer = AndroidPlayer.get(player);
+            if (androidPlayer != null && androidPlayer.isAndroid()) {
                 DialogMessage mainAndroidMessage = new DialogMessageRandom();
                 mainAndroidMessage.loadMessageFromLocalization("dialog.mad_scientist.main.line.android");
                 mainAndroidMessage.addOption(whatDidYouDo);
@@ -221,7 +222,10 @@ public class EntityVillagerMadScientist extends EntityVillager implements IDialo
             for (QuestStack questStack : extendedProperties.getQuestData().getActiveQuests()) {
                 if (questStack.getQuest() == MatterOverdriveQuests.punyHumans) {
                     questStack.markComplited(player, false);
-                    AndroidPlayer.get(player).startConversion();
+                    AndroidPlayer androidPlayer2 = AndroidPlayer.get(player);
+                    if (androidPlayer2 != null) {
+                        androidPlayer2.startConversion();
+                    }
                 }
             }
         }

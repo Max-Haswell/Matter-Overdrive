@@ -15,7 +15,16 @@ public class EnumConfigProperty extends GuiConfigEntries.SelectValueEntry {
     @Override
     public void updateValueButtonText() {
         super.updateValueButtonText();
-        btnValue.displayString = configElement.getValidValues()[Integer.parseInt(getCurrentValue())];
+        int index = 0;
+        try {
+            index = Integer.parseInt(getCurrentValue());
+        } catch (NumberFormatException ignored) {
+        }
+        String[] validValues = configElement.getValidValues();
+        if (index < 0 || index >= validValues.length) {
+            index = 0;
+        }
+        btnValue.displayString = validValues[index];
     }
 
     private static Map<Object, String> getSelectableValues(IConfigElement configElement) {

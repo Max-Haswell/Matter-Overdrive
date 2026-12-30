@@ -29,7 +29,7 @@ public class GravitationalStabilizerBeamParticle extends EntityFX {
         this.to = to;
         this.up = up;
         this.orbitRadius = orbitRadius + (rand.nextFloat() * orbitRadius * 0.5f);
-        startTime = rand.nextInt(time);
+        startTime = time > 0 ? rand.nextInt(time) : 0;
         this.particleIcon = new IconHolder(0, 0, 32f / 128f, 32f / 128f, 32, 32);
     }
 

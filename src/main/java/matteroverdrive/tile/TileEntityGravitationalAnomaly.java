@@ -152,9 +152,10 @@ public class TileEntityGravitationalAnomaly extends MOTileEntity implements ISca
 
         double distanceSq = entityPos.squareDistanceTo(blockPos);
         if (distanceSq < rangeSq) {
+            AndroidPlayer androidPlayer = AndroidPlayer.get(Minecraft.getMinecraft().thePlayer);
             if ((Minecraft.getMinecraft().thePlayer.getEquipmentInSlot(3) != null && Minecraft.getMinecraft().thePlayer.getEquipmentInSlot(3).getItem() instanceof SpacetimeEqualizer)
                     || Minecraft.getMinecraft().thePlayer.capabilities.disableDamage
-                    || AndroidPlayer.get(Minecraft.getMinecraft().thePlayer).isUnlocked(MatterOverdriveBioticStats.equalizer, 0))
+                    || (androidPlayer != null && androidPlayer.isUnlocked(MatterOverdriveBioticStats.equalizer, 0)))
                 return;
 
             double acceleration = getAcceleration(distanceSq);

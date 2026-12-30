@@ -75,14 +75,15 @@ public abstract class GuideElementTextAbstract extends GuideElementAbstract {
     }
 
     protected TextChunk handleShortCode(Map<String, String> shortcodeMap) {
-        if (shortcodeMap.get("type").equalsIgnoreCase("block") || shortcodeMap.get("type").equalsIgnoreCase("item")) {
+        String type = shortcodeMap.get("type");
+        if (type != null && (type.equalsIgnoreCase("block") || type.equalsIgnoreCase("item"))) {
             ItemStack stack = shortCodeToStack(shortcodeMap);
             if (stack != null) {
                 String guideName = shortcodeMap.containsKey("guide") ? shortcodeMap.get("guide") : null;
-                int guidePage = shortcodeMap.containsKey("page") ? Integer.parseInt(shortcodeMap.get("page")) : 0;
+                int guidePage = shortcodeMap.containsKey("page") ? parseIntSafe(shortcodeMap.get("page"), 0) : 0;
                 return new ItemstackTextLinkChunk(EnumChatFormatting.GREEN + stack.getDisplayName() + EnumChatFormatting.RESET, getFontRenderer(), stack, guideName, guidePage);
             }
-        } else if (shortcodeMap.get("type").equalsIgnoreCase("rf")) {
+        } else if (type != null && type.equalsIgnoreCase("rf")) {
             if (shortcodeMap.containsKey("itemType"))
                 shortcodeMap.put("type", shortcodeMap.get("itemType"));
 
@@ -90,10 +91,10 @@ public abstract class GuideElementTextAbstract extends GuideElementAbstract {
             if (stack != null && stack.getItem() != null && stack.getItem() instanceof IEnergyContainerItem) {
                 return new TextChunk(((IEnergyContainerItem) stack.getItem()).getMaxEnergyStored(stack) + MOEnergyHelper.ENERGY_UNIT, getFontRenderer());
             }
-        } else if (shortcodeMap.get("type").equalsIgnoreCase("guide")) {
+        } else if (type != null && type.equalsIgnoreCase("guide")) {
             MOGuideEntry entry = MatterOverdriveGuide.findGuide(shortcodeMap.get("name"));
             if (entry != null) {
-                int page = shortcodeMap.containsKey("page") ? Integer.parseInt(shortcodeMap.get("page")) : 0;
+                int page = shortcodeMap.containsKey("page") ? parseIntSafe(shortcodeMap.get("page"), 0) : 0;
                 return new GuideTextLinkChunk(EnumChatFormatting.YELLOW + entry.getDisplayName() + EnumChatFormatting.RESET, getFontRenderer(), entry, page);
             }
         }

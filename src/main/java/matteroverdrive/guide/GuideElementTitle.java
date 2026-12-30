@@ -27,7 +27,7 @@ public class GuideElementTitle extends GuideElementTextAbstract {
     protected void loadContent(MOGuideEntry entry, Element element, int width, int height) {
         title = handleVariables(element.getTextContent(), entry);
         if (element.hasAttribute("size")) {
-            size = Double.parseDouble(element.getAttribute("size"));
+            size = parseDoubleSafe(element.getAttribute("size"), size);
         }
 
         this.width = width;

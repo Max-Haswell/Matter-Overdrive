@@ -7,6 +7,7 @@ import matteroverdrive.util.math.MOMathHelper;
 import net.minecraft.block.Block;
 import net.minecraft.client.renderer.RenderBlocks;
 import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.IBlockAccess;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -37,7 +38,8 @@ public class RendererBlockPipe implements ISimpleBlockRenderingHandler {
     public boolean renderWorldBlock(IBlockAccess world, int x, int y, int z, Block block, int modelId, RenderBlocks renderer) {
         int meta = world.getBlockMetadata(x, y, z);
         IIcon icon = block.getIcon(world, x, y, z, meta);
-        int connections = ((TileEntityPipe) world.getTileEntity(x, y, z)).getConnectionsMask();
+        TileEntity tileEntity = world.getTileEntity(x, y, z);
+        int connections = tileEntity instanceof TileEntityPipe ? ((TileEntityPipe) tileEntity).getConnectionsMask() : 0;
         int brightness = block.getMixedBrightnessForBlock(world, x, y, z);
         renderPipe(x, y, z, block, connections, icon, brightness);
         return true;

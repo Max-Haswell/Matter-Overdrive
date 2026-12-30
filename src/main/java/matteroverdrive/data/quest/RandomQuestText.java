@@ -24,7 +24,7 @@ public class RandomQuestText extends GenericQuest {
             data = new NBTTagCompound();
             questStack.setTagCompound(data);
         }
-        data.setShort("Variation", (short) random.nextInt(variationsCount));
+        data.setShort("Variation", (short) (variationsCount > 0 ? random.nextInt(variationsCount) : 0));
     }
 
     @Override

@@ -1,5 +1,7 @@
 package matteroverdrive.client.render.utils;
 
+import matteroverdrive.util.MOLog;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -103,12 +105,18 @@ public class MO_WavefrontObject implements IModelCustomNamed {
 						currentGroupObject = new S_GroupObject("Default");
 					}
 					
-					S_Face face = parseFace(currentLine, lineCount);
+					S_Face face;
+					try {
+						face = parseFace(currentLine, lineCount);
+					} catch (RuntimeException e) {
+						MOLog.warn("Skipping malformed face at line %d in %s: %s", lineCount, fileName, e.getMessage());
+						continue;
+					}
 					
 					if(face != null) {
 						currentGroupObject.faces.add(face);
 					}
-				} else if(currentLine.startsWith("g ") | currentLine.startsWith("o ")) {
+				} else if(currentLine.startsWith("g ") || currentLine.startsWith("o ")) {
 					S_GroupObject group = parseGroupObject(currentLine, lineCount);
 					
 					if(group != null) {

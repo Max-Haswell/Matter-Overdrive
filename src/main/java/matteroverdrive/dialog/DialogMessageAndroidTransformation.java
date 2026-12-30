@@ -78,7 +78,10 @@ public class DialogMessageAndroidTransformation extends DialogMessage {
             }
         }
 
-        AndroidPlayer.get(player).startConversion();
+        AndroidPlayer androidPlayer = AndroidPlayer.get(player);
+        if (androidPlayer != null) {
+            androidPlayer.startConversion();
+        }
         player.closeScreen();
     }
 

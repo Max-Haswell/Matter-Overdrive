@@ -109,7 +109,10 @@ public class QuestLogicBecomeAndroid extends AbstractQuestLogic {
             }
         }
 
-        AndroidPlayer.get(entityPlayer).startConversion();
+        AndroidPlayer androidPlayer = AndroidPlayer.get(entityPlayer);
+        if (androidPlayer != null) {
+            androidPlayer.startConversion();
+        }
         entityPlayer.closeScreen();
     }
 

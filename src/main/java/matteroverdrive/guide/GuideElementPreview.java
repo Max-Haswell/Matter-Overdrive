@@ -37,13 +37,13 @@ public class GuideElementPreview extends GuideElementAbstract {
         } else if (entry.getStackIcons() != null && entry.getStackIcons().length > 0) {
             int index = random.nextInt(entry.getStackIcons().length);
             if (element.hasAttribute("index")) {
-                index = Integer.parseInt(element.getAttribute("index"));
+                index = parseIntSafe(element.getAttribute("index"), index);
             }
             index = MathHelper.clamp_int(index, 0, entry.getStackIcons().length - 1);
             itemStack = entry.getStackIcons()[index];
         }
         if (element.hasAttribute("size")) {
-            size = Double.parseDouble(element.getAttribute("size"));
+            size = parseDoubleSafe(element.getAttribute("size"), size);
         }
         this.height = (int) (16 * size);
         this.width = (int) (16 * size);

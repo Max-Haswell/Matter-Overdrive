@@ -50,6 +50,14 @@ public class WorldPosition2D implements Serializable {
         return Math.abs(this.x - x) + Math.abs(this.z - z);
     }
 
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (!(obj instanceof WorldPosition2D)) return false;
+        WorldPosition2D other = (WorldPosition2D) obj;
+        return x == other.x && z == other.z;
+    }
+
     public int hashCode() {
         return this.x & 4095 | this.z & '\uff00';
     }

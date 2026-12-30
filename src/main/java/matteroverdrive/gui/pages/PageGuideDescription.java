@@ -189,12 +189,19 @@ public class PageGuideDescription extends ElementBaseGroup {
 
         if (guideID >= 0) {
             MOGuideEntry entry = MatterOverdriveGuide.getQuide(guideID);
+            if (entry == null) {
+                return;
+            }
             InputStream descriptionStream = entry.getDescriptionStream();
             if (descriptionStream != null) {
                 try {
                     Document document = builder.parse(descriptionStream);
                     document.normalize();
                     Element rootNode = (Element) document.getElementsByTagName("entry").item(0);
+                    if (rootNode == null) {
+                        MOLog.warn("Guide entry %s has no entry element", entry.getDisplayName());
+                        return;
+                    }
                     NodeList pagesNodes = rootNode.getElementsByTagName("page");
                     Map<String, String> stylesheetMap = loadStyleSheetMap(rootNode);
 
@@ -209,6 +216,11 @@ public class PageGuideDescription extends ElementBaseGroup {
                     MOLog.log(Level.ERROR, e, "XML for guide entry %s is not valid", entry.getDisplayName());
                 } catch (IOException e) {
                     MOLog.log(Level.ERROR, e, "there was a problem reading language file for entry %s", entry.getDisplayName());
+                } finally {
+                    try {
+                        descriptionStream.close();
+                    } catch (IOException ignored) {
+                    }
                 }
             } else {
                 MOLog.warn("Guide Entry file for %s missing at: %s", entry.getDisplayName(), entry.getDescriptionPath("language"));

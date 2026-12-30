@@ -23,6 +23,9 @@ public class MouseHandler {
                 GuiAndroidHud.radialDeltaX /= mag;
                 GuiAndroidHud.radialDeltaY /= mag;
             }
+        } else {
+            GuiAndroidHud.radialDeltaX = 0;
+            GuiAndroidHud.radialDeltaY = 0;
         }
         if (Minecraft.getMinecraft().thePlayer != null && Minecraft.getMinecraft().thePlayer.getHeldItem() != null && Minecraft.getMinecraft().thePlayer.getHeldItem().getItem() instanceof IWeapon) {
             if (event.button == 0 && event.buttonstate) {

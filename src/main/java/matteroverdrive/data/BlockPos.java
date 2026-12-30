@@ -84,12 +84,12 @@ public class BlockPos implements Comparable<BlockPos>, Serializable {
             return false;
         } else {
             BlockPos blockPos = (BlockPos) obj;
-            return blockPos.x == this.x & blockPos.y == this.y & blockPos.z == this.z & blockPos.orientation == this.orientation;
+            return blockPos.x == this.x && blockPos.y == this.y && blockPos.z == this.z && blockPos.orientation == this.orientation;
         }
     }
 
     public boolean equals(BlockPos blockPos) {
-        return blockPos != null && blockPos.x == this.x & blockPos.y == this.y & blockPos.z == this.z & blockPos.orientation == this.orientation;
+        return blockPos != null && blockPos.x == this.x && blockPos.y == this.y && blockPos.z == this.z && blockPos.orientation == this.orientation;
     }
 
     public int hashCode() {

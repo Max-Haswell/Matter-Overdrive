@@ -25,7 +25,8 @@ public abstract class BionicPart extends MOBaseItem implements IBionicPart {
 
     public void addDetails(ItemStack itemstack, EntityPlayer player, List infos) {
         super.addDetails(itemstack, player, infos);
-        Multimap<String, AttributeModifier> multimap = getModifiers(AndroidPlayer.get(player), itemstack);
+        AndroidPlayer androidPlayer = AndroidPlayer.get(player);
+        Multimap<String, AttributeModifier> multimap = androidPlayer != null ? getModifiers(androidPlayer, itemstack) : null;
         if (multimap != null) {
             multimap.values().stream()
                     .forEach(modifier -> {

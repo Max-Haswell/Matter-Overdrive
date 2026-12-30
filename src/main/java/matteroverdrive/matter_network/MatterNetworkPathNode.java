@@ -27,7 +27,7 @@ public class MatterNetworkPathNode {
             return false;
         }
         MatterNetworkPathNode bp = (MatterNetworkPathNode) obj;
-        return bp.x == x & bp.y == y & bp.z == z;
+        return bp.x == x && bp.y == y && bp.z == z;
     }
 
     @Override
@@ -38,6 +38,6 @@ public class MatterNetworkPathNode {
     // so compiler will optimize
     public boolean equals(BlockPos bp) {
 
-        return bp != null && bp.x == x & bp.y == y & bp.z == z;
+        return bp != null && bp.x == x && bp.y == y && bp.z == z;
     }
 }

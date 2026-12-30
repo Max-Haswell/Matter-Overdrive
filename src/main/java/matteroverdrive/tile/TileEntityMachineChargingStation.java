@@ -45,11 +45,12 @@ public class TileEntityMachineChargingStation extends MOTileEntityMachineEnergy 
             AxisAlignedBB radius = AxisAlignedBB.getBoundingBox(xCoord - range, yCoord - range, zCoord - range, xCoord + range, yCoord + range, zCoord + range);
             List<EntityPlayer> players = worldObj.getEntitiesWithinAABB(EntityPlayer.class, radius);
             for (EntityPlayer player : players) {
-                if (AndroidPlayer.get(player).isAndroid()) {
+                AndroidPlayer androidPlayer = AndroidPlayer.get(player);
+                if (androidPlayer != null && androidPlayer.isAndroid()) {
                     int required = getRequiredEnergy(player, range);
                     int max = Math.min(getEnergyStored(ForgeDirection.UNKNOWN), getMaxCharging());
                     int toExtract = Math.min(required, max);
-                    extractEnergy(ForgeDirection.UNKNOWN, AndroidPlayer.get(player).receiveEnergy(toExtract, false), false);
+                    extractEnergy(ForgeDirection.UNKNOWN, androidPlayer.receiveEnergy(toExtract, false), false);
                 }
             }
         }

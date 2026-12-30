@@ -123,6 +123,14 @@ public class GalacticPosition {
         return false;
     }
 
+    @Override
+    public int hashCode() {
+        int result = quadrantID;
+        result = 31 * result + starID;
+        result = 31 * result + planetID;
+        return result;
+    }
+
     public int getStarID() {
         return starID;
     }

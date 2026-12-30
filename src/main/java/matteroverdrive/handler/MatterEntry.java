@@ -58,7 +58,16 @@ public class MatterEntry implements Serializable, IMatterEntry {
         if (o == this) return true;
         if (!(o instanceof MatterEntry)) return false;
         MatterEntry entry = (MatterEntry) o;
-        return entry.name.equals(name) && entry.matter == matter && entry.calculated == calculated && entry.type == type;
+        return java.util.Objects.equals(entry.name, name) && entry.matter == matter && entry.calculated == calculated && entry.type == type;
+    }
+
+    @Override
+    public int hashCode() {
+        int result = name != null ? name.hashCode() : 0;
+        result = 31 * result + matter;
+        result = 31 * result + type;
+        result = 31 * result + (calculated ? 1 : 0);
+        return result;
     }
 
 }

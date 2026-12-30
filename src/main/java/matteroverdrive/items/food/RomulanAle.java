@@ -35,7 +35,8 @@ public class RomulanAle extends ItemFood {
         }
 
 
-        if (!AndroidPlayer.get(player).isAndroid()) player.addPotionEffect(new PotionEffect(9, 160, 8));
+        AndroidPlayer androidPlayer = AndroidPlayer.get(player);
+        if (androidPlayer == null || !androidPlayer.isAndroid()) player.addPotionEffect(new PotionEffect(9, 160, 8));
 
         if (itemStack.stackSize > 0) {
             player.inventory.addItemStackToInventory(new ItemStack(Items.glass_bottle));

@@ -41,8 +41,14 @@ public class EntityHandler {
     @SubscribeEvent
     public void onEntityJoinWorld(EntityJoinWorldEvent event) {
         if (!event.entity.worldObj.isRemote && event.entity instanceof EntityPlayer) {
-            AndroidPlayer.get((EntityPlayer) event.entity).sync(EnumSet.allOf(AndroidPlayer.DataType.class));
-            MOExtendedProperties.get((EntityPlayer) event.entity).sync(EnumSet.allOf(PlayerQuestData.DataType.class));
+            AndroidPlayer androidPlayer = AndroidPlayer.get((EntityPlayer) event.entity);
+            if (androidPlayer != null) {
+                androidPlayer.sync(EnumSet.allOf(AndroidPlayer.DataType.class));
+            }
+            MOExtendedProperties extendedProperties = MOExtendedProperties.get((EntityPlayer) event.entity);
+            if (extendedProperties != null) {
+                extendedProperties.sync(EnumSet.allOf(PlayerQuestData.DataType.class));
+            }
         }
     }
 
@@ -79,7 +85,10 @@ public class EntityHandler {
     @SubscribeEvent
     public void onEntityAttack(LivingAttackEvent event) {
         if (event.entityLiving instanceof EntityPlayer) {
-            AndroidPlayer.get((EntityPlayer) event.entityLiving).triggerEventOnStats(event);
+            AndroidPlayer androidPlayer = AndroidPlayer.get((EntityPlayer) event.entityLiving);
+            if (androidPlayer != null) {
+                androidPlayer.triggerEventOnStats(event);
+            }
         }
     }
 

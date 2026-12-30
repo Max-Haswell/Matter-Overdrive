@@ -97,6 +97,30 @@ public abstract class GuideElementAbstract implements IGuideElement {
         return shortCodeMap;
     }
 
+    protected static int parseIntSafe(String value, int defaultValue) {
+        try {
+            return Integer.parseInt(value);
+        } catch (Exception e) {
+            return defaultValue;
+        }
+    }
+
+    protected static int parseIntSafe(String value, int radix, int defaultValue) {
+        try {
+            return Integer.parseInt(value, radix);
+        } catch (Exception e) {
+            return defaultValue;
+        }
+    }
+
+    protected static double parseDoubleSafe(String value, double defaultValue) {
+        try {
+            return Double.parseDouble(value);
+        } catch (Exception e) {
+            return defaultValue;
+        }
+    }
+
     protected ItemStack shortCodeToStack(Map<String, String> shortCodeMap) {
         String mod = "mo";
         int count = 1;
@@ -105,13 +129,14 @@ public abstract class GuideElementAbstract implements IGuideElement {
             mod = shortCodeMap.get("mod");
 
         if (shortCodeMap.containsKey("damage")) {
-            damage = Integer.parseInt(shortCodeMap.get("damage"));
+            damage = parseIntSafe(shortCodeMap.get("damage"), damage);
         }
         if (shortCodeMap.containsKey("count")) {
-            count = Integer.parseInt(shortCodeMap.get("Count"));
+            count = parseIntSafe(shortCodeMap.get("count"), count);
         }
 
-        if (shortCodeMap.get("type").equalsIgnoreCase("block") && shortCodeMap.containsKey("name")) {
+        String type = shortCodeMap.get("type");
+        if (type != null && type.equalsIgnoreCase("block") && shortCodeMap.containsKey("name")) {
             Block block = GameRegistry.findBlock(mod, shortCodeMap.get("name"));
             if (block != null) {
                 return new ItemStack(block, count, damage);
@@ -179,15 +204,15 @@ public abstract class GuideElementAbstract implements IGuideElement {
     public Color getColorFromStyle(Map<String, String> stringMap) {
         if (stringMap.containsKey("color")) {
             if (stringMap.get("color").startsWith("#")) {
-                return new Color(Integer.parseInt(stringMap.get("color").substring(1), 16));
+                return new Color(parseIntSafe(stringMap.get("color").substring(1), 16, 0xFFFFFF));
             }
             if (stringMap.get("color").startsWith("rgb(")) {
                 String[] rgb = stringMap.get("color").substring(4, stringMap.get("color").length() - 1).split(",");
                 if (rgb.length == 3) {
-                    return new Color(Integer.parseInt(rgb[0]), Integer.parseInt(rgb[1]), Integer.parseInt(rgb[2]));
+                    return new Color(parseIntSafe(rgb[0], 0), parseIntSafe(rgb[1], 0), parseIntSafe(rgb[2], 0));
                 }
                 if (rgb.length == 4) {
-                    return new Color(Integer.parseInt(rgb[0]), Integer.parseInt(rgb[1]), Integer.parseInt(rgb[2]), Integer.parseInt(rgb[3]));
+                    return new Color(parseIntSafe(rgb[0], 0), parseIntSafe(rgb[1], 0), parseIntSafe(rgb[2], 0), parseIntSafe(rgb[3], 0));
                 }
             }
         }

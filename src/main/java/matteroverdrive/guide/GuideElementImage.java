@@ -38,10 +38,10 @@ public class GuideElementImage extends GuideElementAbstract {
             location = new ResourceLocation(Reference.PATH_GFX + element.getAttribute("src"));
         }
         if (element.hasAttribute("width")) {
-            imageWidth = Integer.parseInt(element.getAttribute("width"));
+            imageWidth = parseIntSafe(element.getAttribute("width"), imageWidth);
         }
         if (element.hasAttribute("height")) {
-            imageHeight = Integer.parseInt(element.getAttribute("height"));
+            imageHeight = parseIntSafe(element.getAttribute("height"), imageHeight);
         }
 
         this.height = imageHeight;

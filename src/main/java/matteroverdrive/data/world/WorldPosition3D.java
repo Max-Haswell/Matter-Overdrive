@@ -46,6 +46,14 @@ public class WorldPosition3D implements Serializable {
         z = byteBuf.readInt();
     }
 
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (!(obj instanceof WorldPosition3D)) return false;
+        WorldPosition3D other = (WorldPosition3D) obj;
+        return x == other.x && y == other.y && z == other.z;
+    }
+
     public int hashCode() {
         return this.x & 4095 | this.y & '\uff00' | this.z & 16773120;
     }

@@ -130,6 +130,11 @@ public class ItemPattern {
         return false;
     }
 
+    @Override
+    public int hashCode() {
+        return 31 * itemID + damage;
+    }
+
     public String getDisplayName() {
         return toItemStack(false).getDisplayName();
     }

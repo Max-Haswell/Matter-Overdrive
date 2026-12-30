@@ -212,11 +212,15 @@ public class RenderHandler {
         for (IWorldLastRenderer renderer : customRenderers) {
             renderer.onRenderWorldLast(this, event);
         }
+        AndroidPlayer androidPlayer = AndroidPlayer.get(Minecraft.getMinecraft().thePlayer);
+        if (androidPlayer == null) {
+            return;
+        }
         for (IBionicStat stat : MatterOverdrive.statRegistry.getStats()) {
             Collection<IBioticStatRenderer> statRendererCollection = statRenderRegistry.getRendererCollection(stat.getClass());
             if (statRendererCollection != null) {
                 for (IBioticStatRenderer renderer : statRendererCollection) {
-                    renderer.onWorldRender(stat, AndroidPlayer.get(Minecraft.getMinecraft().thePlayer).getUnlockedLevel(stat), event);
+                    renderer.onWorldRender(stat, androidPlayer.getUnlockedLevel(stat), event);
                 }
             }
         }
