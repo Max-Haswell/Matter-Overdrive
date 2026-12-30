@@ -7,8 +7,10 @@ import matteroverdrive.util.MOLog;
 import matteroverdrive.util.RenderUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureUtil;
 import net.minecraft.client.resources.IResource;
+import net.minecraft.client.resources.IResourceManager;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Vec3;
@@ -31,7 +33,13 @@ public class HoloIcons {
     public ResourceLocation sheet = new ResourceLocation(Reference.MOD_ID, "textures/gui/holo_icons.png");
 
     private final Map<String, AtlasIcon> atlasIcons = new HashMap<>();
-    private int glTextureId = -1;
+    private final AbstractTexture sheetTexture = new AbstractTexture() {
+        @Override
+        public void loadTexture(IResourceManager resourceManager) {
+            // Sheet contents are uploaded manually in buildSheet().
+        }
+    };
+    private boolean sheetRegistered = false;
     private boolean sheetBuilt = false;
 
     public HoloIcons() {
@@ -138,9 +146,7 @@ public class HoloIcons {
         if (!sheetBuilt) {
             buildSheet();
         }
-        if (glTextureId >= 0) {
-            TextureUtil.bindTexture(glTextureId);
-        }
+        Minecraft.getMinecraft().renderEngine.bindTexture(sheet);
     }
 
     /**
@@ -190,11 +196,11 @@ public class HoloIcons {
                 graphics.dispose();
             }
 
-            if (glTextureId >= 0) {
-                TextureUtil.deleteTexture(glTextureId);
+            if (!sheetRegistered) {
+                Minecraft.getMinecraft().renderEngine.loadTexture(sheet, sheetTexture);
+                sheetRegistered = true;
             }
-            glTextureId = TextureUtil.glGenTextures();
-            glTextureId = TextureUtil.uploadTextureImageAllocate(glTextureId, sheetImage, false, false);
+            TextureUtil.uploadTextureImageAllocate(sheetTexture.getGlTextureId(), sheetImage, false, false);
             sheetBuilt = true;
         } catch (Exception e) {
             sheetBuilt = false;
@@ -315,6 +321,11 @@ public class HoloIcons {
         @Override
         public int getIconHeight() {
             return height;
+        }
+
+        @Override
+        public String getIconName() {
+            return name;
         }
 
         @Override
