@@ -53,8 +53,8 @@ import java.text.DecimalFormat;
 import java.util.*;
 
 public class TileEntityGravitationalAnomaly extends MOTileEntity implements IScannable, IMOTickable, IGravitationalAnomaly {
-    public static boolean FALLING_BLOCKS = true;
-    public static boolean BLOCK_ENTITIES = true;
+    public static boolean FALLING_BLOCKS = false;
+    public static boolean BLOCK_ENTITIES = false;
     public static boolean VANILLA_FLUIDS = true;
     public static boolean FORGE_FLUIDS = true;
     public static boolean BLOCK_DESTRUCTION = true;
