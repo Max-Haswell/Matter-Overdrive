@@ -55,7 +55,7 @@ public class PacketStarMapClientCommands extends TileEntityUpdatePacket {
         @Override
         public IMessage handleServerMessage(EntityPlayer player, PacketStarMapClientCommands message, MessageContext ctx) {
             TileEntity tileEntity = message.getTileEntity(player.worldObj);
-            if (tileEntity instanceof TileEntityMachineStarMap) {
+            if (message.isNearPlayer(player) && tileEntity instanceof TileEntityMachineStarMap) {
                 ((TileEntityMachineStarMap) tileEntity).setZoomLevel(message.zoomLevel);
                 ((TileEntityMachineStarMap) tileEntity).setGalaxticPosition(message.position);
                 ((TileEntityMachineStarMap) tileEntity).setDestination(message.destination);

@@ -12,6 +12,7 @@ import matteroverdrive.handler.ConfigurationHandler;
 import matteroverdrive.handler.KeyHandler;
 import matteroverdrive.proxy.ClientProxy;
 import matteroverdrive.util.IConfigSubscriber;
+import matteroverdrive.util.MOLog;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.nbt.NBTTagCompound;
@@ -23,6 +24,7 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import org.apache.logging.log4j.Level;
 import org.lwjgl.input.Keyboard;
 
 import java.util.EnumSet;
@@ -102,7 +104,7 @@ public class BioticStatShield extends AbstractBioticStat implements IConfigSubsc
         try {
             key = Keyboard.getKeyName(ClientProxy.keyHandler.getBinding(KeyHandler.ABILITY_USE_KEY).getKeyCode());
         } catch (Exception e) {
-
+            MOLog.log(Level.DEBUG, e, "Could not resolve ability key name for shield details");
         }
         return String.format(super.getDetails(level), key);
     }
@@ -199,7 +201,7 @@ public class BioticStatShield extends AbstractBioticStat implements IConfigSubsc
 
     @SideOnly(Side.CLIENT)
     protected void playShieldSound() {
-        if (shieldSound == null && !Minecraft.getMinecraft().getSoundHandler().isSoundPlaying(shieldSound)) {
+        if (shieldSound == null || !Minecraft.getMinecraft().getSoundHandler().isSoundPlaying(shieldSound)) {
             shieldSound = new MOPositionedSound(new ResourceLocation(Reference.MOD_ID + ":" + "shield_loop"), 0.3f + random.nextFloat() * 0.2f, 1);
             shieldSound.setRepeat(true);
             Minecraft.getMinecraft().getSoundHandler().playSound(shieldSound);

@@ -51,7 +51,7 @@ public class InfogramCreates extends GuideElementAbstract {
         if (element.hasAttribute("from")) {
             from = shortCodeToStack(decodeShortcode(element.getAttribute("from")));
             if (from == null) {
-                MOLog.warn("Invalid from Itemstack in infogram of type create: %", element.getAttribute("from"));
+                MOLog.warn("Invalid from Itemstack in infogram of type create: %s", element.getAttribute("from"));
             }
         } else {
             if (entry.getStackIcons().length > 0)

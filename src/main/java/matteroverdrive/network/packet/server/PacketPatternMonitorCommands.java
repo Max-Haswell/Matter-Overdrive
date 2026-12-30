@@ -57,7 +57,7 @@ public class PacketPatternMonitorCommands extends TileEntityUpdatePacket {
         @Override
         public IMessage handleServerMessage(EntityPlayer player, PacketPatternMonitorCommands message, MessageContext ctx) {
             TileEntity entity = message.getTileEntity(player.worldObj);
-            if (entity != null && entity instanceof TileEntityMachinePatternMonitor) {
+            if (message.isNearPlayer(player) && entity instanceof TileEntityMachinePatternMonitor) {
                 TileEntityMachinePatternMonitor monitor = (TileEntityMachinePatternMonitor) entity;
 
                 if (message.command == COMMAND_SEARCH) {

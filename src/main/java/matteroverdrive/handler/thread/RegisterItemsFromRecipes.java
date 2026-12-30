@@ -70,7 +70,7 @@ public class RegisterItemsFromRecipes implements Runnable {
                                 debug("Entry for: %s is already present", recipe.getRecipeOutput());
                             }
                         } else {
-                            debug("% was blacklisted. Skipping matter calculation", recipe.getRecipeOutput());
+                            debug("%s was blacklisted. Skipping matter calculation", recipe.getRecipeOutput());
                         }
                     } catch (Exception e) {
                         if (recipe.getRecipeOutput() != null) {

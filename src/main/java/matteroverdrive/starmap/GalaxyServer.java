@@ -55,11 +55,11 @@ public class GalaxyServer extends GalaxyCommon implements IConfigSubscriber {
             if (!file.exists())
                 file.createNewFile();
 
-            FileOutputStream fileOutputStream = new FileOutputStream(file);
             NBTTagCompound tagCompound = new NBTTagCompound();
             theGalaxy.writeToNBT(tagCompound);
-            CompressedStreamTools.writeCompressed(tagCompound, fileOutputStream);
-            fileOutputStream.close();
+            try (FileOutputStream fileOutputStream = new FileOutputStream(file)) {
+                CompressedStreamTools.writeCompressed(tagCompound, fileOutputStream);
+            }
             return true;
         } catch (IOException e) {
             MOLog.error("Galaxy could not be saved", e);
@@ -71,10 +71,8 @@ public class GalaxyServer extends GalaxyCommon implements IConfigSubscriber {
     //region Loading
     public boolean loadGalaxy(File file, World world) {
         if (file.exists() && file.isFile()) {
-            try {
-                FileInputStream inputStream = new FileInputStream(file);
+            try (FileInputStream inputStream = new FileInputStream(file)) {
                 NBTTagCompound tagCompound = CompressedStreamTools.readCompressed(inputStream);
-                inputStream.close();
                 Galaxy theGalaxy = new Galaxy(world);
                 theGalaxy.readFromNBT(tagCompound, galaxyGenerator);
                 if (theGalaxy.getVersion() < GALAXY_VERSION) {
@@ -101,6 +99,9 @@ public class GalaxyServer extends GalaxyCommon implements IConfigSubscriber {
      * @return The claimed planet. Null if none were claimed.
      */
     private Planet claimPlanet(EntityPlayer player) {
+        if (theGalaxy == null || theGalaxy.getQuadrants().size() <= 0) {
+            return null;
+        }
         UUID playerUUID = EntityPlayer.func_146094_a(player.getGameProfile());
         int quadrantID = random.nextInt(theGalaxy.getQuadrants().size());
         for (Quadrant quadrant : theGalaxy.getQuadrants()) {

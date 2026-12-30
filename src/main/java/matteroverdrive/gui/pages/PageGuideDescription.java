@@ -218,9 +218,8 @@ public class PageGuideDescription extends ElementBaseGroup {
 
     private Map<String, String> loadStyleSheetMap(Element element) {
         if (element.hasAttribute("stylesheet")) {
-            try {
+            try (InputStream stylesheetStream = Minecraft.getMinecraft().getResourceManager().getResource(new ResourceLocation(element.getAttribute("stylesheet"))).getInputStream()) {
                 Map<String, String> styleMap = new HashMap<>();
-                InputStream stylesheetStream = Minecraft.getMinecraft().getResourceManager().getResource(new ResourceLocation(element.getAttribute("stylesheet"))).getInputStream();
                 String rawStyle = IOUtils.toString(stylesheetStream, "UTF-8");
                 rawStyle = rawStyle.replaceAll("\\r|\\n|\\s+", "");
                 rawStyle = rawStyle.replaceAll("(?s)/\\*.*?\\*/", "");  //remove comments

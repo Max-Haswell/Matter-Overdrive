@@ -573,7 +573,7 @@ public class RenderUtils {
                 fontRenderer.drawStringWithShadow(info, x - (width / 2), y + i * 10, color);
             }
         } catch (Exception e) {
-
+            MOLog.error("Failed to draw centered multiline info", e);
         }
     }
 

@@ -9,6 +9,7 @@ import matteroverdrive.network.packet.PacketAbstract;
 import matteroverdrive.network.packet.client.starmap.PacketUpdateTravelEvents;
 import matteroverdrive.network.packet.server.AbstractServerPacketHandler;
 import matteroverdrive.starmap.GalaxyServer;
+import matteroverdrive.starmap.data.Planet;
 import matteroverdrive.starmap.data.TravelEvent;
 import net.minecraft.entity.player.EntityPlayer;
 
@@ -43,6 +44,13 @@ public class PacketStarMapAttack extends PacketAbstract {
     public static class ServerHandler extends AbstractServerPacketHandler<PacketStarMapAttack> {
         @Override
         public IMessage handleServerMessage(EntityPlayer player, PacketStarMapAttack message, MessageContext ctx) {
+            if (GalaxyServer.getInstance() == null || GalaxyServer.getInstance().getTheGalaxy() == null) {
+                return null;
+            }
+            Planet planet = GalaxyServer.getInstance().getTheGalaxy().getPlanet(message.from);
+            if (planet == null || !planet.isOwner(player)) {
+                return null;
+            }
             TravelEvent travelEvent = GalaxyServer.getInstance().createTravelEvent(message.from, message.to, message.shipID);
             if (travelEvent != null) {
                 MatterOverdrive.packetPipeline.sendToDimention(new PacketUpdateTravelEvents(GalaxyServer.getInstance().getTheGalaxy()), player.worldObj);

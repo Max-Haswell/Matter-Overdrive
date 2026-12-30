@@ -25,6 +25,7 @@ import net.minecraftforge.oredict.ShapelessOreRecipe;
 
 import java.io.*;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class MatterRegistry implements IMatterRegistry {
     private boolean REGISTRATION_DEBUG = false;
@@ -35,7 +36,7 @@ public class MatterRegistry implements IMatterRegistry {
     public boolean hasComplitedRegistration = false;
     private static final int MAX_DEPTH = 8;
     public int basicEntries = 0;
-    private Map<String, MatterEntry> entries = new HashMap<>();
+    private Map<String, MatterEntry> entries = new ConcurrentHashMap<>();
     private Set<String> blacklist = Collections.synchronizedSet(new HashSet<>());
     private Set<String> modBlacklist = Collections.synchronizedSet(new HashSet<String>());
 
@@ -58,30 +59,29 @@ public class MatterRegistry implements IMatterRegistry {
     public void saveToFile(String path) throws IOException {
         File file = new File(path);
 
-        file.getParentFile().mkdirs();
+        File parent = file.getParentFile();
+        if (parent != null) {
+            parent.mkdirs();
+        }
         file.createNewFile();
-        FileOutputStream fileOutputStream = new FileOutputStream(file);
-        ObjectOutputStream outputStream = new ObjectOutputStream(fileOutputStream);
-        outputStream.writeObject(entries);
-        outputStream.writeUTF(Reference.VERSION);
-        outputStream.writeInt(CraftingManager.getInstance().getRecipeList().size());
-        outputStream.writeInt(basicEntries);
-        outputStream.writeInt(blacklist.size());
-        outputStream.writeInt(modBlacklist.size());
-        outputStream.close();
-        fileOutputStream.close();
+        try (ObjectOutputStream outputStream = new ObjectOutputStream(new FileOutputStream(file))) {
+            outputStream.writeObject(entries);
+            outputStream.writeUTF(Reference.VERSION);
+            outputStream.writeInt(CraftingManager.getInstance().getRecipeList().size());
+            outputStream.writeInt(basicEntries);
+            outputStream.writeInt(blacklist.size());
+            outputStream.writeInt(modBlacklist.size());
+        }
     }
 
     public void loadFromFile(String path) throws IOException, ClassNotFoundException {
         File file = new File(path);
         if (file.exists()) {
-            FileInputStream fileInputStream = new FileInputStream(file);
-            ObjectInputStream inputStream = new ObjectInputStream(fileInputStream);
-            entries = (HashMap<String, MatterEntry>) inputStream.readObject();
-            String version = inputStream.readUTF();
-            inputStream.close();
-            fileInputStream.close();
-            MOLog.info("Registry Loaded with %1$s entries, from version %2$s from: %3$s", entries.size(), version, file.getPath());
+            try (ObjectInputStream inputStream = new ObjectInputStream(new FileInputStream(file))) {
+                entries = new ConcurrentHashMap<>((Map<String, MatterEntry>) inputStream.readObject());
+                String version = inputStream.readUTF();
+                MOLog.info("Registry Loaded with %1$s entries, from version %2$s from: %3$s", entries.size(), version, file.getPath());
+            }
         }
     }
 
@@ -89,16 +89,20 @@ public class MatterRegistry implements IMatterRegistry {
         File file = new File(path);
         String reason = "";
         if (file.exists()) {
-            FileInputStream fileInputStream = new FileInputStream(file);
-            ObjectInputStream inputStream = new ObjectInputStream(fileInputStream);
-            HashMap<String, MatterEntry> entires = (HashMap<String, MatterEntry>) inputStream.readObject();
-            String version = inputStream.readUTF();
-            int recipeCount = inputStream.readInt();
-            int basicEntries = inputStream.readInt();
-            int blackListSize = inputStream.readInt();
-            int modBlacklistSize = inputStream.readInt();
-            inputStream.close();
-            fileInputStream.close();
+            Map<String, MatterEntry> entires;
+            String version;
+            int recipeCount;
+            int basicEntries;
+            int blackListSize;
+            int modBlacklistSize;
+            try (ObjectInputStream inputStream = new ObjectInputStream(new FileInputStream(file))) {
+                entires = (Map<String, MatterEntry>) inputStream.readObject();
+                version = inputStream.readUTF();
+                recipeCount = inputStream.readInt();
+                basicEntries = inputStream.readInt();
+                blackListSize = inputStream.readInt();
+                modBlacklistSize = inputStream.readInt();
+            }
 
             //checks if the saved versions differ from the current version of the mod
             //and alos checks if the recipe list count has changed
@@ -585,7 +589,7 @@ public class MatterRegistry implements IMatterRegistry {
     }
 
     public void setEntries(Map<String, MatterEntry> entries) {
-        this.entries = entries;
+        this.entries = entries == null ? new ConcurrentHashMap<String, MatterEntry>() : new ConcurrentHashMap<>(entries);
     }
 
     public void debug(String debug, Object... params) {

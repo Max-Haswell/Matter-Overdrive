@@ -13,7 +13,6 @@ import net.minecraftforge.oredict.OreDictionary;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 public class MatterRegistryCommands extends CommandBase {
 
@@ -64,16 +63,15 @@ public class MatterRegistryCommands extends CommandBase {
 
                     MatterOverdrive.matterRegistry.addToBlacklist(key);
                     String[] oldBlacklist = MatterOverdrive.configHandler.getStringList(ConfigurationHandler.CATEGORY_MATTER, ConfigurationHandler.KEY_BLACKLIST);
-                    String[] newBlacklist = new String[oldBlacklist != null ? oldBlacklist.length + 1 : 1];
-                    if (newBlacklist.length != 1 & oldBlacklist != null) {
-                        System.arraycopy(oldBlacklist, 0, newBlacklist, 0, oldBlacklist.length);
+                    int oldLength = oldBlacklist == null ? 0 : oldBlacklist.length;
+                    String[] newBlacklist = new String[oldLength + 1];
+                    if (oldLength > 0) {
+                        System.arraycopy(oldBlacklist, 0, newBlacklist, 0, oldLength);
                     }
-                    newBlacklist[Objects.requireNonNull(oldBlacklist).length] = key;
-                    //noinspection UnusedAssignment
-                    oldBlacklist = null; //The IDE thinks this is bad for some reason.
+                    newBlacklist[oldLength] = key;
                     MatterOverdrive.configHandler.config.get(ConfigurationHandler.CATEGORY_MATTER, ConfigurationHandler.KEY_BLACKLIST, new String[]{}, "").set(newBlacklist);
                     MatterOverdrive.configHandler.save();
-                    commandSender.addChatMessage(new ChatComponentText(EnumChatFormatting.GOLD + "[" + key + "]" + EnumChatFormatting.RESET + " Added $s to matter blacklist and config.\nYou must recalculate the registry for changes to take effect.\nUse /matter_registry recalculate."));
+                    commandSender.addChatMessage(new ChatComponentText(EnumChatFormatting.GOLD + "[" + key + "]" + EnumChatFormatting.RESET + " Added " + key + " to matter blacklist and config.\nYou must recalculate the registry for changes to take effect.\nUse /matter_registry recalculate."));
                 } else {
                     throw new CommandException("Player not holding any item", parameters[1]);
                 }
@@ -110,7 +108,7 @@ public class MatterRegistryCommands extends CommandBase {
                     MatterOverdrive.matterRegistry.register(key, matter);
                     MatterOverdrive.configHandler.setInt(key, ConfigurationHandler.CATEGORY_NEW_ITEMS, matter);
                     MatterOverdrive.configHandler.save();
-                    commandSender.addChatMessage(new ChatComponentText(EnumChatFormatting.GOLD + "[" + key + "]" + EnumChatFormatting.RESET + " Added $s to matter registry and config.\nYou can now recalculated the registry.\nUse /matter_registry recalculate."));
+                    commandSender.addChatMessage(new ChatComponentText(EnumChatFormatting.GOLD + "[" + key + "]" + EnumChatFormatting.RESET + " Added " + key + " to matter registry and config.\nYou can now recalculate the registry.\nUse /matter_registry recalculate."));
                 } else {
                     throw new CommandException("player not holding any item", parameters[1]);
                 }

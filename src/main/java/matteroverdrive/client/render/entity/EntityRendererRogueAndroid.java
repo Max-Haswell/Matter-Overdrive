@@ -214,7 +214,7 @@ public class EntityRendererRogueAndroid extends RenderBiped {
 
                 GL11.glDisable(GL12.GL_RESCALE_NORMAL);
             } catch (Exception exception) {
-
+                // Vanilla RenderBiped pattern: a rendering failure for one entity must not crash the render loop.
             }
 
             OpenGlHelper.setActiveTexture(OpenGlHelper.lightmapTexUnit);

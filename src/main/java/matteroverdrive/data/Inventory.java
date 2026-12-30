@@ -99,7 +99,8 @@ public class Inventory implements IInventory {
 
     @Override
     public ItemStack getStackInSlot(int slot) {
-        return slots.get(slot).getItem();
+        Slot invSlot = getSlot(slot);
+        return invSlot == null ? null : invSlot.getItem();
     }
 
     @Override
@@ -129,9 +130,10 @@ public class Inventory implements IInventory {
 
     @Override
     public ItemStack getStackInSlotOnClosing(int slot) {
-        if (this.slots.get(slot) != null) {
-            ItemStack itemstack = getSlot(slot).getItem();
-            this.slots.set(slot, null);
+        Slot invSlot = getSlot(slot);
+        if (invSlot != null) {
+            ItemStack itemstack = invSlot.getItem();
+            invSlot.setItem(null);
             return itemstack;
         }
 
@@ -140,7 +142,11 @@ public class Inventory implements IInventory {
 
     @Override
     public void setInventorySlotContents(int slot, ItemStack item) {
-        getSlot(slot).setItem(item);
+        Slot invSlot = getSlot(slot);
+        if (invSlot == null) {
+            return;
+        }
+        invSlot.setItem(item);
 
         if (item != null && item.stackSize > this.getInventoryStackLimit()) {
             item.stackSize = this.getInventoryStackLimit();
@@ -161,7 +167,7 @@ public class Inventory implements IInventory {
                     if (leftStackSize <= 0)
                         return;
 
-                    itemStack.stackSize = newStackSize;
+                    itemStack.stackSize = leftStackSize;
                 }
             }
         }
@@ -169,7 +175,9 @@ public class Inventory implements IInventory {
 
     public void clearItems() {
         for (Slot slot : slots) {
-            slot.setItem(null);
+            if (slot != null) {
+                slot.setItem(null);
+            }
         }
     }
 
@@ -226,6 +234,9 @@ public class Inventory implements IInventory {
     }
 
     public Slot getSlot(int slotID) {
+        if (slotID < 0 || slotID >= slots.size()) {
+            return null;
+        }
         return slots.get(slotID);
     }
 

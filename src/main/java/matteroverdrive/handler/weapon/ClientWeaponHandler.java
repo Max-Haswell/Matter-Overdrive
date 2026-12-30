@@ -78,7 +78,7 @@ public class ClientWeaponHandler extends CommonWeaponHandler {
 
     @SubscribeEvent
     public void onFovUpdate(FOVUpdateEvent event) {
-        if (Minecraft.getMinecraft().thePlayer.getHeldItem() != null && Minecraft.getMinecraft().thePlayer.getHeldItem().getItem() instanceof IWeapon) {
+        if (Minecraft.getMinecraft().thePlayer != null && Minecraft.getMinecraft().thePlayer.getHeldItem() != null && Minecraft.getMinecraft().thePlayer.getHeldItem().getItem() instanceof IWeapon) {
             event.newfov -= event.fov * ZOOM_TIME * ((IWeapon) Minecraft.getMinecraft().thePlayer.getHeldItem().getItem()).getZoomMultiply(Minecraft.getMinecraft().thePlayer, Minecraft.getMinecraft().thePlayer.getHeldItem());
         }
     }

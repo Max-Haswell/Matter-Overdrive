@@ -3,10 +3,12 @@ package matteroverdrive.network.packet.server;
 import cpw.mods.fml.common.network.simpleimpl.IMessage;
 import cpw.mods.fml.common.network.simpleimpl.MessageContext;
 import io.netty.buffer.ByteBuf;
+import matteroverdrive.items.weapon.OmniTool;
 import matteroverdrive.network.packet.PacketAbstract;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.item.ItemStack;
 import net.minecraft.network.play.server.S23PacketBlockChange;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.WorldServer;
@@ -48,16 +50,34 @@ public class PacketDigBlock extends PacketAbstract {
         @Override
         public IMessage handleServerMessage(EntityPlayer player, PacketDigBlock message, MessageContext ctx) {
             WorldServer worldserver = MinecraftServer.getServer().worldServerForDimension(player.dimension);
+            if (worldserver == null || !(player instanceof EntityPlayerMP)) {
+                return null;
+            }
             EntityPlayerMP playerMP = (EntityPlayerMP) player;
 
+            ItemStack heldItem = player.getHeldItem();
+            if (heldItem == null || !(heldItem.getItem() instanceof OmniTool)) {
+                return null;
+            }
+            int range = ((OmniTool) heldItem.getItem()).getRange(heldItem) + 2;
+            double dx = message.x + 0.5D - player.posX;
+            double dy = message.y + 0.5D - (player.posY + player.getEyeHeight());
+            double dz = message.z + 0.5D - player.posZ;
+            if (dx * dx + dy * dy + dz * dz > (double) range * range) {
+                return null;
+            }
+
+            if (MinecraftServer.getServer().isBlockProtected(worldserver, message.x, message.y, message.z, player)) {
+                playerMP.playerNetServerHandler.sendPacket(new S23PacketBlockChange(message.x, message.y, message.z, worldserver));
+                return null;
+            }
+
             if (message.typeOfDig == 0) {
-                if (!MinecraftServer.getServer().isBlockProtected(worldserver, message.x, message.y, message.z, player)) {
-                    playerMP.theItemInWorldManager.onBlockClicked(message.x, message.y, message.z, message.side);
-                } else {
-                    playerMP.playerNetServerHandler.sendPacket(new S23PacketBlockChange(message.x, message.y, message.z, worldserver));
-                }
+                playerMP.theItemInWorldManager.onBlockClicked(message.x, message.y, message.z, message.side);
             } else if (message.typeOfDig == 2) {
-                playerMP.theItemInWorldManager.uncheckedTryHarvestBlock(message.x, message.y, message.z);
+                if (worldserver.canMineBlock(player, message.x, message.y, message.z) && player.isCurrentToolAdventureModeExempt(message.x, message.y, message.z)) {
+                    playerMP.theItemInWorldManager.uncheckedTryHarvestBlock(message.x, message.y, message.z);
+                }
 
                 if (worldserver.getBlock(message.x, message.y, message.z).getMaterial() != Material.air) {
                     playerMP.playerNetServerHandler.sendPacket(new S23PacketBlockChange(message.x, message.y, message.z, worldserver));

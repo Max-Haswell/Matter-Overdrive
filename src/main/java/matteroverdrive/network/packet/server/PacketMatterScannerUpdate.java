@@ -50,7 +50,7 @@ public class PacketMatterScannerUpdate extends PacketAbstract {
 
         @Override
         public IMessage handleServerMessage(EntityPlayer player, PacketMatterScannerUpdate message, MessageContext ctx) {
-            if (message.slot < player.inventory.getSizeInventory()) {
+            if (message.slot >= 0 && message.slot < player.inventory.getSizeInventory()) {
                 ItemStack scanner = player.inventory.getStackInSlot(message.slot);
                 if (MatterHelper.isMatterScanner(scanner)) {
                     MatterScanner.setSelected(scanner, message.selected);

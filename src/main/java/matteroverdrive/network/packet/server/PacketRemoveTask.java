@@ -48,9 +48,12 @@ public class PacketRemoveTask extends TileEntityUpdatePacket {
         public IMessage handleServerMessage(EntityPlayer player, PacketRemoveTask message, MessageContext ctx) {
             TileEntity entity = message.getTileEntity(player.worldObj);
 
-            if (entity instanceof IMatterNetworkDispatcher) {
+            if (message.isNearPlayer(player) && entity instanceof IMatterNetworkDispatcher) {
                 IMatterNetworkDispatcher<MatterNetworkTask> dispatcher = (IMatterNetworkDispatcher<MatterNetworkTask>) entity;
-                dispatcher.getTaskQueue(message.queueID).dropAt(message.taskIndex).setState(message.task_state);
+                MatterNetworkTask droppedTask = dispatcher.getTaskQueue(message.queueID).dropAt(message.taskIndex);
+                if (droppedTask != null) {
+                    droppedTask.setState(message.task_state);
+                }
                 player.worldObj.markBlockForUpdate(entity.xCoord, entity.yCoord, entity.zCoord);
                 entity.markDirty();
             }

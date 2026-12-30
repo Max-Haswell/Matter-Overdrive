@@ -312,8 +312,8 @@ public class MOElementListBox extends MOElementBase {
     }
 
     public IMOListBoxElement getSelectedElement() {
-        if (_selectedIndex < getElementCount())
-            return getElement(MathHelper.clamp_int(_selectedIndex, 0, _elements.size()));
+        if (_selectedIndex >= 0 && _selectedIndex < getElementCount())
+            return getElement(MathHelper.clamp_int(_selectedIndex, 0, _elements.size() - 1));
         else
             return null;
     }

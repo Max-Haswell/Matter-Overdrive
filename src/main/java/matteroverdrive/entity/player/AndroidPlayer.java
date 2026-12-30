@@ -263,7 +263,7 @@ public class AndroidPlayer implements IEnergyStorage, IAndroid {
     public boolean hasEnoughEnergyScaled(int energy) {
         double percent = getPlayer().getAttributeMap().getAttributeInstance(AndroidAttributes.attributeBatteryUse).getAttributeValue();
         int newEnergy = (int) Math.ceil(energy * percent);
-        return extractEnergyRaw(energy, true) >= newEnergy;
+        return extractEnergyRaw(newEnergy, true) >= newEnergy;
     }
 
     @Override
@@ -412,6 +412,9 @@ public class AndroidPlayer implements IEnergyStorage, IAndroid {
         int calculatedXP = 0;
         for (Object key : this.unlocked.func_150296_c()) {
             IBionicStat stat = MatterOverdrive.statRegistry.getStat(key.toString());
+            if (stat == null) {
+                continue;
+            }
             int unlocked = this.unlocked.getInteger(key.toString());
             calculatedXP += stat.getXP(this, unlocked);
         }

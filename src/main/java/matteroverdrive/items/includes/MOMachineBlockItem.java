@@ -91,10 +91,13 @@ public class MOMachineBlockItem extends ItemBlock {
             infos.add(EnumChatFormatting.YELLOW + "Inventory:");
             for (int i = 0; i < stackTagList.tagCount(); i++) {
                 ItemStack stack = ItemStack.loadItemStackFromNBT(stackTagList.getCompoundTagAt(i));
+                if (stack == null) {
+                    continue;
+                }
                 if (stack.getItem() instanceof IUpgrade) {
                     infos.add("   " + EnumChatFormatting.GREEN + stack.getDisplayName());
                 } else {
-                    infos.add("   " + infos.add(stack.getDisplayName()));
+                    infos.add("   " + stack.getDisplayName());
                 }
             }
         }

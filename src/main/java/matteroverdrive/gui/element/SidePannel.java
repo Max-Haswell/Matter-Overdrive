@@ -60,7 +60,7 @@ public class SidePannel extends ElementBaseGroup {
 
     @Override
     public void handleElementButtonClick(MOElementBase element, String buttonName, int mouseButton) {
-        if (buttonName == "Toggle") {
+        if ("Toggle".equals(buttonName)) {
             isOpen = !isOpen;
         }
     }

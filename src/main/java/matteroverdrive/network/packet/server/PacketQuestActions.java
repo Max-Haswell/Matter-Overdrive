@@ -59,10 +59,10 @@ public class PacketQuestActions extends PacketAbstract {
         @Override
         public IMessage handleServerMessage(EntityPlayer player, PacketQuestActions message, MessageContext ctx) {
             Entity entity = player.worldObj.getEntityByID(message.playerID);
-            if (entity instanceof EntityPlayer) {
+            if (entity == player) {
                 MOExtendedProperties extendedProperties = MOExtendedProperties.get((EntityPlayer) entity);
                 if (extendedProperties != null) {
-                    if (message.questID < extendedProperties.getQuestData().getActiveQuests().size()) {
+                    if (message.questID >= 0 && message.questID < extendedProperties.getQuestData().getActiveQuests().size()) {
                         if (message.command == QUEST_ACTION_COMPLETE) {
                             QuestStack questStack = extendedProperties.getQuestData().getActiveQuests().get(message.questID);
                             if (QuestStack.canComplete((EntityPlayer) entity, questStack)) {
@@ -75,9 +75,12 @@ public class PacketQuestActions extends PacketAbstract {
                     }
                     if (message.command == QUEST_ACTION_ADD) {
                         ItemStack contract = extendedProperties.getPlayer().inventory.getStackInSlot(message.questID);
-                        if (contract.getItem() instanceof Contract) {
-                            extendedProperties.addQuest(((Contract) contract.getItem()).getQuest(contract));
-                            extendedProperties.getPlayer().inventory.decrStackSize(message.questID, 1);
+                        if (contract != null && contract.getItem() instanceof Contract) {
+                            QuestStack quest = ((Contract) contract.getItem()).getQuest(contract);
+                            if (quest != null) {
+                                extendedProperties.addQuest(quest);
+                                extendedProperties.getPlayer().inventory.decrStackSize(message.questID, 1);
+                            }
                         }
 
                     }

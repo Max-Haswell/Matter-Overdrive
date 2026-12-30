@@ -47,7 +47,7 @@ public class QuestLogicSpawnMobs extends AbstractQuestLogic {
 
     @Override
     public String modifyObjective(QuestStack questStack, EntityPlayer entityPlayer, String objective, int objectiveIndex) {
-        objective.replace("$spawnType", getSpawnName(questStack));
+        objective = objective.replace("$spawnType", getSpawnName(questStack));
         objective = objective.replace("$spawnAmount", Integer.toString(getSpawnAmount(questStack)));
         return objective;
     }
@@ -116,7 +116,7 @@ public class QuestLogicSpawnMobs extends AbstractQuestLogic {
 
     public int getSpawnType(QuestStack questStack) {
         if (hasTag(questStack)) {
-            return MathHelper.clamp_int(getTag(questStack).getByte("SpawnType"), 0, mobClasses.length);
+            return MathHelper.clamp_int(getTag(questStack).getByte("SpawnType"), 0, Math.max(0, mobClasses.length - 1));
         }
         return 0;
     }

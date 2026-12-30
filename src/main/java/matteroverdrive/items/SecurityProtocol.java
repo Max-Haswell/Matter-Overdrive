@@ -57,12 +57,12 @@ public class SecurityProtocol extends MOBaseItem {
     @Override
     @SideOnly(Side.CLIENT)
     public IIcon getIconFromDamage(int damage) {
-        return icons[damage];
+        return icons[MathHelper.clamp_int(damage, 0, icons.length - 1)];
     }
 
     @Override
     public String getUnlocalizedName(ItemStack stack) {
-        return super.getUnlocalizedName(stack) + "." + types[MathHelper.clamp_int(stack.getItemDamage(), 0, types.length)];
+        return super.getUnlocalizedName(stack) + "." + types[MathHelper.clamp_int(stack.getItemDamage(), 0, types.length - 1)];
     }
 
     @Override

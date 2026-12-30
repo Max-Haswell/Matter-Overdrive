@@ -1,6 +1,7 @@
 package matteroverdrive.network.packet;
 
 import io.netty.buffer.ByteBuf;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 
@@ -39,5 +40,9 @@ public class TileEntityUpdatePacket extends PacketAbstract {
 
     public TileEntity getTileEntity(World world) {
         return world.getTileEntity(x, y, z);
+    }
+
+    public boolean isNearPlayer(EntityPlayer player) {
+        return player != null && player.getDistanceSq(x + 0.5D, y + 0.5D, z + 0.5D) <= 64.0D * 64.0D;
     }
 }

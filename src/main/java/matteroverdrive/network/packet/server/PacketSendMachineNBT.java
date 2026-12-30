@@ -60,7 +60,7 @@ public class PacketSendMachineNBT extends TileEntityUpdatePacket {
         @Override
         public IMessage handleServerMessage(EntityPlayer player, PacketSendMachineNBT message, MessageContext ctx) {
             TileEntity tileEntity = message.getTileEntity(player.worldObj);
-            if (tileEntity instanceof MOTileEntity) {
+            if (message.isNearPlayer(player) && tileEntity instanceof MOTileEntity) {
                 ((MOTileEntity) tileEntity).readCustomNBT(message.data, MachineNBTCategory.decode(message.cattegories));
                 if (message.forceUpdate) {
                     if (tileEntity instanceof MOTileEntityMachine) {

@@ -40,7 +40,7 @@ public abstract class MatterNetworkQueue<T> {
     }
 
     public T dropAt(int i) {
-        if (i < elements.size()) {
+        if (i >= 0 && i < elements.size()) {
             return elements.remove(i);
         }
         return null;

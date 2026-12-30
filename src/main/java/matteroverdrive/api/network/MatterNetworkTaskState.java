@@ -9,6 +9,9 @@ public enum MatterNetworkTaskState {
     FINISHED;
 
     public static MatterNetworkTaskState get(int ordinal) {
+        if (ordinal < 0 || ordinal >= MatterNetworkTaskState.values().length) {
+            return INVALID;
+        }
         return MatterNetworkTaskState.values()[ordinal];
     }
 

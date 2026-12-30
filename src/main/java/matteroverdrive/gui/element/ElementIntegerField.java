@@ -69,7 +69,7 @@ public class ElementIntegerField extends ElementBaseGroup implements IButtonHand
 
     @Override
     public void handleElementButtonClick(MOElementBase element, String buttonName, int mouseButton) {
-        if (buttonName == "Inc") {
+        if ("Inc".equals(buttonName)) {
             int value = 1;
             if (Keyboard.isKeyDown(Keyboard.KEY_LSHIFT))
                 value = 64;
@@ -78,7 +78,7 @@ public class ElementIntegerField extends ElementBaseGroup implements IButtonHand
 
             setNumber(getNumber() + value);
             buttonHandler.handleElementButtonClick(this, getName(), value);
-        } else if (buttonName == "Dec") {
+        } else if ("Dec".equals(buttonName)) {
             int value = -1;
             if (Keyboard.isKeyDown(Keyboard.KEY_LSHIFT))
                 value = -64;

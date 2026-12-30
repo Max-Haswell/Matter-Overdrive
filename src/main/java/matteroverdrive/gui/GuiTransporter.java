@@ -129,7 +129,7 @@ public class GuiTransporter extends MOGuiMachine<TileEntityMachineTransporter> {
     @Override
     public void handleElementButtonClick(MOElementBase element, String buttonName, int mouseButton) {
         super.handleElementButtonClick(element, buttonName, mouseButton);
-        if (buttonName == "Import") {
+        if ("Import".equals(buttonName)) {
             ItemStack usb = machine.getStackInSlot(machine.usbSlotID);
             if (usb != null) {
                 if (MatterOverdriveItems.transportFlashDrive.hasTarget(usb)) {
@@ -138,16 +138,16 @@ public class GuiTransporter extends MOGuiMachine<TileEntityMachineTransporter> {
                     updateInfo();
                 }
             }
-        } else if (buttonName == "New") {
+        } else if ("New".equals(buttonName)) {
             machine.addNewLocation(machine.xCoord, machine.yCoord, machine.zCoord, name.getText());
             machine.sendConfigsToServer(true);
             updateInfo();
             list.setSelectedIndex(list.getElementCount() - 1);
-        } else if (buttonName == "Reset") {
+        } else if ("Reset".equals(buttonName)) {
             machine.setSelectedLocation(machine.xCoord, machine.yCoord, machine.zCoord, machine.getSelectedLocation().name);
             machine.sendConfigsToServer(true);
             updateInfo();
-        } else if (buttonName == "Remove") {
+        } else if ("Remove".equals(buttonName)) {
             machine.removeLocation(list.getSelectedIndex());
             machine.sendConfigsToServer(true);
             updateInfo();
@@ -186,7 +186,7 @@ public class GuiTransporter extends MOGuiMachine<TileEntityMachineTransporter> {
 
     @Override
     public void ListSelectionChange(String name, int selected) {
-        if (name == "Locations") {
+        if ("Locations".equals(name)) {
             updateInfo();
             machine.selectedLocation = selected;
             machine.sendConfigsToServer(true);

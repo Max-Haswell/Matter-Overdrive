@@ -15,7 +15,6 @@ import org.apache.commons.io.IOUtils;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.StringWriter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -128,22 +127,13 @@ public class MOGuideEntry {
     @SideOnly(Side.CLIENT)
     public String getDescription() {
         String info;
-        StringWriter writer = new StringWriter();
-        InputStream stream;
 
-        try {
-
-            stream = Minecraft.getMinecraft().getResourceManager().getResource(new ResourceLocation(getDescriptionPath(Minecraft.getMinecraft().gameSettings.language))).getInputStream();
+        try (InputStream stream = Minecraft.getMinecraft().getResourceManager().getResource(new ResourceLocation(getDescriptionPath(Minecraft.getMinecraft().gameSettings.language))).getInputStream()) {
             info = IOUtils.toString(stream, "UTF-8");
-            writer.close();
-            stream.close();
         } catch (IOException e) {
             MOLog.warn("Language text %s for entry %s not found.", Minecraft.getMinecraft().gameSettings.language, name);
-            try {
-                stream = Minecraft.getMinecraft().getResourceManager().getResource(new ResourceLocation(getDescriptionPath("en_US"))).getInputStream();
+            try (InputStream stream = Minecraft.getMinecraft().getResourceManager().getResource(new ResourceLocation(getDescriptionPath("en_US"))).getInputStream()) {
                 info = IOUtils.toString(stream, "UTF-8");
-                writer.close();
-                stream.close();
             } catch (IOException e1) {
                 info = "There is no default text entry for " + name;
             }

@@ -61,8 +61,7 @@ public abstract class TileEntityRendererStation<T extends MOTileEntityMachine> e
         fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
 
 
-        try {
-            InputStream descriptionStream = Minecraft.getMinecraft().getResourceManager().getResource(holo_shader_vert_loc).getInputStream();
+        try (InputStream descriptionStream = Minecraft.getMinecraft().getResourceManager().getResource(holo_shader_vert_loc).getInputStream()) {
             holo_shader_vert = IOUtils.toString(descriptionStream);
         } catch (IOException e) {
             MOLog.error("Failed to load vertex shader %s", e, holo_shader_vert_loc);
@@ -70,8 +69,7 @@ public abstract class TileEntityRendererStation<T extends MOTileEntityMachine> e
             return;
         }
 
-        try {
-            InputStream descriptionStream = Minecraft.getMinecraft().getResourceManager().getResource(holo_shader_frag_loc).getInputStream();
+        try (InputStream descriptionStream = Minecraft.getMinecraft().getResourceManager().getResource(holo_shader_frag_loc).getInputStream()) {
             holo_shader_frag = IOUtils.toString(descriptionStream);
         } catch (IOException e) {
             MOLog.error("Failed to load fragment shader %s", e, holo_shader_frag_loc);

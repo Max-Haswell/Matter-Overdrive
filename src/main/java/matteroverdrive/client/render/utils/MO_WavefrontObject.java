@@ -121,18 +121,24 @@ public class MO_WavefrontObject implements IModelCustomNamed {
 				}
 			}
 			
-			groupObjects.add(currentGroupObject);
+			if (currentGroupObject != null) {
+				groupObjects.add(currentGroupObject);
+			}
 		} catch(IOException e) {
 			throw new ModelFormatException("IO Exception reading model format", e);
 		} finally {
 			try {
-				reader.close();
+				if (reader != null) {
+					reader.close();
+				}
 			} catch(IOException e) {
 				// hush
 			}
 			
 			try {
-				inputStream.close();
+				if (inputStream != null) {
+					inputStream.close();
+				}
 			} catch(IOException e) {
 				// hush
 			}
