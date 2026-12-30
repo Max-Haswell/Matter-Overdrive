@@ -316,7 +316,6 @@ public abstract class MOTileEntityMachine extends MOTileEntity implements IMOTil
 
     @Override
     public void onDataPacket(NetworkManager net, S35PacketUpdateTileEntity pkt) {
-        //System.out.println("Receiving Packet From Server");
         NBTTagCompound syncData = pkt.func_148857_g();
         if (syncData != null) {
             readCustomNBT(syncData, MachineNBTCategory.ALL_OPTS);
@@ -462,7 +461,6 @@ public abstract class MOTileEntityMachine extends MOTileEntity implements IMOTil
 
     @Override
     public void openInventory() {
-        System.out.println("Inventory Open");
     }
 
     @Override
@@ -585,7 +583,7 @@ public abstract class MOTileEntityMachine extends MOTileEntity implements IMOTil
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            MOLog.error("Failed to claim machine with security protocol", e);
         }
         return false;
     }
@@ -600,7 +598,7 @@ public abstract class MOTileEntityMachine extends MOTileEntity implements IMOTil
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            MOLog.error("Failed to unclaim machine with security protocol", e);
         }
         return false;
     }

@@ -50,7 +50,6 @@ public abstract class MOBlockMachine extends MOBlockContainer implements IDisman
             try {
                 entity.readFromPlaceItem(itemStack);
             } catch (Exception e) {
-                e.printStackTrace();
                 FMLLog.log(Level.ERROR, "Could not load settings from placing item", e);
             }
 

@@ -124,6 +124,12 @@ public class ComponentComputers extends MachineComponentAbstract<TileEntityMachi
     @Override
     @Optional.Method(modid = "ComputerCraft")
     public boolean equals(IPeripheral other) {
+        if (other == this || other == machine) {
+            return true;
+        }
+        if (other instanceof ComponentComputers) {
+            return ((ComponentComputers) other).getMachine() == machine;
+        }
         return false;
     }
     //endregion

@@ -131,7 +131,6 @@ public class GuiAndroidHud extends Gui implements IConfigSubscriber {
             glEnable(GL_BLEND);
             renderHud(event);
 
-            //System.out.println(showRadial);
             if (android.isAndroid()) {
                 if (showRadial) {
                     GuiAndroidHud.radialAnimationTime = Math.min(1, GuiAndroidHud.radialAnimationTime + event.partialTicks * 0.2);

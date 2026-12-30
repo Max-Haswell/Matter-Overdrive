@@ -74,7 +74,7 @@ public class PageGuideDescription extends ElementBaseGroup {
         try {
             builder = builderFactory.newDocumentBuilder();
         } catch (ParserConfigurationException e) {
-            e.printStackTrace();
+            MOLog.error("Failed to create XML document builder for the guide", e);
         }
     }
 

@@ -43,6 +43,7 @@ public class ConfigurationHandler {
 
     public static final String KEY_AUTOMATIC_RECIPE_CALCULATION = "automatic matter calculation from recipe";
     public static final String KEY_AUTOMATIC_FURNACE_CALCULATION = "automatic matter calculation from furnace";
+    public static final String KEY_REGISTER_BASIC_MATTER = "register basic matter values";
     public static final String KEY_MAX_BROADCASTS = "max broadcasts per tick";
     public static final String KEY_BLACKLIST = "blacklist";
     public static final String KEY_BLACKLIST_MODS = "mod_blacklist";
@@ -126,6 +127,7 @@ public class ConfigurationHandler {
         config.get(CATEGORY_WORLD_GEN, CATEGORY_WORLD_SPAWN + "." + MatterOverdriveBlocks.tritaniumOre.getUnlocalizedName(), true).setLanguageKey(MatterOverdriveBlocks.tritaniumOre.getUnlocalizedName() + ".name");
 
         config.getBoolean(KEY_AUTOMATIC_RECIPE_CALCULATION, CATEGORY_MATTER, true, "Shoud Matter be automaticly calculated from Recipes");
+        config.getBoolean(KEY_REGISTER_BASIC_MATTER, CATEGORY_MATTER, true, "Register built-in matter values for vanilla items and blocks");
 
         save();
     }

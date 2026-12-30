@@ -64,49 +64,55 @@ public abstract class TileEntityRendererStation<T extends MOTileEntityMachine> e
         try {
             InputStream descriptionStream = Minecraft.getMinecraft().getResourceManager().getResource(holo_shader_vert_loc).getInputStream();
             holo_shader_vert = IOUtils.toString(descriptionStream);
-
         } catch (IOException e) {
-            e.printStackTrace();
+            MOLog.error("Failed to load vertex shader %s", e, holo_shader_vert_loc);
+            validShader = false;
+            return;
         }
 
         try {
             InputStream descriptionStream = Minecraft.getMinecraft().getResourceManager().getResource(holo_shader_frag_loc).getInputStream();
             holo_shader_frag = IOUtils.toString(descriptionStream);
-
         } catch (IOException e) {
-            e.printStackTrace();
+            MOLog.error("Failed to load fragment shader %s", e, holo_shader_frag_loc);
+            validShader = false;
+            return;
         }
 
         try {
             glShaderSource(vertexShader, holo_shader_vert);
             glCompileShader(vertexShader);
+            if (glGetShaderi(vertexShader, GL_COMPILE_STATUS) == GL_FALSE) {
+                MOLog.error("Could not compile vertex shader: %s", glGetShaderInfoLog(vertexShader, glGetShaderi(vertexShader, GL_INFO_LOG_LENGTH)));
+                validShader = false;
+                return;
+            }
 
             glShaderSource(fragmentShader, holo_shader_frag);
             glCompileShader(fragmentShader);
+            if (glGetShaderi(fragmentShader, GL_COMPILE_STATUS) == GL_FALSE) {
+                MOLog.error("Could not compile fragment shader: %s", glGetShaderInfoLog(fragmentShader, glGetShaderi(fragmentShader, GL_INFO_LOG_LENGTH)));
+                validShader = false;
+                return;
+            }
 
             glAttachShader(shaderProgram, vertexShader);
             glAttachShader(shaderProgram, fragmentShader);
 
             glLinkProgram(shaderProgram);
-            if (glGetProgrami(vertexShader, GL_LINK_STATUS) == GL_FALSE) {
-                System.out.println("Could not link shader");
-                System.out.println(glGetProgramInfoLog(vertexShader, glGetProgrami(vertexShader, GL_INFO_LOG_LENGTH)));
+            if (glGetProgrami(shaderProgram, GL_LINK_STATUS) == GL_FALSE) {
+                MOLog.error("Could not link shader program: %s", glGetProgramInfoLog(shaderProgram, glGetProgrami(shaderProgram, GL_INFO_LOG_LENGTH)));
                 validShader = false;
+                return;
             }
 
             glValidateProgram(shaderProgram);
-            if (glGetProgrami(vertexShader, GL_VALIDATE_STATUS) == GL_FALSE) {
-                System.out.println("Could not validate shader");
-                System.out.println(glGetProgramInfoLog(vertexShader, glGetProgrami(vertexShader, GL_INFO_LOG_LENGTH)));
-                validShader = false;
-            }
-
-            if (glGetShaderi(vertexShader, GL_COMPILE_STATUS) == GL_FALSE) {
-                System.out.println("Could not compile shader");
+            if (glGetProgrami(shaderProgram, GL_VALIDATE_STATUS) == GL_FALSE) {
+                MOLog.warn("Could not validate shader program: %s", glGetProgramInfoLog(shaderProgram, glGetProgrami(shaderProgram, GL_INFO_LOG_LENGTH)));
                 validShader = false;
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            MOLog.error("Failed to load holographic shader", e);
             validShader = false;
         }
     }

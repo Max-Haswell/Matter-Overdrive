@@ -15,7 +15,7 @@ public class MatterOverdriveMatter {
 
     }
 
-    public static void registerBasic(ConfigurationHandler c) {  // TODO: Make this a config option
+    public static void registerBasic(ConfigurationHandler c) {
         registerBasicItems(c);
         registerBasicBlocks(c);
         registerBasicCompoundItems(c);

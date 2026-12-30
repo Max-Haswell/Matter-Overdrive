@@ -275,7 +275,6 @@ public class MatterRegistry implements IMatterRegistry {
         if (matter > 0)
             return register(new MatterEntry(getKey(item), matter, (byte) 2));
         else {
-            //System.out.println("Could not register "+ getKey(item)+" from recipe");
             return null;
         }
     }

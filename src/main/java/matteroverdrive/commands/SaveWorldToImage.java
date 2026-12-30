@@ -90,21 +90,24 @@ public class SaveWorldToImage extends CommandBase {
                             imageFile = new File("test_world_gen_image.png");
                         }
 
-                        PrintWriter printWriter = new PrintWriter(mapFile);
-                        printWriter.println("LayerWidth: " + zoneSizeX + " LayerHeight: " + zoneSizeZ);
-                        for (Map.Entry<String, Integer> entry : colorMap.entrySet()) {
-                            printWriter.println(entry.getKey() + ": " + Integer.toHexString(entry.getValue()));
+                        try (PrintWriter printWriter = new PrintWriter(mapFile)) {
+                            printWriter.println("LayerWidth: " + zoneSizeX + " LayerHeight: " + zoneSizeZ);
+                            for (Map.Entry<String, Integer> entry : colorMap.entrySet()) {
+                                printWriter.println(entry.getKey() + ": " + Integer.toHexString(entry.getValue()));
+                            }
                         }
-                        printWriter.close();
 
                         try {
                             ImageIO.write(image, "png", imageFile);
                             image.flush();
                         } catch (IOException e) {
-                            e.printStackTrace();
+                            MOLog.error("Failed to write world image to %s", e, imageFile);
+                            throw new CommandException(e.getMessage());
                         }
+                    } catch (CommandException e) {
+                        throw e;
                     } catch (Exception e) {
-                        MOLog.error("", e);
+                        MOLog.error("Failed to save world image", e);
                         throw new CommandException(e.getMessage());
                     }
                 }
@@ -115,16 +118,19 @@ public class SaveWorldToImage extends CommandBase {
                     int layerWidth = parseInt(commandSender, parameters[2]);
                     int layerHeight = parseInt(commandSender, parameters[3]);
                     List<int[][]> layers = MOImageGen.loadTexture(imageFile, layerWidth, layerHeight);
+                    if (layers == null) {
+                        throw new CommandException("Could not read world image " + imageFile);
+                    }
                     String[] coordinates = parameters[4].split(",");
                     int x = parseInt(commandSender, coordinates[0]);
                     int y = parseInt(commandSender, coordinates[1]);
                     int z = parseInt(commandSender, coordinates[2]);
                     Map<Integer, Block> map = new HashMap<>();
-                    try {
-                        BufferedReader mapReader = new BufferedReader(new FileReader(mapFile));
-                        String line = mapReader.readLine();
-                        line = mapReader.readLine();
-                        while (line != null) {
+                    try (BufferedReader mapReader = new BufferedReader(new FileReader(mapFile))) {
+                        // Skip the header line describing layer width and height
+                        mapReader.readLine();
+                        String line;
+                        while ((line = mapReader.readLine()) != null) {
                             String[] parts = line.split(":");
                             if (parts.length >= 3) {
                                 String blockName = parts[0].trim() + ":" + parts[1].trim();
@@ -132,14 +138,11 @@ public class SaveWorldToImage extends CommandBase {
                                 int colorInt = (int) (Long.valueOf(color, 16) & 0xffffff);
                                 Block block = Block.getBlockFromName(blockName);
                                 map.put(colorInt, block);
-                                line = mapReader.readLine();
                             }
                         }
-                    } catch (FileNotFoundException e) {
-                        e.printStackTrace();
                     } catch (IOException e) {
-                        e.printStackTrace();
-
+                        MOLog.error("Failed to read color map %s", e, mapFile);
+                        throw new CommandException(e.getMessage());
                     }
 
                     MOImageGen.generateFromImage(commandSender.getEntityWorld(), x, y, z, layerWidth, layerHeight, layers, map);

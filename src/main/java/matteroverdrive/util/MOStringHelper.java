@@ -128,18 +128,20 @@ public class MOStringHelper {
 
     public static String readTextFile(ResourceLocation location) {
         StringBuilder text = new StringBuilder();
-        try {
-            String path = "/assets/" + location.getResourceDomain() + "/" + location.getResourcePath();
-            InputStream descriptionStream = MOStringHelper.class.getResourceAsStream(path);
-            LineNumberReader descriptionReader = new LineNumberReader(new InputStreamReader(descriptionStream));
-            String line;
-
-            while ((line = descriptionReader.readLine()) != null) {
-                text.append(line);
+        String path = "/assets/" + location.getResourceDomain() + "/" + location.getResourcePath();
+        try (InputStream descriptionStream = MOStringHelper.class.getResourceAsStream(path)) {
+            if (descriptionStream == null) {
+                MOLog.warn("Could not find text resource %s", path);
+                return "";
             }
-
+            try (LineNumberReader descriptionReader = new LineNumberReader(new InputStreamReader(descriptionStream))) {
+                String line;
+                while ((line = descriptionReader.readLine()) != null) {
+                    text.append(line);
+                }
+            }
         } catch (IOException e) {
-            e.printStackTrace();
+            MOLog.error("Failed to read text resource %s", e, path);
         }
 
         return text.toString();

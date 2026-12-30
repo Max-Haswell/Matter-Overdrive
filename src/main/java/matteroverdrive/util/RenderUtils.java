@@ -135,7 +135,6 @@ public class RenderUtils {
             }
         }
 
-        //System.out.println("Metadata " + metadata + "at [" + x +","+ y +","+ z + "]");
     }
 
     public static void rotateFromBlock(Matrix4f mat, IBlockAccess world, int x, int y, int z) {
@@ -561,7 +560,7 @@ public class RenderUtils {
             String infoText = StringUtils.join(infos, "\n");
             fontRenderer.drawSplitString(infoText, x, y + linesCounter * 10, maxLineWidth, color);
         } catch (Exception e) {
-            e.printStackTrace();
+            MOLog.error("Failed to draw multiline info", e);
         }
     }
 

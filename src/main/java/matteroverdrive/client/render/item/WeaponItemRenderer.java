@@ -9,6 +9,7 @@ import matteroverdrive.handler.ConfigurationHandler;
 import matteroverdrive.handler.weapon.ClientWeaponHandler;
 import matteroverdrive.proxy.ClientProxy;
 import matteroverdrive.util.IConfigSubscriber;
+import matteroverdrive.util.MOLog;
 import matteroverdrive.util.RenderUtils;
 import matteroverdrive.util.WeaponHelper;
 import net.minecraft.client.Minecraft;
@@ -54,7 +55,7 @@ public abstract class WeaponItemRenderer implements IItemRenderer {
                 }
             }
         } catch (IOException e) {
-            e.printStackTrace();
+            MOLog.error("Failed to load weapon metadata for %s", e, weaponModelLocation);
         }
     }
 

@@ -421,12 +421,12 @@ public class TileEntityMachineTransporter extends MOTileEntityMachineMatter impl
     @Override
     @Optional.Method(modid = "ComputerCraft")
     public void detach(IComputerAccess computer) {
-        computerComponent.attach(computer);
+        computerComponent.detach(computer);
     }
 
     @Override
     @Optional.Method(modid = "ComputerCraft")
-    public boolean equals(IPeripheral other) { // Does this mean if it's the same type or if they're the same one?
+    public boolean equals(IPeripheral other) {
         return computerComponent.equals(other);
     }
 

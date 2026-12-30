@@ -97,7 +97,6 @@ public class OmniTool extends EnergyWeapon {
                     if (block != null && block.getMaterial() != Material.air && canMine) {
 
                         float percent = (1 - (float) count / (float) getMaxItemUseDuration(itemStack));
-                        //MatterOverdrive.log.info("Percent %s",percent);
 
                         ++STEP_SOUND_COUNTER;
                         LAST_SIDE = movingObjectPosition.sideHit;

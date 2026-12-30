@@ -1,5 +1,6 @@
 package matteroverdrive.world;
 
+import matteroverdrive.util.MOLog;
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.ResourceLocation;
@@ -154,12 +155,18 @@ public abstract class MOImageGen {
     }
     
     private void loadTexture(ResourceLocation textureLocation) throws RuntimeException {
-        try {
-            
-            String path = "/assets/" + textureLocation.getResourceDomain() + "/" + textureLocation.getResourcePath();
-            InputStream imageStream = getClass().getResourceAsStream(path);
+        String path = "/assets/" + textureLocation.getResourceDomain() + "/" + textureLocation.getResourcePath();
+        try (InputStream imageStream = getClass().getResourceAsStream(path)) {
+            if (imageStream == null) {
+                MOLog.error("Could not find texture %s", path);
+                return;
+            }
             BufferedImage image = ImageIO.read(imageStream);
-            
+            if (image == null) {
+                MOLog.error("Could not decode texture %s", path);
+                return;
+            }
+
             textureWidth = image.getWidth();
             textureHeight = image.getHeight();
             layerCount = (image.getWidth() / layerWidth) * (image.getHeight() / layerHeight);
@@ -168,13 +175,17 @@ public abstract class MOImageGen {
             }
             convertTo2DWithoutUsingGetRGB(image, layerWidth, layerHeight, textureWidth, layers);
         } catch (IOException e) {
-            e.printStackTrace();
+            MOLog.error("Failed to load texture %s", e, path);
         }
     }
     
     public static List<int[][]> loadTexture(File textureLocation, int layerWidth, int layerHeight) {
         try {
             BufferedImage image = ImageIO.read(textureLocation);
+            if (image == null) {
+                MOLog.error("Could not decode texture %s", textureLocation);
+                return null;
+            }
             
             int textureWidth = image.getWidth();
             int textureHeight = image.getHeight();
@@ -186,7 +197,7 @@ public abstract class MOImageGen {
             convertTo2DWithoutUsingGetRGB(image, layerWidth, layerHeight, textureWidth, layers);
             return layers;
         } catch (IOException e) {
-            e.printStackTrace();
+            MOLog.error("Failed to load texture %s", e, textureLocation);
         }
         return null;
     }

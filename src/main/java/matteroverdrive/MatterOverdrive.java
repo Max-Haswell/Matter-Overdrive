@@ -21,7 +21,6 @@ import matteroverdrive.network.PacketPipeline;
 import matteroverdrive.proxy.CommonProxy;
 import matteroverdrive.util.*;
 import net.minecraft.item.ItemBlock;
-import net.minecraft.launchwrapper.Launch;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.common.MinecraftForge;
 
@@ -29,7 +28,7 @@ import java.io.File;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-@Mod(modid = Reference.MOD_ID, name = Reference.MOD_NAME, version = Reference.VERSION, guiFactory = Reference.GUI_FACTORY_CLASS, dependencies = Reference.DEPEDNENCIES)
+@Mod(modid = Reference.MOD_ID, name = Reference.MOD_NAME, version = Reference.VERSION, guiFactory = Reference.GUI_FACTORY_CLASS, dependencies = Reference.DEPENDENCIES)
 public class MatterOverdrive {
     @SidedProxy(clientSide = Reference.CLIENT_PROXY_CLASS, serverSide = Reference.SERVER_PROXY_CLASS)
     public static CommonProxy proxy;
@@ -66,13 +65,12 @@ public class MatterOverdrive {
     public static BlockHandler blockHandler;
     public static final ExecutorService threadPool = Executors.newFixedThreadPool(2);
 
-    @SuppressWarnings("InstantiationOfUtilityClass") // Why this does this I have no idea but I'm not touching it at 10 PM.
-    public static MOLog log = new MOLog();
-
+    private static File configDirectory;
 
     @EventHandler
     public void preInit(FMLPreInitializationEvent event) {
         //checkJavaVersion();
+        configDirectory = event.getModConfigurationDirectory();
         matterRegistry = new MatterRegistry();
         statRegistry = new AndroidStatRegistry();
         dialogRegistry = new DialogRegistry();
@@ -123,12 +121,9 @@ public class MatterOverdrive {
         configHandler.init();
         MatterOverdriveCompat.init(event);
 
-        ///CONFIG
-        String configFolder = "config" + File.separator + "MatterMegadrive" + File.separator;
-        String configFolderEntry = configFolder + "kotmatrossConfig" + File.separator;
-    
-        CFG.loadConfig(new File(Launch.minecraftHome, configFolderEntry + "Misc.cfg"));
-        ///CONFIG
+        // Load client-side kotmatross tweaks from Forge's resolved configuration directory
+        File modConfigDir = new File(configDirectory != null ? configDirectory : new File("config"), "MatterMegadrive");
+        CFG.loadConfig(new File(new File(modConfigDir, "kotmatrossConfig"), "Misc.cfg"));
         
         MatterOverdriveBlocks.register(event);
         MatterOverdriveItems.register(event);
@@ -164,7 +159,9 @@ public class MatterOverdrive {
         MatterOverdriveMatter.init(configHandler);
         MatterOverdriveMatter.registerBlacklistFromConfig(configHandler);
         MatterOverdriveMatter.registerFromConfig(configHandler);
-        MatterOverdriveMatter.registerBasic(configHandler);
+        if (configHandler.getBool(ConfigurationHandler.KEY_REGISTER_BASIC_MATTER, ConfigurationHandler.CATEGORY_MATTER, true)) {
+            MatterOverdriveMatter.registerBasic(configHandler);
+        }
 
         configHandler.postInit();
     }

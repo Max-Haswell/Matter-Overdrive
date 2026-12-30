@@ -14,7 +14,7 @@ public class Reference {
     private static final DateFormat dateFormat = new SimpleDateFormat("dd.MM.yyyy");
     public static final String VERSION_DATE = dateFormat.format(new Date());
     public static final String GUI_FACTORY_CLASS = "matteroverdrive.gui.GuiConfigFactory";
-    public static final String DEPEDNENCIES = "after:ThermalExpansion;after:exnihilo;after:EnderIO;";
+    public static final String DEPENDENCIES = "after:ThermalExpansion;after:exnihilo;after:EnderIO;";
     public static final String CLIENT_PROXY_CLASS = "matteroverdrive.proxy.ClientProxy";
     public static final String SERVER_PROXY_CLASS = "matteroverdrive.proxy.CommonProxy";
     public static final String CHANNEL_NAME = MOD_ID + "_channel";

@@ -220,7 +220,6 @@ public class TileEntityInscriber extends MOTileEntityMachineEnergy {
         }
 
         headAnimationTime += 0.05f;
-        //MatterOverdrive.log.info("Time: " + headAnimationTime);
     }
 
     @SideOnly(Side.CLIENT)

@@ -64,7 +64,6 @@ public class TileEntityMatterPipe extends TileEntityPipe implements IFluidPipe {
         }
         if (lastNetwork != null && lastNetwork != getNetwork()) {
             lastNetwork.addPipe(this);
-            //MatterOverdrive.log.info("Matter Pipe Added to network");
         }
     }
 
@@ -133,7 +132,6 @@ public class TileEntityMatterPipe extends TileEntityPipe implements IFluidPipe {
 
     @Override
     public void onAdded(World world, int x, int y, int z) {
-        //MatterOverdrive.log.info("Tile Entity Matter Pipe placed");
     }
 
     @Override
@@ -146,7 +144,6 @@ public class TileEntityMatterPipe extends TileEntityPipe implements IFluidPipe {
         if (getNetwork() != null) {
             getNetwork().destroyPipe(this);
         }
-        //MatterOverdrive.log.info("Tile Entity Matter Pipe Destroyed");
     }
 
     @Override

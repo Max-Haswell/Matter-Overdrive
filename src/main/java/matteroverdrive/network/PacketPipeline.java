@@ -8,6 +8,7 @@ import cpw.mods.fml.relauncher.Side;
 import io.netty.channel.ChannelHandler;
 import matteroverdrive.Reference;
 import matteroverdrive.network.packet.AbstractBiPacketHandler;
+import matteroverdrive.util.MOLog;
 import matteroverdrive.network.packet.bi.PacketFirePlasmaShot;
 import matteroverdrive.network.packet.bi.PacketMatterScannerGetDatabase;
 import matteroverdrive.network.packet.bi.PacketStarLoading;
@@ -83,7 +84,7 @@ public class PacketPipeline {
             Side side = AbstractClientPacketHandler.class.isAssignableFrom(messageHandler) ? Side.CLIENT : Side.SERVER;
             dispatcher.registerMessage(messageHandler, requestMessageType, packetID++, side);
         } catch (Exception e) {
-            e.printStackTrace();
+            MOLog.error("Failed to register packet %s", e, requestMessageType.getName());
         }
     }
 

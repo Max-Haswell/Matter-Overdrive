@@ -447,8 +447,8 @@ public class TileEntityGravitationalAnomaly extends MOTileEntity implements ISca
             entityItem.setDead();
             worldObj.removeEntity(entityItem);
 
-            //TODO: made the gravitational anomaly collapse on Antimatter
-            if (entityItem.getEntityItem().getItem().equals(Items.nether_star)) {
+            // A nether star acts as the antimatter catalyst that collapses the anomaly
+            if (itemStack.getItem() == Items.nether_star) {
                 collapse();
             }
             return true;

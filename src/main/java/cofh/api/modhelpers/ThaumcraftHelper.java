@@ -2,6 +2,7 @@ package cofh.api.modhelpers;
 
 import cpw.mods.fml.common.FMLLog;
 import cpw.mods.fml.common.ModAPIManager;
+import org.apache.logging.log4j.Level;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
@@ -41,7 +42,7 @@ public class ThaumcraftHelper {
             newAspectList = AspectList.getDeclaredConstructor(ItemStack.class);
             works = true;
         } catch (Throwable x) {
-            x.printStackTrace();
+            FMLLog.log(Level.ERROR, "Failed to initialize Thaumcraft API", x);
         }
     }
 

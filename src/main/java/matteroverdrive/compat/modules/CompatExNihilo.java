@@ -3,6 +3,7 @@ package matteroverdrive.compat.modules;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import matteroverdrive.compat.Compat;
 import matteroverdrive.init.MatterOverdriveItems;
+import matteroverdrive.util.MOLog;
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
@@ -27,11 +28,11 @@ public class CompatExNihilo {
 //			registerSieve(Block source, Item output, int outputMeta, int rarity)
             registerSieve = sieveRegistry.getMethod("register", Block.class, Item.class, int.class, int.class);
         } catch (ClassNotFoundException e) {
-            System.err.println("The Ex Nihilo sieve registry class could not be found.");
-            e.printStackTrace();
+            MOLog.error("The Ex Nihilo sieve registry class could not be found.", e);
+            return;
         } catch (NoSuchMethodException e) {
-            System.err.println("The register method of the Ex Nihilo sieve registry did not exist.");
-            e.printStackTrace();
+            MOLog.error("The register method of the Ex Nihilo sieve registry did not exist.", e);
+            return;
         }
 
 //		Register Sieve Rewards
@@ -41,14 +42,15 @@ public class CompatExNihilo {
     }
 
     private static void register(Block source, Item output, int outputMeta, int rarity) {
+        if (registerSieve == null) {
+            return;
+        }
         try {
             registerSieve.invoke(null, source, output, outputMeta, rarity);
         } catch (InvocationTargetException e) {
-            System.err.println("There was a problem invoking the register method of the Ex Nihilo sieve registry.");
-            e.printStackTrace();
+            MOLog.error("There was a problem invoking the register method of the Ex Nihilo sieve registry.", e);
         } catch (IllegalAccessException e) {
-            System.err.println("There was a problem accessing the register method of the Ex Nihilo sieve registry.");
-            e.printStackTrace();
+            MOLog.error("There was a problem accessing the register method of the Ex Nihilo sieve registry.", e);
         }
     }
 

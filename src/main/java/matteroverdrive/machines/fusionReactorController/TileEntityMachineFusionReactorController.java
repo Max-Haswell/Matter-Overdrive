@@ -132,7 +132,6 @@ public class TileEntityMachineFusionReactorController extends MOTileEntityMachin
     public void updateEntity() {
         super.updateEntity();
         if (!worldObj.isRemote) {
-            //System.out.println("Fusion Reactor Update in chunk that is loaded:" + worldObj.getChunkFromBlockCoords(xCoord,zCoord).isChunkLoaded);
             manageStructure();
             manageEnergyGeneration();
             manageEnergyExtract();
