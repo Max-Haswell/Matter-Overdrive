@@ -1,5 +1,7 @@
 package matteroverdrive.items;
 
+import matteroverdrive.MatterOverdrive;
+
 import com.mojang.realmsclient.gui.ChatFormatting;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -28,7 +30,6 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.*;
 import net.minecraft.world.World;
-import net.minecraftforge.common.MinecraftForge;
 import org.apache.logging.log4j.Level;
 import org.lwjgl.input.Keyboard;
 
@@ -297,7 +298,7 @@ public class MatterScanner extends MOBaseItem implements IBlockScanner {
                 ItemStack worldItem = MatterDatabaseHelper.GetItemStackFromWorld(world, x, y, z);
 
                 //finished scanning
-                if (!MinecraftForge.EVENT_BUS.post(new MOEventScan(player, scanner, position))) {
+                if (!MatterOverdrive.EVENT_BUS.post(new MOEventScan(player, scanner, position))) {
                     Scan(scanner, world, player, worldItem, x, y, z);
                 }
             }

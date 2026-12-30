@@ -39,7 +39,6 @@ import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
 import org.lwjgl.util.vector.Vector3f;
@@ -221,7 +220,7 @@ public class TileEntityMachineTransporter extends MOTileEntityMachineMatter impl
     }
 
     public void Teleport(Entity entity, TransportLocation position) {
-        if (!MinecraftForge.EVENT_BUS.post(new MOEventTransport(new ChunkCoordinates(xCoord, yCoord, zCoord), position, entity))) {
+        if (!MatterOverdrive.EVENT_BUS.post(new MOEventTransport(new ChunkCoordinates(xCoord, yCoord, zCoord), position, entity))) {
             if (entity instanceof EntityLivingBase) {
                 ((EntityLivingBase) entity).setPositionAndUpdate(position.x, position.y, position.z);
             } else {

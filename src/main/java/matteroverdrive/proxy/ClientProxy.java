@@ -111,6 +111,7 @@ public class ClientProxy extends CommonProxy {
         FMLCommonHandler.instance().bus().register(GalaxyClient.getInstance());
         FMLCommonHandler.instance().bus().register(androidHud);
         MinecraftForge.EVENT_BUS.register(weaponHandler);
+        MatterOverdrive.EVENT_BUS.register(weaponHandler);
     }
 
     @Override

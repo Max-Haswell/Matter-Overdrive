@@ -26,7 +26,6 @@ import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.Constants;
 
 public class DataPad extends MOBaseItem implements IBlockScanner {
@@ -99,12 +98,12 @@ public class DataPad extends MOBaseItem implements IBlockScanner {
     @Override
     public ItemStack onEaten(ItemStack scanner, World world, EntityPlayer player) {
         if (world.isRemote) {
-            if (!MinecraftForge.EVENT_BUS.post(new MOEventScan(player, scanner, getScanningPos(scanner, player)))) {
+            if (!MatterOverdrive.EVENT_BUS.post(new MOEventScan(player, scanner, getScanningPos(scanner, player)))) {
                 stopScanSounds();
             }
         } else {
             MOEventScan event = new MOEventScan(player, scanner, getScanningPos(scanner, player));
-            if (!MinecraftForge.EVENT_BUS.post(event)) {
+            if (!MatterOverdrive.EVENT_BUS.post(event)) {
                 if (destroysBlocks(scanner) && world.canMineBlock(player, event.position.blockX, event.position.blockY, event.position.blockZ)) {
                     world.setBlockToAir(event.position.blockX, event.position.blockY, event.position.blockZ);
                 }

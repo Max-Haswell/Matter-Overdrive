@@ -1,10 +1,11 @@
 package matteroverdrive.client.render;
 
+import matteroverdrive.MatterOverdrive;
+
 import matteroverdrive.api.events.MOEventRegisterStarmapRenderer;
 import matteroverdrive.api.renderer.ISpaceBodyHoloRenderer;
 import matteroverdrive.api.starmap.IStarmapRenderRegistry;
 import matteroverdrive.starmap.data.SpaceBody;
-import net.minecraftforge.common.MinecraftForge;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -20,7 +21,7 @@ public class StarmapRenderRegistry implements IStarmapRenderRegistry {
 
     @Override
     public boolean registerRenderer(Class<? extends SpaceBody> spaceBodyType, ISpaceBodyHoloRenderer renderer) {
-        if (!MinecraftForge.EVENT_BUS.post(new MOEventRegisterStarmapRenderer(spaceBodyType, renderer))) {
+        if (!MatterOverdrive.EVENT_BUS.post(new MOEventRegisterStarmapRenderer(spaceBodyType, renderer))) {
             Collection<ISpaceBodyHoloRenderer> renderers = map.get(spaceBodyType);
             if (renderers == null) {
                 renderers = new ArrayList<>();

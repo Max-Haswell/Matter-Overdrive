@@ -1,5 +1,7 @@
 package matteroverdrive.dialog;
 
+import matteroverdrive.MatterOverdrive;
+
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import matteroverdrive.api.dialog.IDialogMessage;
@@ -11,7 +13,6 @@ import matteroverdrive.gui.GuiDialog;
 import matteroverdrive.util.MOStringHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraftforge.common.MinecraftForge;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -79,7 +80,7 @@ public class DialogMessage implements IDialogMessage {
             } else {
                 npc.onPlayerInteract(player, this);
                 MOEventDialogInteract eventDialogInteract = new MOEventDialogInteract(player, npc, this);
-                MinecraftForge.EVENT_BUS.post(eventDialogInteract);
+                MatterOverdrive.EVENT_BUS.post(eventDialogInteract);
                 MOExtendedProperties extendedProperties = MOExtendedProperties.get(player);
                 if (extendedProperties != null) {
                     extendedProperties.onEvent(eventDialogInteract);

@@ -1,12 +1,13 @@
 package matteroverdrive.data.biostats;
 
+import matteroverdrive.MatterOverdrive;
+
 import com.google.common.collect.Multimap;
 import matteroverdrive.api.events.bionicStats.MOEventBionicStat;
 import matteroverdrive.entity.player.AndroidPlayer;
 import matteroverdrive.handler.ConfigurationHandler;
 import matteroverdrive.util.IConfigSubscriber;
 import net.minecraft.util.EnumChatFormatting;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.living.LivingEvent;
 
 public class BioticStatHighJump extends AbstractBioticStat implements IConfigSubscriber {
@@ -42,7 +43,7 @@ public class BioticStatHighJump extends AbstractBioticStat implements IConfigSub
     @Override
     public void onLivingEvent(AndroidPlayer androidPlayer, int level, LivingEvent event) {
         if (event instanceof LivingEvent.LivingJumpEvent) {
-            if (!MinecraftForge.EVENT_BUS.post(new MOEventBionicStat(this, level, androidPlayer))) {
+            if (!MatterOverdrive.EVENT_BUS.post(new MOEventBionicStat(this, level, androidPlayer))) {
                 if (!event.entity.worldObj.isRemote)
                     androidPlayer.extractEnergyScaled(ENERGY_PER_JUMP);
 

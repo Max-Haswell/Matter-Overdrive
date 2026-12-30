@@ -1,5 +1,7 @@
 package matteroverdrive.data.biostats;
 
+import matteroverdrive.MatterOverdrive;
+
 import com.google.common.collect.Multimap;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -20,7 +22,6 @@ import net.minecraft.nbt.NBTTagList;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
@@ -79,7 +80,7 @@ public class BioticStatShield extends AbstractBioticStat implements IConfigSubsc
 
     @Override
     public void onActionKeyPress(AndroidPlayer androidPlayer, int level, boolean server) {
-        if (this.equals(androidPlayer.getActiveStat()) && canActivate(androidPlayer) && !MinecraftForge.EVENT_BUS.post(new MOEventBionicStat(this, level, androidPlayer))) {
+        if (this.equals(androidPlayer.getActiveStat()) && canActivate(androidPlayer) && !MatterOverdrive.EVENT_BUS.post(new MOEventBionicStat(this, level, androidPlayer))) {
             setShield(androidPlayer, true);
             androidPlayer.sync(EnumSet.of(AndroidPlayer.DataType.EFFECTS), true);
         }

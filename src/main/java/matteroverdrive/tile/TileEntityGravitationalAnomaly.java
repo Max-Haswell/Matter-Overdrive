@@ -1,5 +1,7 @@
 package matteroverdrive.tile;
 
+import matteroverdrive.MatterOverdrive;
+
 import cpw.mods.fml.client.FMLClientHandler;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.relauncher.Side;
@@ -42,7 +44,6 @@ import net.minecraft.util.DamageSource;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.Constants;
 import net.minecraftforge.fluids.IFluidBlock;
 import org.apache.logging.log4j.Level;
@@ -341,9 +342,9 @@ public class TileEntityGravitationalAnomaly extends MOTileEntity implements ISca
             ((IGravityEntity) entity).onEntityConsumed(this);
         }
         if (pre) {
-            MinecraftForge.EVENT_BUS.post(new MOEventGravitationalAnomalyConsume.Pre(entity, xCoord, yCoord, zCoord));
+            MatterOverdrive.EVENT_BUS.post(new MOEventGravitationalAnomalyConsume.Pre(entity, xCoord, yCoord, zCoord));
         } else {
-            MinecraftForge.EVENT_BUS.post(new MOEventGravitationalAnomalyConsume.Post(entity, xCoord, yCoord, zCoord));
+            MatterOverdrive.EVENT_BUS.post(new MOEventGravitationalAnomalyConsume.Post(entity, xCoord, yCoord, zCoord));
         }
 
         return true;

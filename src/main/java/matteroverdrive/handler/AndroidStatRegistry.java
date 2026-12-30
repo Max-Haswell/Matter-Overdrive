@@ -6,7 +6,6 @@ import matteroverdrive.api.android.IBionicStat;
 import matteroverdrive.api.events.MOEventRegisterAndroidStat;
 import matteroverdrive.client.render.HoloIcons;
 import matteroverdrive.util.MOLog;
-import net.minecraftforge.common.MinecraftForge;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -19,7 +18,7 @@ public class AndroidStatRegistry implements IAndroidStatRegistry {
         if (stats.containsKey(stat.getUnlocalizedName())) {
             MOLog.warn("Stat with the name '%s' is already present!", stat.getUnlocalizedName());
         } else {
-            if (!MinecraftForge.EVENT_BUS.post(new MOEventRegisterAndroidStat(stat))) {
+            if (!MatterOverdrive.EVENT_BUS.post(new MOEventRegisterAndroidStat(stat))) {
                 stats.put(stat.getUnlocalizedName(), stat);
                 return true;
             }

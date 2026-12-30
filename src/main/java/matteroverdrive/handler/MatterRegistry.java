@@ -17,7 +17,6 @@ import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.item.crafting.ShapedRecipes;
 import net.minecraft.item.crafting.ShapelessRecipes;
 import net.minecraft.util.MathHelper;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.config.Property;
 import net.minecraftforge.oredict.OreDictionary;
 import net.minecraftforge.oredict.ShapedOreRecipe;
@@ -49,7 +48,7 @@ public class MatterRegistry implements IMatterRegistry {
     }
 
     public MatterEntry register(MatterEntry entry) {
-        if (!MinecraftForge.EVENT_BUS.post(new MOEventRegisterMatterEntry(entry))) {
+        if (!MatterOverdrive.EVENT_BUS.post(new MOEventRegisterMatterEntry(entry))) {
             debug("Registered: %1$s - %2$s kM", entry.getName(), entry.getMatter());
             entries.put(entry.getName(), entry);
         }

@@ -9,7 +9,6 @@ import matteroverdrive.network.packet.client.PacketSpawnParticle;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.*;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingFallEvent;
 import net.minecraftforge.event.entity.player.PlayerFlyableFallEvent;
@@ -65,7 +64,7 @@ public class BioticStatShockwave extends AbstractBioticStat {
 
     private void createShockwave(AndroidPlayer androidPlayer, EntityLivingBase entityPlayer, float distance) {
         if (getLastShockwaveTime(androidPlayer) < androidPlayer.getPlayer().worldObj.getTotalWorldTime()) {
-            if (!MinecraftForge.EVENT_BUS.post(new MOEventBionicStat(this, androidPlayer.getUnlockedLevel(this), androidPlayer))) {
+            if (!MatterOverdrive.EVENT_BUS.post(new MOEventBionicStat(this, androidPlayer.getUnlockedLevel(this), androidPlayer))) {
                 if (!entityPlayer.worldObj.isRemote) {
                     float range = MathHelper.clamp_float(distance, 12, 12);
                     float power = MathHelper.clamp_float(distance, 3, 3) * 1.0f;

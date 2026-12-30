@@ -1,5 +1,7 @@
 package matteroverdrive.data.biostats;
 
+import matteroverdrive.MatterOverdrive;
+
 import com.google.common.collect.Multimap;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -16,7 +18,6 @@ import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.living.LivingEvent;
 
 import java.util.EnumSet;
@@ -63,11 +64,11 @@ public class BioticStatNightVision extends AbstractBioticStat implements IConfig
     public void onActionKeyPress(AndroidPlayer android, int level, boolean server) {
         if (this.equals(android.getActiveStat())) {
             if (server) {
-                if (!MinecraftForge.EVENT_BUS.post(new MOEventBionicStat(this, level, android))) {
+                if (!MatterOverdrive.EVENT_BUS.post(new MOEventBionicStat(this, level, android))) {
                     setActive(android, level, !android.getEffects().getBoolean("Nightvision"));
                 }
             } else {
-                if (!MinecraftForge.EVENT_BUS.post(new MOEventBionicStat(this, level, android))) {
+                if (!MatterOverdrive.EVENT_BUS.post(new MOEventBionicStat(this, level, android))) {
                     playSound(android);
                 }
             }

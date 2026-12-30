@@ -23,7 +23,6 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.world.World;
 import net.minecraftforge.common.IExtendedEntityProperties;
-import net.minecraftforge.common.MinecraftForge;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -73,7 +72,7 @@ public class MOExtendedProperties implements IExtendedEntityProperties {
     }
 
     public void addQuest(QuestStack questStack) {
-        if (!MinecraftForge.EVENT_BUS.post(new MOEventQuest.Added(questStack, player))) {
+        if (!MatterOverdrive.EVENT_BUS.post(new MOEventQuest.Added(questStack, player))) {
             if (isServer()) {
                 if (questData.getActiveQuests().size() <= 0 && questData.getCompletedQuests().size() <= 0) {
                     player.inventory.addItemStackToInventory(new ItemStack(MatterOverdriveItems.dataPad));
@@ -112,7 +111,7 @@ public class MOExtendedProperties implements IExtendedEntityProperties {
             int xp = questStack.getXP(getPlayer());
             MOEventQuest.Completed event = new MOEventQuest.Completed(questStack, player, xp, rewards);
 
-            if (!MinecraftForge.EVENT_BUS.post(event)) {
+            if (!MatterOverdrive.EVENT_BUS.post(event)) {
                 questData.addQuestToCompleted(questStack);
                 getPlayer().addExperience(event.xp);
                 InventoryPlayer inventoryPlayer = getPlayer().inventory;

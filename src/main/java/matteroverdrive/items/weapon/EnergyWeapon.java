@@ -37,7 +37,6 @@ import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.Constants;
 
 import java.text.DecimalFormat;
@@ -251,7 +250,7 @@ public abstract class EnergyWeapon extends MOItemEnergyContainer implements IWea
 
     protected void manageOverheat(ItemStack itemStack, World world, EntityLivingBase shooter) {
         if (getHeat(itemStack) >= getMaxHeat(itemStack)) {
-            if (!MinecraftForge.EVENT_BUS.post(new MOEventEnergyWeapon.Overheat(itemStack, shooter))) {
+            if (!MatterOverdrive.EVENT_BUS.post(new MOEventEnergyWeapon.Overheat(itemStack, shooter))) {
                 setOverheated(itemStack, true);
                 world.playSoundAtEntity(shooter, Reference.MOD_ID + ":" + "overheat", 1F, 1f);
                 world.playSoundAtEntity(shooter, Reference.MOD_ID + ":" + "overheat_alarm", 1, 1);

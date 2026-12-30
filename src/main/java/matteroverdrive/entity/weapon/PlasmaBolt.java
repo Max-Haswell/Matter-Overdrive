@@ -1,5 +1,7 @@
 package matteroverdrive.entity.weapon;
 
+import matteroverdrive.MatterOverdrive;
+
 import cpw.mods.fml.common.registry.IEntityAdditionalSpawnData;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -31,7 +33,6 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.play.server.S2BPacketChangeGameState;
 import net.minecraft.util.*;
 import net.minecraft.world.World;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import java.util.List;
@@ -254,7 +255,7 @@ public class PlasmaBolt extends Entity implements IProjectile, IGravityEntity, I
                         onHit(movingobjectposition);
                     }
 
-                    MinecraftForge.EVENT_BUS.post(new MOEventPlasmaBlotHit(weapon, movingobjectposition, this, worldObj.isRemote ? Side.CLIENT : Side.SERVER));
+                    MatterOverdrive.EVENT_BUS.post(new MOEventPlasmaBlotHit(weapon, movingobjectposition, this, worldObj.isRemote ? Side.CLIENT : Side.SERVER));
                 }
             } else {
                 this.blockX = movingobjectposition.blockX;
@@ -277,7 +278,7 @@ public class PlasmaBolt extends Entity implements IProjectile, IGravityEntity, I
                         onHit(movingobjectposition);
                     }
 
-                    MinecraftForge.EVENT_BUS.post(new MOEventPlasmaBlotHit(weapon, movingobjectposition, this, worldObj.isRemote ? Side.CLIENT : Side.SERVER));
+                    MatterOverdrive.EVENT_BUS.post(new MOEventPlasmaBlotHit(weapon, movingobjectposition, this, worldObj.isRemote ? Side.CLIENT : Side.SERVER));
                 }
                 this.setDead();
             }

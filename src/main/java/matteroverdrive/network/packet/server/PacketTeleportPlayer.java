@@ -13,7 +13,6 @@ import matteroverdrive.network.packet.PacketAbstract;
 import matteroverdrive.network.packet.client.PacketSpawnParticle;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.Vec3;
-import net.minecraftforge.common.MinecraftForge;
 
 import java.util.EnumSet;
 
@@ -67,7 +66,7 @@ public class PacketTeleportPlayer extends PacketAbstract {
                 if (level > 0 && validPosition
                         && androidPlayer.getEffectLong(BioticStatTeleport.EFFECT_KEY_LAST_TELEPORT) <= player.worldObj.getTotalWorldTime()
                         && androidPlayer.hasEnoughEnergyScaled(BioticStatTeleport.ENERGY_PER_TELEPORT)
-                        && !MinecraftForge.EVENT_BUS.post(new MOEventBionicStat(MatterOverdriveBioticStats.teleport, level, androidPlayer))) {
+                        && !MatterOverdrive.EVENT_BUS.post(new MOEventBionicStat(MatterOverdriveBioticStats.teleport, level, androidPlayer))) {
                     MatterOverdrive.packetPipeline.sendToAllAround(new PacketSpawnParticle("teleport", player.posX, player.posY + 1, player.posZ, 1, 0), player, 64);
                     player.worldObj.playSoundToNearExcept(player, Reference.MOD_ID + ":" + "android_teleport", 0.2f, 0.8f + 0.4f * player.worldObj.rand.nextFloat());
                     player.setPositionAndUpdate(message.x, message.y, message.z);

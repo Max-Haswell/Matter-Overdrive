@@ -6,6 +6,7 @@ import cpw.mods.fml.common.Mod.EventHandler;
 import cpw.mods.fml.common.Mod.Instance;
 import cpw.mods.fml.common.SidedProxy;
 import cpw.mods.fml.common.event.*;
+import cpw.mods.fml.common.eventhandler.EventBus;
 import cpw.mods.fml.common.network.NetworkRegistry;
 import matteroverdrive.commands.*;
 import matteroverdrive.compat.MatterOverdriveCompat;
@@ -32,6 +33,16 @@ import java.util.concurrent.Executors;
 public class MatterOverdrive {
     @SidedProxy(clientSide = Reference.CLIENT_PROXY_CLASS, serverSide = Reference.SERVER_PROXY_CLASS)
     public static CommonProxy proxy;
+
+    /**
+     * Dedicated bus for all Matter Overdrive custom events. Custom events are
+     * no longer posted on MinecraftForge.EVENT_BUS: broken @SubscribeEvent
+     * handlers in other mods (e.g. Mekanism CE's onBlacklistUpdate, which
+     * casts every event it receives to its own BoxBlacklistEvent) could
+     * otherwise crash the game. Mods listening to MO events must register
+     * their handlers on this bus instead.
+     */
+    public static final EventBus EVENT_BUS = new EventBus();
 
     public static final ResourceLocation shaders_fix = new ResourceLocation(Reference.MOD_ID, "textures/shaders_workaround.png");
 
@@ -93,6 +104,7 @@ public class MatterOverdrive {
         FMLCommonHandler.instance().bus().register(tickHandler);
         FMLCommonHandler.instance().bus().register(playerEventHandler);
         MinecraftForge.EVENT_BUS.register(playerEventHandler);
+        EVENT_BUS.register(playerEventHandler);
         MinecraftForge.EVENT_BUS.register(bucketHandler);
         MinecraftForge.EVENT_BUS.register(blockHandler);
         MatterOverdriveFluids.init(event);
@@ -117,6 +129,7 @@ public class MatterOverdrive {
         guiHandler.register(event.getSide());
         NetworkRegistry.INSTANCE.registerGuiHandler(this, guiHandler);
         MinecraftForge.EVENT_BUS.register(entityHandler);
+        EVENT_BUS.register(entityHandler);
         proxy.init(event);
         configHandler.init();
         MatterOverdriveCompat.init(event);
