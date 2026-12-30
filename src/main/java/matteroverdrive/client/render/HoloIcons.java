@@ -3,30 +3,49 @@ package matteroverdrive.client.render;
 import matteroverdrive.MatterOverdrive;
 import matteroverdrive.Reference;
 import matteroverdrive.client.data.Color;
+import matteroverdrive.util.MOLog;
 import matteroverdrive.util.RenderUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.client.renderer.texture.TextureMap;
+import net.minecraft.client.renderer.texture.TextureUtil;
+import net.minecraft.client.resources.IResource;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Vec3;
 
+import javax.imageio.ImageIO;
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class HoloIcons {
+    private static final int PADDING = 2;
+
     Map<String, HoloIcon> iconMap;
-    public TextureMap textureMap;
     public int sheetSize = 256;
     public ResourceLocation sheet = new ResourceLocation(Reference.MOD_ID, "textures/gui/holo_icons.png");
 
+    private final Map<String, AtlasIcon> atlasIcons = new HashMap<>();
+    private int glTextureId = -1;
+    private boolean sheetBuilt = false;
+
     public HoloIcons() {
         iconMap = new HashMap<>();
-        textureMap = new TextureMap(4, "textures/gui/items");
-        Minecraft.getMinecraft().renderEngine.loadTextureMap(sheet, textureMap);
+        // NOTE: previously this loaded a custom TextureMap via
+        // TextureEngine.loadTextureMap(). That posts TextureStitchEvent.Pre/Post
+        // on the Forge event bus, and because it happened here - during mod init -
+        // any loaded mod with a (broken) TextureStitchEvent handler could crash
+        // the client (Mekanism CE casts the event to its own BoxBlacklistEvent).
+        // The icon sheet is therefore packed manually into a plain GL texture
+        // (see buildSheet()) and no stitch events are posted by this class.
     }
 
-    public void registerIcons(TextureMap textureMap) {
+    public void registerIcons() {
         reg("holo_home", 14);
         reg("holo_dotted_circle", 20);
         reg("holo_factory", 14);
@@ -92,6 +111,7 @@ public class HoloIcons {
         reg("smile", 16);
 
         MatterOverdrive.statRegistry.registerIcons(this);
+        buildSheet();
     }
 
     private void reg(String iconName, int originalSize) {
@@ -99,7 +119,13 @@ public class HoloIcons {
     }
 
     public HoloIcon registerIcon(String iconName, int originalSize) {
-        HoloIcon holoIcon = new HoloIcon(textureMap.registerIcon(Reference.MOD_ID + ":" + iconName), originalSize, originalSize);
+        AtlasIcon atlasIcon = atlasIcons.get(iconName);
+        if (atlasIcon == null) {
+            atlasIcon = new AtlasIcon(iconName, originalSize);
+            atlasIcons.put(iconName, atlasIcon);
+            sheetBuilt = false;
+        }
+        HoloIcon holoIcon = new HoloIcon(atlasIcon, originalSize, originalSize);
         iconMap.put(iconName, holoIcon);
         return holoIcon;
     }
@@ -109,7 +135,104 @@ public class HoloIcons {
     }
 
     public void bindSheet() {
-        Minecraft.getMinecraft().renderEngine.bindTexture(sheet);
+        if (!sheetBuilt) {
+            buildSheet();
+        }
+        if (glTextureId >= 0) {
+            TextureUtil.bindTexture(glTextureId);
+        }
+    }
+
+    /**
+     * Packs all registered icon PNGs into a single sheet texture and uploads it
+     * to GL. Unlike the previous TextureMap-based approach this posts no
+     * TextureStitchEvent on the Forge event bus, so broken event handlers in
+     * other mods cannot break (or crash) our initialization.
+     */
+    public void buildSheet() {
+        try {
+            final Map<AtlasIcon, BufferedImage> images = new HashMap<>();
+            for (AtlasIcon icon : atlasIcons.values()) {
+                images.put(icon, cropFrame(loadIconImage(icon), icon.requestedSize));
+            }
+            List<AtlasIcon> ordered = new ArrayList<>(images.keySet());
+            ordered.sort(new Comparator<AtlasIcon>() {
+                @Override
+                public int compare(AtlasIcon a, AtlasIcon b) {
+                    return Integer.compare(images.get(b).getHeight(), images.get(a).getHeight());
+                }
+            });
+
+            BufferedImage sheetImage = new BufferedImage(sheetSize, sheetSize, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D graphics = sheetImage.createGraphics();
+            try {
+                int x = 0;
+                int y = 0;
+                int rowHeight = 0;
+                for (AtlasIcon icon : ordered) {
+                    BufferedImage image = images.get(icon);
+                    int w = image.getWidth();
+                    int h = image.getHeight();
+                    if (x + w > sheetSize) {
+                        x = 0;
+                        y += rowHeight + PADDING;
+                        rowHeight = 0;
+                    }
+                    if (y + h > sheetSize) {
+                        MOLog.warn("Holo icon sheet overflow at icon %s, icon will be clipped", icon.name);
+                    }
+                    graphics.drawImage(image, x, y, null);
+                    icon.setUVs(x, y, w, h, sheetSize, sheetSize);
+                    x += w + PADDING;
+                    rowHeight = Math.max(rowHeight, h);
+                }
+            } finally {
+                graphics.dispose();
+            }
+
+            if (glTextureId >= 0) {
+                TextureUtil.deleteTexture(glTextureId);
+            }
+            glTextureId = TextureUtil.glGenTextures();
+            glTextureId = TextureUtil.uploadTextureImageAllocate(glTextureId, sheetImage, false, false);
+            sheetBuilt = true;
+        } catch (Exception e) {
+            sheetBuilt = false;
+            MOLog.error("Failed to build holo icon sheet", e);
+        }
+    }
+
+    private BufferedImage loadIconImage(AtlasIcon icon) {
+        ResourceLocation location = new ResourceLocation(Reference.MOD_ID, "textures/gui/items/" + icon.name + ".png");
+        try {
+            IResource resource = Minecraft.getMinecraft().getResourceManager().getResource(location);
+            try (InputStream stream = resource.getInputStream()) {
+                BufferedImage image = ImageIO.read(stream);
+                if (image != null) {
+                    return image;
+                }
+            }
+        } catch (Exception e) {
+            MOLog.warn("Failed to load holo icon %s, using transparent placeholder", icon.name);
+        }
+        return new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
+    }
+
+    /**
+     * Animated vanilla sprites are stored as vertical/horizontal strips of
+     * equally sized frames. The previous TextureMap approach animated them;
+     * here we use the first frame so the icon is not squished into its quad.
+     */
+    private BufferedImage cropFrame(BufferedImage image, int size) {
+        int w = image.getWidth();
+        int h = image.getHeight();
+        if (w == size && h > size && h % size == 0) {
+            return image.getSubimage(0, 0, size, size);
+        }
+        if (h == size && w > size && w % size == 0) {
+            return image.getSubimage(0, 0, size, size);
+        }
+        return image;
     }
 
     public void renderIcon(String name, double x, double y) {
@@ -152,5 +275,78 @@ public class HoloIcons {
         Tessellator.instance.addVertexWithUV(x + halfSize, y - halfSize, z, uMin, vMax);
         Tessellator.instance.addVertexWithUV(x + halfSize, y + halfSize, z, uMin, vMin);
         Tessellator.instance.addVertexWithUV(x - halfSize, y + halfSize, z, uMax, vMin);
+    }
+
+    /**
+     * Mutable {@link IIcon} backed by the manually packed sheet. UVs use the
+     * same convention as vanilla TextureAtlasSprite (no vertical flip on
+     * upload via TextureUtil.uploadTextureImageAllocate), so all existing
+     * renderers keep working unchanged.
+     */
+    private static class AtlasIcon implements IIcon {
+        final String name;
+        final int requestedSize;
+        private int width = 1;
+        private int height = 1;
+        private float minU;
+        private float maxU;
+        private float minV;
+        private float maxV;
+
+        AtlasIcon(String name, int requestedSize) {
+            this.name = name;
+            this.requestedSize = requestedSize;
+        }
+
+        void setUVs(int x, int y, int w, int h, int sheetWidth, int sheetHeight) {
+            this.width = w;
+            this.height = h;
+            this.minU = (float) x / (float) sheetWidth;
+            this.maxU = (float) (x + w) / (float) sheetWidth;
+            this.minV = (float) y / (float) sheetHeight;
+            this.maxV = (float) (y + h) / (float) sheetHeight;
+        }
+
+        @Override
+        public int getIconWidth() {
+            return width;
+        }
+
+        @Override
+        public int getIconHeight() {
+            return height;
+        }
+
+        @Override
+        public float getMinU() {
+            return minU;
+        }
+
+        @Override
+        public float getMaxU() {
+            return maxU;
+        }
+
+        @Override
+        public float getInterpolatedU(double p_94214_1_) {
+            float f = maxU - minU;
+            return minU + f * (float) p_94214_1_ / 16.0F;
+        }
+
+        @Override
+        public float getMinV() {
+            return minV;
+        }
+
+        @Override
+        public float getMaxV() {
+            return maxV;
+        }
+
+        @Override
+        public float getInterpolatedV(double p_94216_1_) {
+            float f = maxV - minV;
+            return minV + f * (float) p_94216_1_ / 16.0F;
+        }
     }
 }

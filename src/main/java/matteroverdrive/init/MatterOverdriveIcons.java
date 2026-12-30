@@ -39,9 +39,14 @@ public class MatterOverdriveIcons {
         switch (event.map.getTextureType()) {
             case 0:
                 initBlockIcons(event.map);
-                break;
-            case 4:
-                ClientProxy.holoIcons.registerIcons(event.map);
+                // HoloIcons used to rely on its own custom TextureMap (type 4),
+                // whose loading posted TextureStitchEvent during mod init and
+                // crashed the client together with Mekanism CE. The holo sheet
+                // is now packed manually without posting events; (re)build it
+                // whenever the vanilla atlas is stitched (initial load & F3+T).
+                if (ClientProxy.holoIcons != null) {
+                    ClientProxy.holoIcons.registerIcons();
+                }
                 break;
         }
     }
