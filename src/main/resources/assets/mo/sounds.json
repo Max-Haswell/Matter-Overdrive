@@ -243,10 +243,6 @@
       {
         "name": "gui/button_loud_0",
         "stream": false
-      },
-      {
-        "name": "gui/button_loud_1",
-        "stream": false
       }
     ]
   },
