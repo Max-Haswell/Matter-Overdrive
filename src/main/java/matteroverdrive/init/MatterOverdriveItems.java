@@ -5,6 +5,7 @@ import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import cpw.mods.fml.common.registry.GameRegistry;
 import matteroverdrive.MatterOverdrive;
 import matteroverdrive.Reference;
+import matteroverdrive.util.MOLog;
 import matteroverdrive.items.*;
 import matteroverdrive.items.android.RogueAndroidParts;
 import matteroverdrive.items.android.TritaniumSpine;
@@ -247,12 +248,30 @@ public class MatterOverdriveItems {
         GameRegistry.registerItem(tritaniumLeggings, "tritanium_leggings");
         GameRegistry.registerItem(tritaniumBoots, "tritanium_boots");
 
-        OreDictionary.registerOre("dustTritanium", tritanium_dust);
-        OreDictionary.registerOre("ingotTritanium", tritanium_ingot);
-        OreDictionary.registerOre("gemDilithium", dilithium_crystal);
-        OreDictionary.registerOre("matterDust", matter_dust);
-        OreDictionary.registerOre("matterDustRefined", matter_dust_refined);
-        OreDictionary.registerOre("nuggetTritanium", tritanium_nugget);
+        registerOre("dustTritanium", tritanium_dust);
+        registerOre("ingotTritanium", tritanium_ingot);
+        registerOre("gemDilithium", dilithium_crystal);
+        registerOre("matterDust", matter_dust);
+        registerOre("matterDustRefined", matter_dust_refined);
+        registerOre("nuggetTritanium", tritanium_nugget);
+    }
+
+    /**
+     * OreDictionary.registerOre posts OreRegisterEvent on MinecraftForge.EVENT_BUS
+     * after the ore has already been added to the dictionary. With Mekanism CE
+     * present that post can throw ClassCastException from its broken
+     * onBlacklistUpdate handler (it casts every event to BoxBlacklistEvent);
+     * swallow exactly that failure - the registration itself has succeeded.
+     */
+    private static void registerOre(String name, Item item) {
+        try {
+            OreDictionary.registerOre(name, item);
+        } catch (ClassCastException e) {
+            if (e.getMessage() == null || !e.getMessage().contains("BoxBlacklistEvent")) {
+                throw e;
+            }
+            MOLog.warn("OreDictionary event for %s hit Mekanism CE's broken blacklist handler; the ore was still registered", name);
+        }
     }
 
     public static void addToDungeons() {

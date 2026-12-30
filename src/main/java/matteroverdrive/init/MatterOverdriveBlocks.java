@@ -5,10 +5,12 @@ import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import cpw.mods.fml.common.registry.GameRegistry;
 import matteroverdrive.MatterOverdrive;
 import matteroverdrive.Reference;
+import matteroverdrive.util.MOLog;
 import matteroverdrive.blocks.*;
 import matteroverdrive.blocks.includes.MOBlock;
 import matteroverdrive.blocks.ores.DilithiumOre;
 import matteroverdrive.blocks.ores.TritaniumOre;
+import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.item.crafting.IRecipe;
 import net.minecraftforge.fluids.BlockFluidFinite;
@@ -220,8 +222,26 @@ public class MatterOverdriveBlocks {
         getDecorative_tritanium_plate_colored.register();
         decorative_engine_exhaust_plasma.register();
 
-        OreDictionary.registerOre("oreTritanium", tritaniumOre);
-        OreDictionary.registerOre("oreDilithium", dilithiumOre);
-        OreDictionary.registerOre("blockTritanium", tritanium_block);
+        registerOre("oreTritanium", tritaniumOre);
+        registerOre("oreDilithium", dilithiumOre);
+        registerOre("blockTritanium", tritanium_block);
+    }
+
+    /**
+     * OreDictionary.registerOre posts OreRegisterEvent on MinecraftForge.EVENT_BUS
+     * after the ore has already been added to the dictionary. With Mekanism CE
+     * present that post can throw ClassCastException from its broken
+     * onBlacklistUpdate handler (it casts every event to BoxBlacklistEvent);
+     * swallow exactly that failure - the registration itself has succeeded.
+     */
+    private static void registerOre(String name, Block block) {
+        try {
+            OreDictionary.registerOre(name, block);
+        } catch (ClassCastException e) {
+            if (e.getMessage() == null || !e.getMessage().contains("BoxBlacklistEvent")) {
+                throw e;
+            }
+            MOLog.warn("OreDictionary event for %s hit Mekanism CE's broken blacklist handler; the ore was still registered", name);
+        }
     }
 }

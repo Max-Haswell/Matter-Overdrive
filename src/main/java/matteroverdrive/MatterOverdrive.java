@@ -26,6 +26,14 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.common.MinecraftForge;
 
 import java.io.File;
+import java.lang.reflect.Array;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -78,6 +86,138 @@ public class MatterOverdrive {
 
     private static File configDirectory;
 
+    /**
+     * Mekanism CE registers an onBlacklistUpdate(BoxBlacklistEvent) handler on
+     * MinecraftForge.EVENT_BUS whose generated wrapper casts EVERY event it
+     * receives to BoxBlacklistEvent. With Mekanism CE present, the first post
+     * of any event whose listener list is created afterwards (our old
+     * TextureStitchEvent load, MO registration events, even Forge's own
+     * OreRegisterEvent from OreDictionary.registerOre) crashes the game with
+     * a ClassCastException. Remove that single broken listener from all Forge
+     * listener lists so the game can start. Called at preInit, init and
+     * postInit to cover whichever phase Mekanism registers in; a no-op when
+     * Mekanism CE is absent, and any failure is only logged.
+     */
+    private static void removeBrokenMekanismBlacklistListener() {
+        try {
+            Class<?> listenerListClass = null;
+            try {
+                listenerListClass = Class.forName("cpw.mods.fml.common.eventhandler.ListenerList");
+            } catch (Throwable ignored) {
+            }
+            if (listenerListClass == null) {
+                for (Field field : EventBus.class.getDeclaredFields()) {
+                    if (field.getType().getSimpleName().equals("ListenerList")) {
+                        listenerListClass = field.getType();
+                        break;
+                    }
+                }
+            }
+            if (listenerListClass == null) {
+                return;
+            }
+            Map<?, ?> lists = null;
+            for (Field field : listenerListClass.getDeclaredFields()) {
+                if (Modifier.isStatic(field.getModifiers()) && Map.class.isAssignableFrom(field.getType())) {
+                    field.setAccessible(true);
+                    Object value = field.get(null);
+                    if (value instanceof Map && !((Map<?, ?>) value).isEmpty()) {
+                        lists = (Map<?, ?>) value;
+                        break;
+                    }
+                }
+            }
+            if (lists == null) {
+                return;
+            }
+            int removed = 0;
+            List<Object> allLists = new ArrayList<Object>(lists.values());
+            for (Object list : allLists) {
+                removed += stripBrokenMekanismListener(list);
+            }
+            if (removed > 0) {
+                MOLog.warn("Removed %d broken Mekanism CE blacklist listener(s) from the Forge event bus (they crashed the game with ClassCastException on unrelated events)", removed);
+            }
+        } catch (Throwable throwable) {
+            MOLog.debug("Mekanism blacklist listener cleanup skipped: %s", throwable);
+        }
+    }
+
+    private static int stripBrokenMekanismListener(Object listenerList) {
+        int removed = 0;
+        for (Field field : listenerList.getClass().getDeclaredFields()) {
+            try {
+                field.setAccessible(true);
+                Class<?> type = field.getType();
+                if (type.isArray() && type.getComponentType().getSimpleName().equals("IEventListener")) {
+                    Object array = field.get(listenerList);
+                    if (array == null) {
+                        continue;
+                    }
+                    int length = Array.getLength(array);
+                    List<Object> kept = new ArrayList<Object>(length);
+                    boolean changed = false;
+                    for (int i = 0; i < length; i++) {
+                        Object listener = Array.get(array, i);
+                        if (isBrokenMekanismListener(listener)) {
+                            removed++;
+                            changed = true;
+                        } else {
+                            kept.add(listener);
+                        }
+                    }
+                    if (changed) {
+                        Object newArray = Array.newInstance(type.getComponentType(), kept.size());
+                        for (int i = 0; i < kept.size(); i++) {
+                            Array.set(newArray, i, kept.get(i));
+                        }
+                        field.set(listenerList, newArray);
+                    }
+                } else if (List.class.isAssignableFrom(type)) {
+                    Object value = field.get(listenerList);
+                    if (value instanceof List) {
+                        Iterator<?> iterator = ((List<?>) value).iterator();
+                        while (iterator.hasNext()) {
+                            if (isBrokenMekanismListener(iterator.next())) {
+                                iterator.remove();
+                                removed++;
+                            }
+                        }
+                    }
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        return removed;
+    }
+
+    private static boolean isBrokenMekanismListener(Object listener) {
+        if (listener == null || !listener.getClass().getSimpleName().contains("ASMEventHandler")) {
+            return false;
+        }
+        boolean isBlacklistUpdate = false;
+        boolean isMekanism = false;
+        for (Field field : listener.getClass().getDeclaredFields()) {
+            try {
+                field.setAccessible(true);
+                Object value = field.get(listener);
+                if (value instanceof Method) {
+                    Method method = (Method) value;
+                    if (method.getName().equals("onBlacklistUpdate")) {
+                        isBlacklistUpdate = true;
+                        if (method.getDeclaringClass().getName().toLowerCase().contains("mekanism")) {
+                            isMekanism = true;
+                        }
+                    }
+                } else if (value != null && value.getClass().getName().toLowerCase().contains("mekanism")) {
+                    isMekanism = true;
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        return isBlacklistUpdate && isMekanism;
+    }
+
     @EventHandler
     public void preInit(FMLPreInitializationEvent event) {
         //checkJavaVersion();
@@ -122,10 +262,12 @@ public class MatterOverdrive {
         
         proxy.registerCompatModules();
         MatterOverdriveCompat.preInit(event);
+        removeBrokenMekanismBlacklistListener();
     }
 
     @EventHandler
     public void init(FMLInitializationEvent event) {
+        removeBrokenMekanismBlacklistListener();
         guiHandler.register(event.getSide());
         NetworkRegistry.INSTANCE.registerGuiHandler(this, guiHandler);
         MinecraftForge.EVENT_BUS.register(entityHandler);
@@ -163,6 +305,7 @@ public class MatterOverdrive {
 
     @EventHandler
     public void postInit(FMLPostInitializationEvent event) {
+        removeBrokenMekanismBlacklistListener();
         proxy.postInit(event);
         MatterOverdriveCompat.postInit(event);
         MatterOverdriveEntities.register(event);
