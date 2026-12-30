@@ -117,7 +117,7 @@ public class MatterOverdriveBlocks {
         holoSign = new BlockHoloSign(Material.iron, "holo_sign");
         forceGlass = new ForceGlass(Material.glass, "force_glass");
         blockMatterPlasma = new BlockFluidMatterPlasma(MatterOverdriveFluids.matterPlasma, Material.water);
-        blockMoltenTritanium = (BlockFluidFinite) new BlockFluidFinite(MatterOverdriveFluids.moltenTritanium, Material.lava).setBlockName("molten_tritanium").setBlockTextureName(Reference.MOD_ID + ":" + "molten_tritanium_Still");
+        blockMoltenTritanium = (BlockFluidFinite) new BlockFluidFinite(MatterOverdriveFluids.moltenTritanium, Material.lava).setBlockName("molten_tritanium").setBlockTextureName(Reference.MOD_ID + ":" + "molten_tritanium_still");
         blockMatterPlasma.setBlockName("matter_plasma");
         boundingBox = new BlockBoundingBox(Material.air, "bounding_box");
         fusionReactorIO = new BlockFusionReactorIO(Material.iron, "fusion_reactor_io");
