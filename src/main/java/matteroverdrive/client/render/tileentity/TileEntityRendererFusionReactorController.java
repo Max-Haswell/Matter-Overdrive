@@ -27,8 +27,28 @@ public class TileEntityRendererFusionReactorController extends TileEntitySpecial
             glPushMatrix();
             glTranslated(x, y, z);
 
+            int invalidSlot = controller.getFirstInvalidSlot();
             for (int i = 0; i < TileEntityMachineFusionReactorController.positionsCount; i++) {
                 Vec3 pos = controller.getPosition(i, back);
+                Color color;
+                if (i == invalidSlot) {
+                    color = Reference.COLOR_HOLO_RED;
+                } else {
+                    switch (TileEntityMachineFusionReactorController.blocks[i]) {
+                        case 255:
+                            color = Reference.COLOR_HOLO_PURPLE;
+                            break;
+                        case 2:
+                            color = Reference.COLOR_HOLO_GREEN;
+                            break;
+                        case 1:
+                            color = Reference.COLOR_YELLOW_STRIPES;
+                            break;
+                        default:
+                            color = Reference.COLOR_HOLO;
+                            break;
+                    }
+                }
 
                 glPushMatrix();
                 glTranslated(pos.xCoord, pos.yCoord, pos.zCoord);
@@ -36,10 +56,9 @@ public class TileEntityRendererFusionReactorController extends TileEntitySpecial
                 glBlendFunc(GL_ONE, GL_ONE);
                 bindTexture(TileEntityRendererPatternMonitor.screenTextureBack);
                 glTranslated(0.1, 0.1, 0.1);
-                RenderUtils.drawCube(0.8, 0.8, 0.8, Reference.COLOR_HOLO);
+                RenderUtils.drawCube(0.8, 0.8, 0.8, color);
                 glDisable(GL_BLEND);
                 glPopMatrix();
-
             }
             glPopMatrix();
         }

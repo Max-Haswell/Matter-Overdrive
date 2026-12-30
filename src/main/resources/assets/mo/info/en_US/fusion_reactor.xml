@@ -15,24 +15,31 @@
         </text>
         <preview index="0" size="3" style="text-align:center;margin-bottom:10px;margin-top:-4px"></preview>
         <text class="matter-text text-block">The controller will also highlight a ring like structure around the
-            anomaly. The anomaly being in the center of the fusion reactor.
+            anomaly. The anomaly being in the center of the fusion reactor. The hologram is color-coded: purple
+            marks the anomaly position (the center of the ring, up to 3 blocks above or below the ring plane),
+            yellow marks the 9 [block name=fusion_reactor_coil] slots, green marks the 2 slots directly beside
+            the controller for [block name=decomposer] or coils, and blue marks the 16 [block name=machine_hull]
+            slots. A red cube marks the first slot that is preventing the structure from forming.
         </text>
     </page>
     <page class="padded-page">
         <title size="2" class="matter-text small-title">Step One</title>
         <image width="220" height="110" src="guide/fusion_reactor_building_1.png"
                style="text-align:center;margin-right:8px;margin-bottom:8px"></image>
-        <text class="matter-text text-block">Place 11 [block name=fusion_reactor_coil] around the ring in a pattern like
-            the one above. You can also use [block name=fusion_reactor_io] instead of coils for input/output.
+        <text class="matter-text text-block">Place 9 [block name=fusion_reactor_coil] blocks in the three yellow
+            groups of three around the ring, and 2 [block name=decomposer] blocks (or coils) in the two green
+            slots next to the controller — 11 blocks in total. You can use [block name=fusion_reactor_io]
+            instead of coils for matter/energy input/output.
         </text>
     </page>
     <page class="padded-page">
         <title size="2" class="matter-text small-title">Step Two</title>
         <image width="220" height="110" src="guide/fusion_reactor_building_2.png"
                style="text-align:center;margin-right:8px;margin-bottom:8px"></image>
-        <text class="matter-text text-block">Fill all the remaining spaces with [block name=machine_hull] blocks. You
-            can also put two [block name=decomposer] blocks next to the controller instead of the [block
-            name=fusion_reactor_coil].
+        <text class="matter-text text-block">Fill all 16 remaining blue slots with [block name=machine_hull] blocks.
+            Every one of the 27 ring positions must be filled; a missing or misplaced block causes
+            "INVALID STRUCTURE" / "INVALID MATERIALS" to be shown on the controller screen together with the
+            slot number and its world coordinates (also written to the server log).
         </text>
     </page>
     <page class="padded-page">

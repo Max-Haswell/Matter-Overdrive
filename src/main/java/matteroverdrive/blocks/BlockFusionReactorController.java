@@ -46,9 +46,13 @@ public class BlockFusionReactorController extends MOBlockMachine {
     }
 
     @Override
-    public void onBlockPlacedBy(World World, int x, int y, int z, EntityLivingBase player, ItemStack item) {
-        int l = BlockPistonBase.determineOrientation(World, x, y, z, player);
-        World.setBlockMetadataWithNotify(x, y, z, l, 2);
+    public void onBlockPlacedBy(World world, int x, int y, int z, EntityLivingBase player, ItemStack item) {
+        super.onBlockPlacedBy(world, x, y, z, player, item);
+        // Default to a horizontal ring like in the guide; sneaking allows a vertical reactor
+        if (player != null && player.isSneaking()) {
+            int facing = BlockPistonBase.determineOrientation(world, x, y, z, player);
+            world.setBlockMetadataWithNotify(x, y, z, facing == 0 ? 1 : 0, 2);
+        }
     }
 
     @Override

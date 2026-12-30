@@ -26,6 +26,7 @@ import matteroverdrive.tile.MOTileEntityMachineMatter;
 import matteroverdrive.tile.TileEntityFusionReactorPart;
 import matteroverdrive.tile.TileEntityGravitationalAnomaly;
 import matteroverdrive.util.MOEnergyHelper;
+import matteroverdrive.util.MOLog;
 import matteroverdrive.util.TimeTracker;
 import net.minecraft.block.Block;
 import net.minecraft.entity.EntityLivingBase;
@@ -63,7 +64,9 @@ public class TileEntityMachineFusionReactorController extends MOTileEntityMachin
     public static double MATTER_DRAIN_PER_TICK = 1.0D / 80.0D;
 
     private boolean validStructure = false;
-    private String monitorInfo = "INVALID STRUCTURE";
+    private String monitorInfo = "INVALID\nSTRUCTURE";
+    private int firstInvalidSlot = -1;
+    private String firstInvalidReason = "";
     private float energyEfficiency;
     private int energyPerTick;
     private TimeTracker structureCheckTimer;
@@ -100,6 +103,7 @@ public class TileEntityMachineFusionReactorController extends MOTileEntityMachin
         if (categories.contains(MachineNBTCategory.DATA)) {
             nbt.setBoolean("ValidStructure", validStructure);
             nbt.setString("MonitorInfo", monitorInfo);
+            nbt.setInteger("FirstInvalidSlot", firstInvalidSlot);
             nbt.setFloat("EnergyEfficiency", energyEfficiency);
             nbt.setFloat("MatterPerTick", matterPerTick);
             nbt.setInteger("EnergyPerTick", energyPerTick);
@@ -117,6 +121,7 @@ public class TileEntityMachineFusionReactorController extends MOTileEntityMachin
         if (categories.contains(MachineNBTCategory.DATA)) {
             validStructure = nbt.getBoolean("ValidStructure");
             monitorInfo = nbt.getString("MonitorInfo");
+            firstInvalidSlot = nbt.hasKey("FirstInvalidSlot") ? nbt.getInteger("FirstInvalidSlot") : -1;
             energyEfficiency = nbt.getFloat("EnergyEfficiency");
             matterPerTick = nbt.getFloat("MatterPerTick");
             energyPerTick = nbt.getInteger("EnergyPerTick");
@@ -197,8 +202,11 @@ public class TileEntityMachineFusionReactorController extends MOTileEntityMachin
             int anomalyDistance = MAX_GRAVITATIONAL_ANOMALY_DISTANCE + 1;
             boolean validStructure = true;
             String info = this.monitorInfo;
-            float energyEfficiency = this.energyEfficiency;
-            float matterPerTick = this.matterPerTick;
+            int invalidSlot = -1;
+            String invalidReason = "";
+            float energyEfficiency = 0;
+            float matterPerTick = 0;
+            int newEnergyPerTick = 0;
 
             for (int i = 0; i < positionsCount; i++) {
                 Vec3 offset = getPosition(i, meta);
@@ -212,20 +220,24 @@ public class TileEntityMachineFusionReactorController extends MOTileEntityMachin
                         if (anomalyDistance > MAX_GRAVITATIONAL_ANOMALY_DISTANCE) {
                             validStructure = false;
                             info = "GRAVITATIONAL\nANOMALY\nTOO\nFAR";
+                            invalidSlot = i;
+                            invalidReason = "anomaly too far from ring center";
                             break;
                         }
                         anomalyPosition = new BlockPos((int) offset.xCoord + anomalyOffset.x, (int) offset.yCoord + anomalyOffset.y, (int) offset.zCoord + anomalyOffset.z);
                     } else {
                         validStructure = false;
                         info = "NO\nGRAVITATIONAL\nANOMALY";
+                        invalidSlot = i;
+                        invalidReason = "no gravitational anomaly near ring center";
                         anomalyPosition = null;
                         break;
                     }
 
                     energyEfficiency = 1f - ((float) anomalyDistance / (float) (MAX_GRAVITATIONAL_ANOMALY_DISTANCE + 1));
-                    energyPerTick = (int) Math.round(ENERGY_PER_TICK * getEnergyEfficiency() * getGravitationalAnomalyEnergyMultiply());
-                    double energyMultipy = getGravitationalAnomalyEnergyMultiply();
-                    matterPerTick = (float) (MATTER_DRAIN_PER_TICK * energyMultipy);
+                    double energyMultiply = getGravitationalAnomalyEnergyMultiply();
+                    newEnergyPerTick = (int) Math.round(ENERGY_PER_TICK * energyEfficiency * energyMultiply);
+                    matterPerTick = (float) (MATTER_DRAIN_PER_TICK * energyMultiply);
                 } else {
                     Block block = position.getBlock(worldObj);
                     TileEntity tileEntity = position.getTileEntity(worldObj);
@@ -233,28 +245,38 @@ public class TileEntityMachineFusionReactorController extends MOTileEntityMachin
                     if (block == Blocks.air) {
                         validStructure = false;
                         info = "INVALID\nSTRUCTURE";
+                        invalidSlot = i;
+                        invalidReason = "missing " + getExpectedMaterialName(blocks[i]);
                         break;
                     } else if (block == MatterOverdriveBlocks.machine_hull) {
                         if (blocks[i] == 1) {
                             validStructure = false;
                             info = "NEED\nMORE\nCOILS";
+                            invalidSlot = i;
+                            invalidReason = "expected fusion reactor coil / IO, found machine hull";
                             break;
                         }
                     } else if (block == MatterOverdriveBlocks.fusion_reactor_coil || tileEntity instanceof IMultiBlockTile) {
                         if (blocks[i] == 0) {
                             validStructure = false;
                             info = "INVALID\nMATERIALS";
+                            invalidSlot = i;
+                            invalidReason = "expected machine hull, found coil / IO";
                             break;
                         }
                     } else if (block == MatterOverdriveBlocks.decomposer) {
                         if (blocks[i] != 2) {
                             validStructure = false;
                             info = "INVALID\nMATERIALS";
+                            invalidSlot = i;
+                            invalidReason = "expected " + getExpectedMaterialName(blocks[i]) + ", found decomposer";
                             break;
                         }
                     } else {
                         validStructure = false;
                         info = "INVALID\nMATERIALS";
+                        invalidSlot = i;
+                        invalidReason = "expected " + getExpectedMaterialName(blocks[i]) + ", found " + Block.blockRegistry.getNameForObject(block);
                         break;
                     }
 
@@ -265,11 +287,26 @@ public class TileEntityMachineFusionReactorController extends MOTileEntityMachin
             }
 
             if (validStructure) {
-                info = "POWER " + Math.round((1f - ((float) anomalyDistance / (float) (MAX_GRAVITATIONAL_ANOMALY_DISTANCE + 1))) * 100) + "%";
+                energyPerTick = newEnergyPerTick;
+                info = "POWER " + Math.round(energyEfficiency * 100) + "%";
                 info += "\nCHARGE " + DecimalFormat.getPercentInstance().format((double) getEnergyStored(ForgeDirection.UNKNOWN) / (double) getMaxEnergyStored(ForgeDirection.UNKNOWN));
                 info += "\nMATTER " + DecimalFormat.getPercentInstance().format((double) getMatterStored() / (double) getMatterCapacity());
+                this.firstInvalidSlot = -1;
+                this.firstInvalidReason = "";
             } else {
-                energyEfficiency = 0;
+                energyPerTick = 0;
+                anomalyPosition = null;
+                Vec3 offset = getPosition(invalidSlot, meta);
+                int bx = xCoord + (int) round(offset.xCoord);
+                int by = yCoord + (int) round(offset.yCoord);
+                int bz = zCoord + (int) round(offset.zCoord);
+                info += "\nSLOT " + invalidSlot + " " + bx + "," + by + "," + bz;
+                if (invalidSlot != this.firstInvalidSlot || !invalidReason.equals(this.firstInvalidReason)) {
+                    MOLog.info("Fusion reactor at %d,%d,%d invalid: slot %d at %d,%d,%d - %s",
+                            xCoord, yCoord, zCoord, invalidSlot, bx, by, bz, invalidReason);
+                    this.firstInvalidSlot = invalidSlot;
+                    this.firstInvalidReason = invalidReason;
+                }
             }
 
             if (this.validStructure != validStructure || !this.monitorInfo.equals(info) || this.energyEfficiency != energyEfficiency || this.matterPerTick != matterPerTick) {
@@ -279,6 +316,19 @@ public class TileEntityMachineFusionReactorController extends MOTileEntityMachin
                 this.matterPerTick = matterPerTick;
                 forceSync();
             }
+        }
+    }
+
+    public static String getExpectedMaterialName(int blockType) {
+        switch (blockType) {
+            case 255:
+                return "gravitational anomaly";
+            case 2:
+                return "decomposer (or coil / IO)";
+            case 1:
+                return "fusion reactor coil / IO";
+            default:
+                return "machine hull";
         }
     }
 
@@ -406,6 +456,10 @@ public class TileEntityMachineFusionReactorController extends MOTileEntityMachin
 
     public String getMonitorInfo() {
         return monitorInfo;
+    }
+
+    public int getFirstInvalidSlot() {
+        return firstInvalidSlot;
     }
 
     @Override
