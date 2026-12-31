@@ -121,7 +121,11 @@ public abstract class MOTileEntityMachineEnergy extends MOTileEntityMachine impl
     }
 
     public int GetEnergyStoredScaled(int i) {
-        return MathHelper.ceiling_float_int(((float) this.getEnergyStored(ForgeDirection.DOWN) / (float) this.energyStorage.getMaxEnergyStored()) * i);
+        int maxEnergy = this.energyStorage.getMaxEnergyStored();
+        if (maxEnergy <= 0) {
+            return 0;
+        }
+        return MathHelper.ceiling_float_int(((float) this.getEnergyStored(ForgeDirection.DOWN) / (float) maxEnergy) * i);
     }
 
     public int getFreeEnergySpace(ForgeDirection dir) {

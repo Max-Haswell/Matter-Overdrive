@@ -65,21 +65,27 @@ public class PacketSpawnParticle extends PacketAbstract {
     public static class ClientHandler extends AbstractClientPacketHandler<PacketSpawnParticle> {
         @Override
         public IMessage handleClientMessage(EntityPlayer player, PacketSpawnParticle message, MessageContext ctx) {
-            spawnParticle(player.worldObj, message);
+            if (player != null) {
+                spawnParticle(player.worldObj, message);
+            }
             return null;
         }
 
         @SideOnly(Side.CLIENT)
         public void spawnParticle(World world, PacketSpawnParticle message) {
             EntityFX particle = null;
-            if (message.particleType.equalsIgnoreCase("teleport")) {
+            if ("teleport".equalsIgnoreCase(message.particleType)) {
                 particle = new AndroidTeleportParticle(world, message.x, message.y, message.z);
-            } else if (message.particleType.equalsIgnoreCase("shockwave")) {
+            } else if ("shockwave".equalsIgnoreCase(message.particleType)) {
                 particle = new ShockwaveParticle(world, message.x, message.y, message.z, message.size);
             }
 
             if (particle != null) {
-                ClientProxy.renderHandler.getRenderParticlesHandler().addEffect(particle, RenderParticlesHandler.Blending.values()[message.blending]);
+                int blendingIndex = message.blending;
+                if (blendingIndex < 0 || blendingIndex >= RenderParticlesHandler.Blending.values().length) {
+                    blendingIndex = 0;
+                }
+                ClientProxy.renderHandler.getRenderParticlesHandler().addEffect(particle, RenderParticlesHandler.Blending.values()[blendingIndex]);
             }
         }
     }

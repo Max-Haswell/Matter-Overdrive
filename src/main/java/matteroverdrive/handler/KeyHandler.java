@@ -14,6 +14,7 @@ import matteroverdrive.items.MatterScanner;
 import matteroverdrive.network.packet.server.PacketBioticActionKey;
 import matteroverdrive.proxy.ClientProxy;
 import net.minecraft.client.Minecraft;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.client.gui.GuiChat;
 import net.minecraft.client.settings.KeyBinding;
 import org.lwjgl.input.Keyboard;
@@ -57,7 +58,7 @@ public class KeyHandler {
             return;
 
         AndroidPlayer androidPlayer = AndroidPlayer.get(FMLClientHandler.instance().getClientPlayerEntity());
-        if (androidPlayer.isAndroid() && ClientProxy.keyHandler.getBinding(KeyHandler.ABILITY_USE_KEY).isPressed()) {
+        if (androidPlayer != null && androidPlayer.isAndroid() && ClientProxy.keyHandler.getBinding(KeyHandler.ABILITY_USE_KEY).isPressed()) {
             for (IBionicStat stat : MatterOverdrive.statRegistry.getStats()) {
                 int level = androidPlayer.getUnlockedLevel(stat);
                 if (level > 0 && stat.isEnabled(androidPlayer, level)) {
@@ -69,8 +70,12 @@ public class KeyHandler {
     }
 
     public void manageBiostats(int keyCode, boolean state) {
-        AndroidPlayer androidPlayer = AndroidPlayer.get(FMLClientHandler.instance().getClientPlayerEntity());
-        if (androidPlayer.isAndroid()) {
+        EntityPlayer clientPlayer = FMLClientHandler.instance().getClientPlayerEntity();
+        if (clientPlayer == null) {
+            return;
+        }
+        AndroidPlayer androidPlayer = AndroidPlayer.get(clientPlayer);
+        if (androidPlayer != null && androidPlayer.isAndroid()) {
             for (IBionicStat stat : MatterOverdrive.statRegistry.getStats()) {
                 int level = androidPlayer.getUnlockedLevel(stat);
                 if (level > 0 && stat.isEnabled(androidPlayer, level)) {

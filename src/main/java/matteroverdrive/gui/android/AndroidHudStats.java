@@ -35,7 +35,7 @@ public class AndroidHudStats extends AndroidHudElement {
     public void drawElement(AndroidPlayer androidPlayer, int mouseX, int mouseY, ScaledResolution resolution, float ticks) {
         glDisable(GL_ALPHA_TEST);
 
-        double energy_perc = (double) androidPlayer.getEnergyStored() / (double) androidPlayer.getMaxEnergyStored();
+        double energy_perc = androidPlayer.getMaxEnergyStored() > 0 ? (double) androidPlayer.getEnergyStored() / (double) androidPlayer.getMaxEnergyStored() : 0;
         double health_perc = androidPlayer.getPlayer().getHealth() / androidPlayer.getPlayer().getEntityAttribute(SharedMonsterAttributes.maxHealth).getBaseValue();
         int x = 0;
         int y = 0;

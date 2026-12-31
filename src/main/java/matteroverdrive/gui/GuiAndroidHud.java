@@ -365,25 +365,34 @@ public class GuiAndroidHud extends Gui implements IConfigSubscriber {
         RenderUtils.drawPlaneWithUV(0, 0, -100, event.resolution.getScaledWidth(), event.resolution.getScaledHeight(), random.nextGaussian(), random.nextGaussian(), 1, 1);
     }
 
+    private AndroidHudPosition getHudPosition(Property prop) {
+        int index = prop.getInt();
+        AndroidHudPosition[] values = AndroidHudPosition.values();
+        if (index < 0 || index >= values.length) {
+            index = 0;
+        }
+        return values[index];
+    }
+
     @Override
     public void onConfigChanged(ConfigurationHandler config) {
         Property prop = config.config.get(ConfigurationHandler.CATEGORY_ANDROID_HUD, hudMinimap.getName() + ".position", hudMinimap.getDefaultPosition().ordinal());
         prop.setConfigEntryClass(EnumConfigProperty.class);
         prop.setValidValues(AndroidHudPosition.getNames());
         prop.setLanguageKey("config.android_hud.minimap.position");
-        hudMinimap.setHudPosition(AndroidHudPosition.values()[prop.getInt()]);
+        hudMinimap.setHudPosition(getHudPosition(prop));
 
         prop = config.config.get(ConfigurationHandler.CATEGORY_ANDROID_HUD, hudStats.getName() + ".position", hudStats.getDefaultPosition().ordinal());
         prop.setConfigEntryClass(EnumConfigProperty.class);
         prop.setValidValues(AndroidHudPosition.getNames());
         prop.setLanguageKey("config.android_hud.stats.position");
-        hudStats.setHudPosition(AndroidHudPosition.values()[prop.getInt()]);
+        hudStats.setHudPosition(getHudPosition(prop));
 
         prop = config.config.get(ConfigurationHandler.CATEGORY_ANDROID_HUD, bionicStats.getName() + ".position", bionicStats.getDefaultPosition().ordinal());
         prop.setConfigEntryClass(EnumConfigProperty.class);
         prop.setValidValues(AndroidHudPosition.getNames());
         prop.setLanguageKey("config.android_hud.bionicStats.position");
-        bionicStats.setHudPosition(AndroidHudPosition.values()[prop.getInt()]);
+        bionicStats.setHudPosition(getHudPosition(prop));
 
         Color color = Reference.COLOR_HOLO;
         int colorValue = color.getColor();

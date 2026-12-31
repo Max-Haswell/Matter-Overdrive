@@ -124,7 +124,7 @@ public class RenderUtils {
         if (world != null) {
             int metadata = world.getBlockMetadata(x, y, z);
 
-            ForgeDirection direction = ForgeDirection.values()[metadata];
+            ForgeDirection direction = metadata >= 0 && metadata < ForgeDirection.values().length ? ForgeDirection.values()[metadata] : ForgeDirection.DOWN;
 
             if (direction == ForgeDirection.WEST) {
                 GL11.glRotated(-90, 0, 1, 0);
@@ -141,7 +141,7 @@ public class RenderUtils {
         if (world != null) {
             int metadata = world.getBlockMetadata(x, y, z);
 
-            ForgeDirection direction = ForgeDirection.values()[metadata];
+            ForgeDirection direction = metadata >= 0 && metadata < ForgeDirection.values().length ? ForgeDirection.values()[metadata] : ForgeDirection.DOWN;
             Vector3f axis = new Vector3f(0, 1, 0);
 
             if (direction == ForgeDirection.WEST) {

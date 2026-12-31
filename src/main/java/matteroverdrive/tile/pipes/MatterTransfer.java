@@ -37,7 +37,7 @@ public class MatterTransfer {
             }
             if (tag.hasKey(DIRECTION_KEY, 1)) {
                 int dirId = tag.getByte(DIRECTION_KEY);
-                if (dirId < ForgeDirection.values().length) {
+                if (dirId >= 0 && dirId < ForgeDirection.values().length) {
                     this.dir = ForgeDirection.values()[dirId];
                 }
             }
